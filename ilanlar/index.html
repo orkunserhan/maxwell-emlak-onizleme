@@ -326,6 +326,32 @@ body.has-stick .wa-fab{display:none}
 .sbar-w .sbar{margin-top:0}
 @media (max-width:767px){.hero2{height:auto;min-height:560px}.h2-in{padding-top:120px;padding-bottom:72px}.sbar-w{margin-top:-36px}}
 @media (prefers-reduced-motion:reduce){.h2-ph img{transition:none;transform:none}}
+
+/* tabs + reference-style filter */
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-top:28px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button,.ftabs button{position:relative;padding:12px 0;font-size:15px;color:var(--grey);white-space:nowrap}
+.tabs button[aria-selected=true],.ftabs button[aria-selected=true]{color:var(--ink)}
+.tabs button[aria-selected=true]::after,.ftabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--red)}
+.ftabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:4px 0 18px;overflow-x:auto;scrollbar-width:none}
+.fl{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.fl span{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--grey)}
+.fl select,.fl input{min-height:48px;border:1px solid var(--line);border-radius:6px;background:var(--soft);padding:0 14px;font-size:16px;width:100%;-webkit-appearance:none;appearance:none}
+.fl select{background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231D1F23' stroke-width='1.6'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.tag.sold{background:var(--ink);color:#fff}
+/* advisors */
+.advs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px}
+.adv-ph{aspect-ratio:4/5;border-radius:var(--r-lg);overflow:hidden;background:var(--soft)}
+.adv-ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--out)}
+@media (hover:hover){.adv:hover .adv-ph img{transform:scale(1.03)}}
+.adv-n{font:500 19px var(--display);margin-top:14px}
+.adv-r{font-size:14px;color:var(--grey)}
+.adv-a{display:flex;align-items:center;gap:8px;margin-top:12px}
+.adv-a a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
+.adv-a a.w{background:#1E8A5A;color:#fff;box-shadow:none}
+.adv-a a.l{width:auto;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;display:inline-flex;gap:6px;margin-left:auto}
+@media (max-width:1023px){.advs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.advs{grid-template-columns:1fr 1fr;gap:20px 12px}.adv-a a.l{display:none}}
 /* page transition */
 #app.enter{animation:pg .5s var(--out)}
 @keyframes pg{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -368,7 +394,7 @@ body.has-stick .wa-fab{display:none}
       <a href="#anasayfa" data-r="home">Ana sayfa</a>
       <a href="#ilanlar" data-r="list">İlanlar</a>
       <a href="#mahalleler">Mahalleler</a>
-      <a href="#ekip">Ekibimiz</a>
+      <a href="#danismanlar" data-r="team">Danışmanlarımız</a>
       <a href="#iletisim">İletişim</a>
     </nav>
     <a class="hdr-tel" href="tel:+905335673720"><svg class="i"><use href="#i-phone"/></svg>+90 533 567 37 20</a>
@@ -376,7 +402,7 @@ body.has-stick .wa-fab{display:none}
   </div>
 </header>
 <div class="drawer-nav" id="dnav">
-  <a href="#anasayfa">Ana sayfa</a><a href="#ilanlar">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="#ekip">Ekibimiz</a><a href="#iletisim">İletişim</a>
+  <a href="#anasayfa">Ana sayfa</a><a href="#ilanlar">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="#danismanlar">Danışmanlarımız</a><a href="#iletisim">İletişim</a>
   <a href="tel:+905335673720">+90 533 567 37 20</a>
 </div>
 
@@ -388,7 +414,7 @@ body.has-stick .wa-fab{display:none}
       <div><img src="../maxwell-logo.png" alt="Maxwell Emlak Ofisi" width="158" height="38"><p>Caddebostan merkezli emlak ofisi. Bağdat Caddesi çevresinde satılık ve kiralık konut ve işyeri.</p>
         <div class="soc"><a href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener" aria-label="Instagram"><svg class="i"><use href="#i-ig"/></svg></a><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener" aria-label="Sahibinden mağazası" style="font:700 17px var(--display)">s</a><a href="#" data-wa="genel" aria-label="WhatsApp"><svg class="i"><use href="#i-wa"/></svg></a></div></div>
       <div><h4>İlanlar</h4><a href="#ilanlar" data-q="d=Satılık">Satılık</a><a href="#ilanlar" data-q="d=Kiralık">Kiralık</a><a href="#ilanlar" data-q="m=Caddebostan">Caddebostan</a><a href="#ilanlar" data-q="m=Erenköy">Erenköy</a><a href="#ilanlar" data-q="m=Suadiye">Suadiye</a></div>
-      <div><h4>Kurumsal</h4><a href="#hakkimizda">Hakkımızda</a><a href="#ekip">Ekibimiz</a><a href="#iletisim">İletişim</a><a href="https://maxwellemlak.com/gizlilik-politikasi.php">Gizlilik</a></div>
+      <div><h4>Kurumsal</h4><a href="#hakkimizda">Hakkımızda</a><a href="#danismanlar">Danışmanlarımız</a><a href="#iletisim">İletişim</a><a href="https://maxwellemlak.com/gizlilik-politikasi.php">Gizlilik</a></div>
       <div><h4>Ofis</h4><a href="https://www.google.com/maps/dir/?api=1&destination=40.9670975,29.0621515" target="_blank" rel="noopener">Ressam Vecihi Bereketoğlu Sok. No:7, Caddebostan, Kadıköy</a><a href="tel:+905335673720">+90 533 567 37 20</a></div>
     </div>
     <div class="ft-b"><span>© 2026 Maxwell Emlak Ofisi</span><span>Kadıköy, İstanbul</span></div>
@@ -400,7 +426,7 @@ body.has-stick .wa-fab{display:none}
   <div class="fd-p">
     <div class="fd-h"><b id="fdT" style="font:500 20px var(--display)">Filtreler</b><button class="x" data-close aria-label="Filtreleri kapat"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="fd-b" id="fdB"></div>
-    <div class="fd-f"><button class="btn btn-line" id="fClear">Temizle</button><button class="btn btn-dark" id="fApply">Sonuçları göster</button></div>
+    <div class="fd-f"><button class="btn btn-line" id="fClear">Temizle</button><button class="btn btn-red" id="fApply">Ara</button></div>
   </div>
 </div>
 
@@ -470,7 +496,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.fav'); if
 const specLine = o => [o.oda ? `<span>${ic('bed')}${esc(o.oda)}</span>` : '', o.net ? `<span>${ic('area')}${o.net} m² net</span>` : '', o.brut && o.brut !== o.net ? `<span>${o.brut} m² brüt</span>` : '', `<span>${esc(o.tip)}</span>`].join('');
 const card = o => `<article class="card rv">
   <div class="card-ph">${o.cover ? `<img loading="lazy" decoding="async" src="${src(o.cover)}" alt="${esc(o.nice)}">` : '<span class="noimg">Fotoğraf yakında</span>'}
-    <span class="tag ${o.durum === 'Kiralık' ? 'kir' : ''}">${esc(o.durum)}</span><span class="price-chip">${esc(o.price)}${o.durum === 'Kiralık' ? ' / ay' : ''}</span></div>
+    <span class="tag ${o.durum === 'Kiralık' ? 'kir' : o.durum === 'Satıldı' ? 'sold' : ''}">${esc(o.durum)}</span>${o.durum === 'Satıldı' ? '' : `<span class="price-chip">${esc(o.price)}${o.durum === 'Kiralık' ? ' / ay' : ''}</span>`}</div>
   <button class="fav" data-s="${esc(o.slug)}" aria-pressed="${favs.has(o.slug)}" aria-label="${favs.has(o.slug) ? 'Favorilerden çıkar' : 'Favorilere ekle'}">${ic('heart')}</button>
   <div class="card-b"><p class="card-loc">${ic('pin')}${esc(o.mah)}, Kadıköy</p><h3 class="card-t">${esc(o.nice)}</h3><p class="specs">${specLine(o)}</p>
     <span class="card-more">Detayları gör ${ic('arrow')}</span></div>
@@ -539,13 +565,15 @@ function viewHome(){
 const MAPSVG = `<svg class="mapsvg" viewBox="0 0 600 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Caddebostan bölgesinin temsili haritası, Maxwell Emlak işaretli"><rect width="600" height="460" fill="#F2F2F3"/><path d="M0 360 C120 340 220 390 330 372 C440 354 520 400 600 384 L600 460 L0 460 Z" fill="#E4E7EA"/><path d="M0 344 C120 324 220 374 330 356 C440 338 520 384 600 368" fill="none" stroke="#fff" stroke-width="9"/><g stroke="#fff" stroke-width="5" fill="none"><path d="M0 120 L600 96"/><path d="M90 0 L112 352"/><path d="M220 0 L238 360"/><path d="M350 0 L364 352"/><path d="M480 0 L490 372"/></g><path d="M0 220 L600 190" stroke="#DCDDE0" stroke-width="12" fill="none"/><text x="24" y="206" fill="#55585E" font-size="13" font-weight="600" font-family="Inter,sans-serif">Bağdat Caddesi</text><text x="24" y="338" fill="#8E9AA0" font-size="12" font-family="Inter,sans-serif">Sahil yolu</text><text x="430" y="430" fill="#8E9AA0" font-size="13" font-family="Inter,sans-serif">Marmara Denizi</text><circle cx="300" cy="280" r="12" fill="#E62236"/><circle cx="300" cy="280" r="4.5" fill="#fff"/><rect x="320" y="262" width="132" height="34" rx="17" fill="#1D1F23"/><text x="386" y="284" text-anchor="middle" fill="#fff" font-size="13" font-weight="600" font-family="Inter,sans-serif">Maxwell Emlak</text></svg>`;
 
 /* ---------- listings ---------- */
-const F0 = { d:'', m:'', t:'', o:'', pmin:'', pmax:'', amin:'', amax:'', s:'new' };
+const F0 = { d:'', m:'', t:'', o:'', pmin:'', pmax:'', amin:'', amax:'', s:'new', il:'', ag:'' };
+const ILCE = m => m === 'Büyükada' ? 'Adalar' : m === 'Maltepe' ? 'Maltepe' : 'Kadıköy';
+const TABS = [['Satılık','Satılık'],['Kiralık','Kiralık'],['Ticari','Ticari'],['Projeden','Projeden'],['Satıldı','Satıldı']];
 let F = { ...F0 }, shown = 12, view = 'grid';
 try { view = localStorage.getItem('mx-view') || 'grid'; } catch {}
 function parseQ(q){ const p = new URLSearchParams(q || ''); F = { ...F0 }; if (p.get('d')) F.d = p.get('d'); if (p.get('m')) F.m = p.get('m'); if (p.get('o')) F.o = p.get('o');
-  if (p.get('p')) { const [a,b] = p.get('p').split('-'); F.pmin = a || ''; F.pmax = b || ''; } if (p.get('fav')) F.fav = 1; }
+  if (p.get('p')) { const [a,b] = p.get('p').split('-'); F.pmin = a || ''; F.pmax = b || ''; } if (p.get('fav')) F.fav = 1; if (p.get('ag')) F.ag = p.get('ag'); }
 function filtered(){
-  let r = L.filter(o => (!F.d || o.durum === F.d) && (!F.m || o.mah === F.m) && (!F.t || o.tip === F.t)
+  let r = L.filter(o => (!F.d || (F.d === 'Ticari' ? o.tip === 'İşyeri' && o.durum !== 'Satıldı' : o.durum === F.d)) && (!F.il || ILCE(o.mah) === F.il) && (!F.ag || o.agent === F.ag) && (!F.m || o.mah === F.m) && (!F.t || o.tip === F.t)
     && (!F.o || (F.o === '5' ? parseInt(o.oda) >= 5 : o.oda === F.o))
     && (!F.pmin || o.priceN >= +F.pmin) && (!F.pmax || o.priceN <= +F.pmax)
     && (!F.amin || (o.net||o.brut) >= +F.amin) && (!F.amax || (o.net||o.brut) <= +F.amax) && (!F.fav || favs.has(o.slug)));
@@ -553,11 +581,12 @@ function filtered(){
   return r;
 }
 const chipsHtml = () => { const c = []; if (F.d) c.push(['d', F.d]); if (F.m) c.push(['m', F.m]); if (F.t) c.push(['t', F.t]); if (F.o) c.push(['o', F.o === '5' ? '5+1 ve üzeri' : F.o]);
-  if (F.pmin || F.pmax) c.push(['p', (F.pmin ? (F.pmin/1e6) + ' M' : '0') + ' – ' + (F.pmax ? (F.pmax/1e6) + ' M ₺' : '∞')]); if (F.amin || F.amax) c.push(['a', (F.amin || 0) + ' – ' + (F.amax || '∞') + ' m²']); if (F.fav) c.push(['fav', 'Favorilerim']);
+  if (F.pmin || F.pmax) c.push(['p', (F.pmin ? (F.pmin/1e6) + ' M' : '0') + ' – ' + (F.pmax ? (F.pmax/1e6) + ' M ₺' : '∞')]); if (F.amin || F.amax) c.push(['a', (F.amin || 0) + ' – ' + (F.amax || '∞') + ' m²']); if (F.fav) c.push(['fav', 'Favorilerim']); if (F.ag) c.push(['ag', F.ag]); if (F.il) c.push(['il', F.il]);
   return c.map(([k,v]) => `<button class="chip" data-rm="${k}">${esc(v)}${ic('x')}</button>`).join(''); };
 function viewList(){
   return `<div class="wrap"><nav class="crumbs" aria-label="Sayfa yolu"><a href="#anasayfa">Ana sayfa</a>${ic('right')}<b>İlanlar</b></nav>
-  <div class="sec-h" style="margin:20px 0 0"><div><h1 class="h2">Caddebostan ve çevresinde ilanlar</h1><p class="lead">Kadıköy, Bağdat Caddesi çevresindeki güncel satılık ve kiralık portföyümüz.</p></div></div>
+  <div class="sec-h" style="margin:20px 0 0"><div><h1 class="h2">İlanlar</h1><p class="lead">Caddebostan ve Bağdat Caddesi çevresi.</p></div></div>
+  <div class="tabs" role="tablist" aria-label="İlan türü"><button role="tab" data-tab="" aria-selected="${!F.d}">Tümü</button>${TABS.map(([v,l]) => `<button role="tab" data-tab="${v}" aria-selected="${F.d===v}">${l}</button>`).join('')}</div>
   <div class="tb"><div class="vt" role="group" aria-label="Görünüm"><button data-v="grid" aria-pressed="${view==='grid'}" aria-label="Izgara görünümü">${ic('grid')}</button><button data-v="list" aria-pressed="${view==='list'}" aria-label="Liste görünümü">${ic('list')}</button></div>
     <span class="count" id="cnt" aria-live="polite"></span>
     <div class="tb-r"><select id="sort" aria-label="Sırala"><option value="new">En yeni</option><option value="asc">Fiyat: düşükten yükseğe</option><option value="desc">Fiyat: yüksekten düşüğe</option><option value="m2">En geniş</option></select>
@@ -579,21 +608,24 @@ function renderList(reset){
   $('#sort').value = F.s; observe();
 }
 function filterForm(){
-  const seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map(([v,l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${F[k]===v}">${esc(l)}</button>`).join('')}</div>`;
-  return `<div class="fg"><p>Durum</p>${seg('d', [['','Tümü'],['Satılık','Satılık'],['Kiralık','Kiralık']])}</div>
-  <div class="fg"><p>Mahalle</p><select data-k="m" aria-label="Mahalle"><option value="">Tüm mahalleler</option>${MAHLIST.map(m => `<option ${F.m===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
-  <div class="fg"><p>Emlak tipi</p>${seg('t', [['','Tümü'],['Daire','Daire'],['İşyeri','İşyeri']])}</div>
-  <div class="fg"><p>Oda sayısı</p>${seg('o', [['','Tümü'],['1+1','1+1'],['2+1','2+1'],['3+1','3+1'],['4+1','4+1'],['5','5+1 ve üzeri']])}</div>
-  <div class="fg"><p>Fiyat (₺)</p><div class="range"><label>En az<input inputmode="numeric" data-k="pmin" value="${esc(F.pmin)}" placeholder="örn. 15000000"></label><label>En çok<input inputmode="numeric" data-k="pmax" value="${esc(F.pmax)}" placeholder="örn. 40000000"></label></div></div>
-  <div class="fg"><p>Alan (m²)</p><div class="range"><label>En az<input inputmode="numeric" data-k="amin" value="${esc(F.amin)}" placeholder="örn. 90"></label><label>En çok<input inputmode="numeric" data-k="amax" value="${esc(F.amax)}" placeholder="örn. 200"></label></div></div>
-  <div class="fg" style="border:0"><p>Favoriler</p>${seg('fav', [['', 'Tüm ilanlar'],[1,'Sadece favorilerim']])}</div>`;
+  const ilceler = [...new Set(L.map(o => ILCE(o.mah)))];
+  const mahs = MAHLIST.filter(m => !F.il || ILCE(m) === F.il);
+  const sel = (k, label, opts, ph) => `<label class="fl"><span>${label}</span><select data-k="${k}"><option value="">${ph}</option>${opts.map(([v,l]) => `<option value="${esc(v)}" ${String(F[k])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+  return `<div class="ftabs" role="tablist">${[['','Tümü'],...TABS].map(([v,l]) => `<button type="button" role="tab" data-ft="${v}" aria-selected="${F.d===v}">${l}</button>`).join('')}</div>
+  ${sel('il','İlçe', ilceler.map(x => [x,x]), 'Seçiniz')}
+  ${sel('m','Mahalle', mahs.map(x => [x,x]), F.il ? 'Tümü' : 'Önce ilçe seçin')}
+  ${sel('o','Oda', [['1+1','1+1'],['2+1','2+1'],['3+1','3+1'],['4+1','4+1'],['5','5+1 ve üzeri']], 'Tümü')}
+  <label class="fl"><span>Min. fiyat</span><input inputmode="numeric" data-k="pmin" value="${esc(F.pmin)}" placeholder="—"></label>
+  <label class="fl"><span>Maks. fiyat</span><input inputmode="numeric" data-k="pmax" value="${esc(F.pmax)}" placeholder="—"></label>
+  <label class="fl"><span>Min. m²</span><input inputmode="numeric" data-k="amin" value="${esc(F.amin)}" placeholder="—"></label>
+  ${sel('ag','Danışman', Object.keys(agents).map(x => [x,x]), 'Tümü')}`;
 }
 let fdBack = null;
 function openFD(){ fdBack = document.activeElement; $('#fdB').innerHTML = filterForm(); $('#fd').classList.add('open'); document.body.classList.add('lock'); $('#fd .x').focus(); }
 function closeFD(){ $('#fd').classList.remove('open'); document.body.classList.remove('lock'); if (fdBack) fdBack.focus(); }
 $('#fd').addEventListener('click', e => { if (e.target.closest('[data-close]')) return closeFD();
-  const b = e.target.closest('.seg button'); if (b) { const k = b.parentElement.dataset.k; F[k] = b.dataset.v === '1' ? 1 : b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); } });
-$('#fd').addEventListener('change', e => { const k = e.target.dataset.k; if (k) F[k] = e.target.value.replace(/\D/g,'') && k !== 'm' ? e.target.value.replace(/\D/g,'') : e.target.value; });
+  const b = e.target.closest('[data-ft]'); if (b) { F.d = b.dataset.ft; $$('[data-ft]').forEach(x => x.setAttribute('aria-selected', x === b)); } });
+$('#fd').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; F[k] = ['pmin','pmax','amin'].includes(k) ? e.target.value.replace(/\D/g,'') : e.target.value; if (k === 'il') { F.m = ''; $('#fdB').innerHTML = filterForm(); } });
 $('#fApply').onclick = () => { $$('#fdB [data-k]').forEach(el => { if (el.tagName === 'INPUT') F[el.dataset.k] = el.value.replace(/\D/g,''); if (el.tagName === 'SELECT') F[el.dataset.k] = el.value; }); closeFD(); renderList(true); };
 $('#fClear').onclick = () => { F = { ...F0, s:F.s }; $('#fdB').innerHTML = filterForm(); };
 
@@ -652,6 +684,19 @@ function viewDetail(o){
   <div class="stick"><span class="pr">${esc(o.price)}</span><a class="btn btn-wa" href="${wa(msg, agTel)}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a><a class="btn btn-dark" href="tel:+${agTel}">${ic('phone')}Ara</a></div>`;
 }
 
+/* ---------- advisors ---------- */
+function viewAgents(){
+  const ags = Object.values(agents).sort((a,b) => b.n - a.n);
+  return `<div class="wrap"><nav class="crumbs" aria-label="Sayfa yolu"><a href="#anasayfa">Ana sayfa</a>${ic('right')}<b>Danışmanlarımız</b></nav>
+  <div class="sec-h" style="margin:20px 0 32px"><div><p class="eyebrow">Ekibimiz</p><h1 class="h2">Danışmanlarımız</h1><p class="lead">Bölgeyi bilen, ulaşması kolay bir ekip.</p></div></div>
+  <div class="advs">${ags.map(a => `<article class="adv rv">
+    <div class="adv-ph">${a.av && src(a.av) ? `<img loading="lazy" src="${src(a.av)}" alt="${esc(a.name)}">` : ''}</div>
+    <h2 class="adv-n">${esc(a.name)}</h2><p class="adv-r">Gayrimenkul Danışmanı</p>
+    <div class="adv-a"><a href="tel:+${fmtTel(a.tel)}" aria-label="${esc(a.name)} ara">${ic('phone')}</a><a class="w" href="${wa('Merhaba, Maxwell Emlak sitesinden ulaşıyorum.', fmtTel(a.tel))}" target="_blank" rel="noopener" aria-label="${esc(a.name)} WhatsApp">${ic('wa')}</a>
+      <a class="l" href="#ilanlar" data-q="ag=${encodeURIComponent(a.name)}">${a.n} ilan ${ic('arrow')}</a></div></article>`).join('')}</div>
+  <div style="height:96px"></div></div>`;
+}
+
 /* ---------- lightbox ---------- */
 let lbImgs = [], lbBack = null;
 function openLB(imgs, i){ lbImgs = imgs; lbBack = document.activeElement; const s = $('#lbS');
@@ -692,7 +737,7 @@ let pendingQ = '';
 document.addEventListener('click', e => { const a = e.target.closest('a[data-q]'); if (a) { pendingQ = decodeURIComponent(a.dataset.q); if (location.hash === '#ilanlar') { e.preventDefault(); route(); } } }, true);
 function route(){
   const h = location.hash.slice(1);
-  const p = h === 'ilanlar' ? '/ilanlar' : h.startsWith('ilan-') ? '/ilan/' + h.slice(5) : (HOMEURL ? '/ilanlar' : '/');
+  const p = h === 'danismanlar' ? '/danismanlar' : h === 'ilanlar' ? '/ilanlar' : h.startsWith('ilan-') ? '/ilan/' + h.slice(5) : (HOMEURL ? '/ilanlar' : '/');
   const anchor = (p === '/' && h && h !== 'anasayfa') ? h : '';
   const q = pendingQ; pendingQ = '';
   document.body.classList.remove('has-stick');
@@ -708,15 +753,18 @@ function route(){
     const P = PANOS[o.mah]; if (P && $('#dSv')) $('#dSv').onclick = () => openSV(P, o.mah + ' · ' + o.nice);
     $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(o.url); $('#cpN').textContent = 'Link kopyalandı.'; } catch { $('#cpN').textContent = o.url; } };
     scrollTo(0, 0);
+  } else if (p === '/danismanlar') {
+    cur = 'agents'; app.innerHTML = viewAgents(); document.title = 'Danışmanlarımız | Maxwell Emlak'; $('.nav a[data-r=team]')?.setAttribute('aria-current','page'); scrollTo(0, 0);
   } else if (p === '/ilanlar') {
     cur = 'list'; parseQ(q); app.innerHTML = viewList(); document.title = 'İlanlar | Caddebostan Satılık ve Kiralık Daireler | Maxwell Emlak';
     $('.nav a[data-r=list]').setAttribute('aria-current','page');
     $('#sort').onchange = e => { F.s = e.target.value; renderList(true); };
     $('#fOpen').onclick = openFD;
+    $$('.tabs [data-tab]').forEach(b => b.onclick = () => { F.d = b.dataset.tab; $$('.tabs [data-tab]').forEach(x => x.setAttribute('aria-selected', x === b)); renderList(true); });
     $('#fAll').onclick = $('#eClear').onclick = () => { F = { ...F0 }; renderList(true); };
     $('#more').onclick = () => { shown += 12; renderList(false); };
     $('#chips').onclick = e => { const b = e.target.closest('[data-rm]'); if (!b) return; const k = b.dataset.rm;
-      if (k === 'p') { F.pmin = F.pmax = ''; } else if (k === 'a') { F.amin = F.amax = ''; } else if (k === 'fav') { delete F.fav; } else F[k] = ''; renderList(true); };
+      if (k === 'p') { F.pmin = F.pmax = ''; } else if (k === 'a') { F.amin = F.amax = ''; } else if (k === 'fav') { delete F.fav; } else F[k] = ''; $$('.tabs [data-tab]').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === F.d)); renderList(true); };
     $$('.vt button').forEach(b => b.onclick = () => { view = b.dataset.v; try { localStorage.setItem('mx-view', view); } catch {} $$('.vt button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#grid').classList.toggle('list', view === 'list'); });
     renderList(true); scrollTo(0, 0);
   } else {
@@ -733,9 +781,9 @@ function route(){
   observe();
 }
 let cur = '';
-if (HOMEURL) { const fix = () => $$('a[href^="#"]').forEach(a => { const h = a.getAttribute('href'); if (h === '#anasayfa') a.setAttribute('href', HOMEURL); else if (['#mahalleler','#ekip','#iletisim','#hakkimizda'].includes(h)) a.setAttribute('href', HOMEURL + h); }); fix(); new MutationObserver(fix).observe(document.body, {childList:true, subtree:true}); }
+if (HOMEURL) { const fix = () => $$('a[href^="#"]').forEach(a => { const h = a.getAttribute('href'); if (h === '#anasayfa') a.setAttribute('href', HOMEURL); else if (['#mahalleler','#iletisim','#hakkimizda'].includes(h)) a.setAttribute('href', HOMEURL + h); }); fix(); new MutationObserver(fix).observe(document.body, {childList:true, subtree:true}); }
 { const sp = new URLSearchParams(location.search); const qs = new URLSearchParams(); ['d','m','o','p'].forEach(k => sp.get(k) && qs.set(k, sp.get(k))); if (qs.toString()) pendingQ = qs.toString(); }
-addEventListener('hashchange', () => { const h = location.hash.slice(1); const isHomeAnchor = h && h !== 'ilanlar' && !h.startsWith('ilan-') && h !== 'anasayfa'; if (isHomeAnchor && cur === 'home' && document.getElementById(h)) { document.getElementById(h).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; } route(); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); const isHomeAnchor = h && h !== 'ilanlar' && h !== 'danismanlar' && !h.startsWith('ilan-') && h !== 'anasayfa'; if (isHomeAnchor && cur === 'home' && document.getElementById(h)) { document.getElementById(h).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; } route(); });
 route();
 }
 </script>
