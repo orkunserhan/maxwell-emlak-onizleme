@@ -1203,12 +1203,12 @@ mnav.onclick = e => { if (e.target.tagName === 'A') { mnav.classList.remove('ope
 /* ---------- hero slides: Caddebostan & Kadıköy coast (Unsplash License, location-tagged originals ≥3840px) ---------- */
 const PX = (id, w) => `hero/${id}-${w}.jpg`;
 const HERO = [
-  { id: 'salon-adalar', cap: 'Caddebostan, salondan Adalar manzarası', alt: 'Caddebostan\'da geniş camlı, deniz ve Adalar manzaralı boş salon' },
-  { id: 'mutfak-adalar', cap: 'Caddebostan, mutfaktan Prens Adaları', alt: 'Mermer zeminli mutfaktan balkon kapısı ardında Prens Adaları manzarası' },
-  { id: 'mutfak-saskinbakkal', cap: 'Şaşkınbakkal, deniz manzaralı mutfak', alt: 'Şaşkınbakkal\'da ahşap dolaplı, deniz manzaralı aydınlık mutfak' }
+  { id: 'salon-adalar', pos: '22% 50%', cap: 'Caddebostan, salondan Adalar manzarası', alt: 'Caddebostan\'da geniş camlı, deniz ve Adalar manzaralı boş salon' },
+  { id: 'mutfak-adalar', pos: '42% 50%', cap: 'Caddebostan, mutfaktan Prens Adaları', alt: 'Mermer zeminli mutfaktan balkon kapısı ardında Prens Adaları manzarası' },
+  { id: 'mutfak-saskinbakkal', pos: '62% 50%', cap: 'Şaşkınbakkal, deniz manzaralı mutfak', alt: 'Şaşkınbakkal\'da ahşap dolaplı, deniz manzaralı aydınlık mutfak' }
 ];
 const heroL = [];
-$('#slides').innerHTML = HERO.map((h,i) => `<div class="slide${i?'':' on'}"><img src="${PX(h.id,1600)}" srcset="${PX(h.id,960)} 960w, ${PX(h.id,1600)} 1600w, ${PX(h.id,2560)} 2560w" sizes="100vw" alt="${h.alt}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`).join('');
+$('#slides').innerHTML = HERO.map((h,i) => `<div class="slide${i?'':' on'}"><img src="${PX(h.id,1600)}" srcset="${PX(h.id,960)} 960w, ${PX(h.id,1600)} 1600w, ${PX(h.id,2560)} 2560w" sizes="100vw" style="object-position:${h.pos}" alt="${h.alt}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`).join('');
 $('#heroCount').textContent = LA.length;
 const slides = $$('.slide'), bars = $('#bars'); let si = 0, timer;
 slides.forEach((s,i) => { const b = document.createElement('button'); b.setAttribute('aria-label', (i+1) + '. görsel'); b.innerHTML = '<i></i>'; b.onclick = () => go(i); bars.appendChild(b); });
