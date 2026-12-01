@@ -762,6 +762,63 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 .ft3-legal a{margin-left:18px}
 @media (max-width:900px){.ft3{padding-top:56px}.ft3-cols{grid-template-columns:1fr 1fr}.ft3-logo{grid-column:1/-1}}
 @media (max-width:760px){.ft3{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+
+/* ===== minimal footer (shared) ===== */
+.mf{border-top:1px solid var(--line);padding:56px 0 calc(24px + env(safe-area-inset-bottom));background:#fff;color:var(--ink)}
+.mf-g{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:32px}
+.mf-b img{height:34px;width:auto;display:block}
+.mf-b p{margin-top:14px;font-size:14px;color:var(--grey)}
+.mf h3{font:500 12px/1 var(--body);color:var(--grey);margin:0 0 14px;letter-spacing:.01em}
+.mf-g a{display:block;font-size:14px;line-height:1.5;padding:3px 0;color:var(--ink);transition:color .2s ease}
+@media (hover:hover){.mf-g a:hover,.mf-s a:hover{color:var(--grey)}}
+.mf-l{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--grey)}
+.mf-m{flex:1}
+.mf-s{display:flex;gap:18px}
+.mf-s a{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+@media (max-width:900px){.mf-g{grid-template-columns:1fr 1fr}.mf-b{grid-column:1/-1}}
+@media (max-width:760px){.mf{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.mf-l{flex-direction:column;align-items:flex-start;gap:10px}}
+
+/* cards: status + title */
+.card .tag{left:12px!important;right:auto!important;top:12px!important;background:rgba(255,255,255,.92)!important;color:var(--ink)!important;font:600 11px var(--body)!important;letter-spacing:.04em;padding:6px 9px!important;border-radius:3px!important}
+.card .sea{left:auto!important;right:12px!important}
+.card .ttl{font:500 16px/1.35 var(--display);color:var(--ink);margin-top:6px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.card .pr{margin-top:14px!important}
+.ft3,.igb{display:none}
+
+/* advisors: own style */
+.ag2s,.agents{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px!important}
+.ag2-ph{position:relative;display:block;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:var(--soft)}
+.ag2-ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);transition:filter .6s ease,transform 1.2s cubic-bezier(.19,1,.22,1)}
+.ag2-ph::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(180deg,transparent,rgba(20,21,24,.62))}
+.ag2-n{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;color:#fff;display:flex;flex-direction:column;gap:2px}
+.ag2-n b{font:500 19px/1.2 var(--display);letter-spacing:-.02em}
+.ag2-n small{font-size:12px;opacity:.82}
+@media (hover:hover){.ag2:hover .ag2-ph img{filter:none;transform:scale(1.03)}}
+@media (hover:none){.ag2-ph img{filter:none}}
+.ag2-a{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--line);margin-top:2px}
+.ag2-a a{padding:12px 0;font-size:13px;font-weight:500;text-align:center;color:var(--ink);transition:color .2s ease}
+.ag2-a a+a{border-left:1px solid var(--line)}
+@media (hover:hover){.ag2-a a:hover{color:var(--red)}}
+@media (prefers-reduced-motion:reduce){.ag2-ph img{transition:none}}
+@media (max-width:1000px){.ag2s,.agents{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.ag2-n b{font-size:16px}.ag2-a a{font-size:12px}}
+
+/* ===== rhythm: one spacing system ===== */
+:root{--sec:88px;--sec-s:56px}
+.stats{margin-top:40px!important}
+.car,.bands,.all,.team,.faq,.svc.wrap{padding-top:var(--sec)!important;padding-bottom:0!important}
+.faq{padding-bottom:var(--sec)!important}
+.svc.wrap{margin-top:0!important}
+.sec-h,.car-h{margin-bottom:28px!important;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.sec-h h2,.car-h h2,.faq h2{font-size:clamp(28px,2.6vw,38px)!important;line-height:1.1!important;letter-spacing:-.03em!important;max-width:none!important}
+.sec-h p{font-size:14px;color:var(--grey)}
+.all #filters,.all #resCount,.all .sah,.all #more{display:none!important}
+.all .more{margin-top:32px;justify-content:flex-start}
+.car-ui{margin-top:18px!important}
+.svc{border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;padding-top:0!important;margin-top:var(--sec)!important}
+.svc.wrap{padding-top:0!important}
+.faq-g{gap:clamp(32px,5vw,72px)!important}
+@media (max-width:760px){:root{--sec:56px}.stats{margin-top:28px!important}}
 </style>
 </head>
 <body class="lock">
@@ -777,10 +834,10 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
     <a href="#" class="logo"><img src="maxwell-logo.png" alt="Maxwell Emlak Ofisi"></a>
     <ul>
       <li><a href="ilanlar/">İlanlar</a></li>
-      <li><a href="#mahalleler">Mahalleler</a></li>
+      <li><a href="ilanlar/#mahalleler">Mahalleler</a></li>
       <li><a href="ilanlar/#danismanlar">Danışmanlarımız</a></li>
-      <li><a href="#sat">Evimi sat</a></li>
-      <li><a href="#harita">Ofis</a></li>
+      <li><a href="ilanlar/#evimi-sat">Evimi sat</a></li>
+      <li><a href="ilanlar/#iletisim">Ofis</a></li>
       <li><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener" aria-label="Sahibinden.com mağazamız"><span class="shb">sahibinden.com</span></a></li><li><a class="igl" href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener" aria-label="Instagram @maxwellemlak"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a></li>
     </ul>
     <div class="nav-r">
@@ -790,7 +847,7 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
   </div>
 </nav>
 <div class="mnav" id="mnav">
-  <a href="ilanlar/">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="#sat">Evimi sat</a><a href="#harita">Ofis ve harita</a>
+  <a href="ilanlar/">İlanlar</a><a href="ilanlar/#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="ilanlar/#evimi-sat">Evimi sat</a><a href="ilanlar/#iletisim">Ofis ve iletişim</a>
   <a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener" aria-label="Sahibinden.com mağazamız"><span class="shb">sahibinden.com</span></a>
   <a href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener">Instagram · @maxwellemlak</a>
   <a href="tel:+905335673720">+90 533 567 37 20</a>
@@ -821,7 +878,7 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
   </div>
 </section>
 
-<nav class="qtabs wrap" aria-label="İlan türleri"><a href="ilanlar/?d=Satılık#ilanlar">Satılık</a><a href="ilanlar/?d=Kiralık#ilanlar">Kiralık</a><a href="ilanlar/?d=Ticari#ilanlar">Ticari</a><a href="ilanlar/?d=Projeden#ilanlar">Projeden</a><a href="ilanlar/?d=Satıldı#ilanlar">Satıldı</a></nav>
+
 <section class="stats wrap" aria-label="Rakamlarla">
   <div><b id="sSat"></b><span>satılık ilan</span></div>
   <div><b id="sKir"></b><span>kiralık ilan</span></div>
@@ -831,30 +888,10 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 
 
 
-<section class="svc wrap" aria-label="Ne yapıyoruz">
-  <a class="svc-i up" href="ilanlar/#ilanlar"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><h3>Ev alın ya da kiralayın</h3><p>Yerinde gördüğümüz ilanlar.</p></a>
-  <a class="svc-i up" href="#sat"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6M3 20h18"/></svg><h3>Evinizi satın</h3><p>Değer raporu ve profesyonel çekim.</p></a>
-  <a class="svc-i up" href="#" data-wa="kiralik"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg><h3>Evinizi kiraya verin</h3><p>Doğru kiracı, sorunsuz süreç.</p></a>
-</section>
-<section class="quote2">
-  <div class="wrap q2-g up">
-    <p class="q2-k">Maxwell yaklaşımı</p>
-    <div>
-      <blockquote class="q2-t">Burada evin değerini metrekare değil, <span>denize olan mesafe</span> belirler. Biz bu mesafeyi sokak sokak, kapı kapı biliyoruz.</blockquote>
-      <p class="q2-s">Maxwell Emlak Ofisi · Caddebostan</p>
-    </div>
-  </div>
-</section>
 
-<section class="bands" id="mahalleler">
-  <div class="wrap">
-    <div class="sec-h up">
-      <h2 class="h-xl">Mahalle mahalle portföyümüz</h2>
-      <p>Bir mahalle seçin.</p>
-    </div>
-    <div class="strip up" id="strip"></div>
-  </div>
-</section>
+
+
+
 
 <section class="car" id="one-cikan" aria-roledescription="carousel" aria-label="Öne çıkan ilanlar">
   <div class="wrap car-h"><h2 class="h-xl">Öne çıkan ilanlar</h2><a class="link-u" href="ilanlar/">Tümü</a></div>
@@ -862,33 +899,38 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
   <div class="car-ui"><div class="car-dots" id="carDots" role="tablist" aria-label="Slayt seç"></div><button class="car-pp" id="carPP" aria-label="Duraklat"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg></button></div>
 </section>
 
-<div class="marquee" aria-hidden="true"><div id="mq"></div></div>
 
+
+<section class="bands" id="mahalleler">
+  <div class="wrap">
+    <div class="sec-h up">
+      <h2 class="h-xl">Semtler</h2>
+      <p><a class="link-u" href="ilanlar/#mahalleler">Tüm semtler</a></p>
+    </div>
+    <div class="strip up" id="strip"></div>
+  </div>
+</section>
 <section class="all" id="ilanlar">
   <div class="wrap">
     <div class="sec-h">
-      <h2 class="h-xl">Tüm ilanlar</h2>
+      <h2 class="h-xl">Yeni ilanlar</h2>
       <p id="resCount" aria-live="polite"></p>
     </div>
     <div class="filters" id="filters" role="group" aria-label="İlan filtreleri"></div>
     <div class="grid" id="grid"><a class="card g" href="https://maxwellemlak.com/ilan/ethem-efendi-de-1-yasinda-binada-3-1-satilik-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1796047762_649_WhatsAppImage2026-11-30at16.40.14.jpeg" alt="ETHEM EFENDİ&#x27;DE 1 YAŞINDA BİNADA 3+1 SATILIK DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ETHEM EFENDİ&#x27;DE 1 YAŞINDA BİNADA 3+1 SATILIK DAİRE</h3><p class="sp">3+1 · 80 m² net</p></div></div><p class="pr">23.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-sahilde-firsat-fiyata-3-2-satilik-dubleks-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1796045356_265_WhatsAppImage2026-11-30at13.47.00-2.jpeg" alt="CADDEBOSTAN SAHİLDE FIRSAT FİYATA 3+2 SATILIK DUBLEKS DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN SAHİLDE FIRSAT FİYATA 3+2 SATILIK DUBLEKS DAİRE</h3><p class="sp">3+2 · 160 m² net</p></div></div><p class="pr">42.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/omerpasa-da-katta-tek-2-1-satilik-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1796044762_353_WhatsAppImage2026-11-30at15.49.53-2.jpeg" alt="ÖMERPAŞA&#x27;DA KATTA TEK 2+1 SATILIK DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ÖMERPAŞA&#x27;DA KATTA TEK 2+1 SATILIK DAİRE</h3><p class="sp">2+1 · 85 m² net</p></div></div><p class="pr">21.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/saskinbakkal-sahilde-deniz-manzarali-3-1-satilik-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1795860837_247_WhatsAppImage2026-11-28at13.05.20-3.jpeg" alt="ŞAŞKINBAKKAL SAHİLDE DENİZ MANZARALI 3+1 SATILIK DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ŞAŞKINBAKKAL SAHİLDE DENİZ MANZARALI 3+1 SATILIK DAİRE</h3><p class="sp">3+1 · 120 m² net</p></div></div><p class="pr">42.950.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/ciftehavuzlar-da-bagdat-a-cok-yakin-1-yillik-binada-3-1-satilik-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1795788071_694_WhatsAppImage2026-11-27at16.54.44-3.jpeg" alt="ÇİFTEHAVUZLAR&#x27;DA BAĞDAT&#x27;A ÇOK YAKIN 1 YILLIK BİNADA 3+1 SATILIK DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ÇİFTEHAVUZLAR&#x27;DA BAĞDAT&#x27;A ÇOK YAKIN 1 YILLIK BİNADA 3+1 SATILIK DAİRE</h3><p class="sp">3+1 · 102 m² net</p></div></div><p class="pr">25.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/omerpasa-da-10-yillik-binada-3-1-satilik-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1795786573_109_WhatsAppImage2026-11-27at15.48.30-3.jpeg" alt="ÖMERPAŞA&#x27;DA 10 YILLIK BİNADA 3+1 SATILIK DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ÖMERPAŞA&#x27;DA 10 YILLIK BİNADA 3+1 SATILIK DAİRE</h3><p class="sp">3+1 · 90 m² net</p></div></div><p class="pr">24.950.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/fenerbahce-de-az-katli-binada-3-1-satilik-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1795776975_724_WhatsAppImage2026-11-27at13.52.59-5.jpeg" alt="FENERBAHÇE&#x27;DE AZ KATLI BİNADA 3+1 SATILIK DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>FENERBAHÇE&#x27;DE AZ KATLI BİNADA 3+1 SATILIK DAİRE</h3><p class="sp">3+1 · 105 m² net</p></div></div><p class="pr">24.950.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/suadiye-de-prestijli-binada-34-m2-salonlu-3-1"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1795539353_292_WhatsAppImage2026-11-24at19.40.29-5.jpeg" alt="SUADİYE&#x27;DE PRESTİJLİ BİNADA 34 M2 SALONLU 3+1"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>SUADİYE&#x27;DE PRESTİJLİ BİNADA 34 M2 SALONLU 3+1</h3><p class="sp">3+1 · 92 m² net</p></div></div><p class="pr">22.750.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/bagdat-caddesi-ne-4-paralelde-sifir-binada-3-1-satilik-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1793887571_193_WhatsAppImage2026-10-23at21.25.56-2.jpeg" alt="BAĞDAT CADDESİ&#x27;NE 4. PARALELDE SIFIR BİNADA 3+1 SATILIK DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>BAĞDAT CADDESİ&#x27;NE 4. PARALELDE SIFIR BİNADA 3+1 SATILIK DAİRE</h3><p class="sp">3+1 · 105 m² net</p></div></div><p class="pr">31.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/tas-mektep-sokak-ta-satilik-4-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1793886677_358_WhatsAppImage2026-11-05at16.26.52.jpeg" alt="TAŞ MEKTEP SOKAK&#x27;TA SATILIK 4+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>TAŞ MEKTEP SOKAK&#x27;TA SATILIK 4+1 DAİRE</h3><p class="sp">4+1 · 135 m² net</p></div></div><p class="pr">42.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-da-180-m2-net-5-1-cift-tapulu-ferah-ve-genis-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1793883645_975_WhatsAppImage2026-11-05at13.55.11-3.jpeg" alt="CADDEBOSTAN&#x27;DA 180 M2 NET 5+1 ÇİFT TAPULU FERAH VE GENİŞ DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN&#x27;DA 180 M2 NET 5+1 ÇİFT TAPULU FERAH VE GENİŞ DAİRE</h3><p class="sp">5+1 · 180 m² net</p></div></div><p class="pr">56.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/saskinbakkal-da-150-m2-net-4-1-kismi-deniz-manzarali-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1793882731_763_WhatsAppImage2026-11-05at13.53.33-4.jpeg" alt="ŞAŞKINBAKKAL&#x27;DA 150 M2 NET 4+1 KISMİ DENİZ MANZARALI DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ŞAŞKINBAKKAL&#x27;DA 150 M2 NET 4+1 KISMİ DENİZ MANZARALI DAİRE</h3><p class="sp">4+1 · 150 m² net</p></div></div><p class="pr">59.900.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/buyukada-da-yali-parselinde-denize-sifir-satilik-bina"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1793879007_734_WhatsAppImage2026-11-05at13.31.02-2.jpeg" alt="BÜYÜKADA&#x27;DA YALI PARSELİNDE DENİZE SIFIR SATILIK BİNA"></div><div class="row"><div><p class="loc">Satılık İşyeri</p><h3>BÜYÜKADA&#x27;DA YALI PARSELİNDE DENİZE SIFIR SATILIK BİNA</h3><p class="sp">5+2 ve üzeri · 330 m² net</p></div></div><p class="pr">98.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/erenkoy-bagdat-caddesi-ne-2-dk-mesafede-sifir-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1790337141_865_WhatsAppImage2026-09-25at14.41.41-5.jpeg" alt="ERENKÖY BAĞDAT CADDESİ&#x27;NE 2 DK MESAFEDE SIFIR DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ERENKÖY BAĞDAT CADDESİ&#x27;NE 2 DK MESAFEDE SIFIR DAİRE</h3><p class="sp">3+1 · 110 m² net</p></div></div><p class="pr">35.950.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-renda-sokak-ta-3-1-balkonlu-sifir-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1789653719_526_WhatsAppImage2026-09-17at16.49.45-3.jpeg" alt="CADDEBOSTAN RENDA SOKAK&#x27;TA 3+1 BALKONLU SIFIR DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN RENDA SOKAK&#x27;TA 3+1 BALKONLU SIFIR DAİRE</h3><p class="sp">3+1 · 85 m² net</p></div></div><p class="pr">23.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/erenkoy-bagdat-caddesi-nde-2-sokak-uzaklikta-3-1-prestijli-binada"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1788354444_360_WhatsAppImage2026-09-02at15.44.00-3.jpeg" alt="ERENKÖY BAĞDAT CADDESİ&#x27;NDE 2 SOKAK UZAKLIKTA 3+1 PRESTİJLİ BİNADA"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ERENKÖY BAĞDAT CADDESİ&#x27;NDE 2 SOKAK UZAKLIKTA 3+1 PRESTİJLİ BİNADA</h3><p class="sp">3+1 · 91 m² net</p></div></div><p class="pr">23.740.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/goztepe-bagdat-caddesi-nde-4-binada-2-araclik-otoparkli"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1788351670_944_WhatsAppImage2026-09-02at15.08.14-4.jpeg" alt="GÖZTEPE BAĞDAT CADDESİ&#x27;NDE 4. BİNADA 2 ARAÇLIK OTOPARKLI"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>GÖZTEPE BAĞDAT CADDESİ&#x27;NDE 4. BİNADA 2 ARAÇLIK OTOPARKLI</h3><p class="sp">3+1 · 110 m² net</p></div></div><p class="pr">27.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/erenkoy-de-100-m2-3-1"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1788350599_638_WhatsAppImage2026-09-02at14.39.03-4.jpeg" alt="ERENKÖY&#x27;DE 100 M2 3+1"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ERENKÖY&#x27;DE 100 M2 3+1</h3><p class="sp">3+1 · 100 m² net</p></div></div><p class="pr">22.750.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/maxwell-den-ethemefendi-caddesi-nde-4-1"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1785845410_136_WhatsAppImage2026-08-04at15.06.54-3.jpeg" alt="MAXWELL&#x27;DEN ETHEMEFENDİ CADDESİ&#x27;NDE 4+1"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>MAXWELL&#x27;DEN ETHEMEFENDİ CADDESİ&#x27;NDE 4+1</h3><p class="sp">4+1 · 172 m² net</p></div></div><p class="pr">61.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-da-kapanmaz-deniz-manzarali-4-2-satilik-dubleks-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1783783579_818_WhatsAppImage2026-07-11at17.47.43-2.jpeg" alt="CADDEBOSTAN&#x27;DA KAPANMAZ DENİZ MANZARALI 4+2 SATILIK DUBLEKS DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN&#x27;DA KAPANMAZ DENİZ MANZARALI 4+2 SATILIK DUBLEKS DAİRE</h3><p class="sp">4+2 · 210 m² net</p></div></div><p class="pr">135.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/feneryolu-istasyona-cok-yakin-satilik-3-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1783608537_846_WhatsAppImage2026-07-09at17.43.05.jpeg" alt="FENERYOLU İSTASYONA ÇOK YAKIN SATILIK 3+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>FENERYOLU İSTASYONA ÇOK YAKIN SATILIK 3+1 DAİRE</h3><p class="sp">3+1 · 110 m² net</p></div></div><p class="pr">19.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/suadiye-de-butik-binada-satilik-3-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1783607470_235_WhatsAppImage2026-07-09at17.21.28.jpeg" alt="SUADİYE&#x27;DE BUTİK BİNADA SATILIK 3+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>SUADİYE&#x27;DE BUTİK BİNADA SATILIK 3+1 DAİRE</h3><p class="sp">3+1 · 95 m² net</p></div></div><p class="pr">32.950.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-yali-parselinde-7-1"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1783606298_642_WhatsAppImage2026-07-09at17.06.29-2.jpeg" alt="CADDEBOSTAN YALI PARSELİNDE 7+1"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN YALI PARSELİNDE 7+1</h3><p class="sp">6+1 · 320 m² net</p></div></div><p class="pr">69.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-sahil-parselinde-satilik-2-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1783600538_213_WhatsAppImage2026-07-09at15.27.14-2.jpeg" alt="CADDEBOSTAN SAHİL PARSELİNDE SATILIK 2+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN SAHİL PARSELİNDE SATILIK 2+1 DAİRE</h3><p class="sp">2+1 · 70 m² net</p></div></div><p class="pr">17.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/moda-iskeleye-ye-50-metre-mesafede-satilik-dukkan"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1783594389_964_WhatsAppImage2026-07-09at13.52.50.jpeg" alt="MODA İSKELEYE&#x27;YE 50 METRE MESAFEDE SATILIK DÜKKAN"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>MODA İSKELEYE&#x27;YE 50 METRE MESAFEDE SATILIK DÜKKAN</h3><p class="sp">2+1 · 120 m² net</p></div></div><p class="pr">59.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/erenkoy-de-kapanmaz-deniz-manzarali-cok-iyi-konumda-3-1"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1783593466_377_WhatsAppImage2026-07-09at13.34.56-2.jpeg" alt="ERENKÖY&#x27;DE KAPANMAZ DENİZ MANZARALI ÇOK İYİ KONUMDA 3+1"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ERENKÖY&#x27;DE KAPANMAZ DENİZ MANZARALI ÇOK İYİ KONUMDA 3+1</h3><p class="sp">3+1 · 100 m² net</p></div></div><p class="pr">28.950.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/erenkoy-de-havuzlu-saunali-3-1"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777974803_941_WhatsAppImage2026-05-05at12.49.55-2.jpeg" alt="ERENKÖY&#x27;DE HAVUZLU SAUNALI 3+1"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ERENKÖY&#x27;DE HAVUZLU SAUNALI 3+1</h3><p class="sp">3+1 · 101 m² net</p></div></div><p class="pr">33.750.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-sahilde-katta-tek-3-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777905427_100_WhatsAppImage2026-05-04at14.51.14.jpeg" alt="CADDEBOSTAN SAHİLDE KATTA TEK 3+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN SAHİLDE KATTA TEK 3+1 DAİRE</h3><p class="sp">3+1 · 125 m² net</p></div></div><p class="pr">45.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-da-170-m2-4-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777649086_952_WhatsAppImage2026-05-01at18.11.49-2.jpeg" alt="CADDEBOSTAN&#x27;DA 170 M2 4+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN&#x27;DA 170 M2 4+1 DAİRE</h3><p class="sp">4+1 · 135 m² net</p></div></div><p class="pr">44.950.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-da-sahile-yakin-3-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777468373_379_WhatsAppImage2026-04-29at15.20.14-2.jpeg" alt="CADDEBOSTAN&#x27;DA SAHİLE YAKIN 3+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN&#x27;DA SAHİLE YAKIN 3+1 DAİRE</h3><p class="sp">3+1 · 120 m² net</p></div></div><p class="pr">36.250.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-da-kapanmaz-deniz-manzarali"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777379836_185_WhatsAppImage2026-04-27at19.06.14-5.jpeg" alt="CADDEBOSTAN&#x27;DA KAPANMAZ DENİZ MANZARALI"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN&#x27;DA KAPANMAZ DENİZ MANZARALI</h3><p class="sp">3+1 · 170 m² net</p></div></div><p class="pr">46.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/erenkoy-de-bagdat-caddesi-ne-cok-yakin-3-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777645127_907_WhatsAppImage2026-05-01at17.13.57-3.jpeg" alt="ERENKÖY&#x27;DE BAĞDAT CADDESİ&#x27;NE ÇOK YAKIN 3+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ERENKÖY&#x27;DE BAĞDAT CADDESİ&#x27;NE ÇOK YAKIN 3+1 DAİRE</h3><p class="sp">3+1 · 94 m² net</p></div></div><p class="pr">20.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-sahile-1-paralel-125-m2-3-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777303040_178_WhatsAppImage2026-04-27at18.11.33-2.jpeg" alt="CADDEBOSTAN SAHİLE 1. PARALEL 125 M2 3+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN SAHİLE 1. PARALEL 125 M2 3+1 DAİRE</h3><p class="sp">3+1 · 125 m² net</p></div></div><p class="pr">34.750.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-sahilde-240-m2-net-dubleks"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777649411_863_WhatsAppImage2026-05-01at18.17.46-3.jpeg" alt="CADDEBOSTAN SAHİLDE 240 M2 NET DUBLEKS"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN SAHİLDE 240 M2 NET DUBLEKS</h3><p class="sp">4+1 · 240 m² net</p></div></div><p class="pr">65.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/saskinbakkal-da-4-1-yatirimlik-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1776851748_551_WhatsAppImage2026-04-22at12.51.14-2.jpeg" alt="ŞAŞKINBAKKAL&#x27;DA 4+1 YATIRIMLIK DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ŞAŞKINBAKKAL&#x27;DA 4+1 YATIRIMLIK DAİRE</h3><p class="sp">4+1 · 135 m² net</p></div></div><p class="pr">32.750.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/bostanci-da-buyuk-2-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1776846220_447_WhatsAppImage2026-04-22at11.14.48.jpeg" alt="BOSTANCI&#x27;DA BÜYÜK 2+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>BOSTANCI&#x27;DA BÜYÜK 2+1 DAİRE</h3><p class="sp">2+1 · 80 m² net</p></div></div><p class="pr">18.300.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/kozyatagi-nda-2025-yapimi-60-m2-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777380538_335_WhatsAppImage2026-04-21at13.12.53-2.jpeg" alt="KOZYATAĞI&#x27;NDA 2025 YAPIMI 60 M2 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>KOZYATAĞI&#x27;NDA 2025 YAPIMI 60 M2 DAİRE</h3><p class="sp">2+1 · 60 m² net</p></div></div><p class="pr">12.850.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/omerpasa-da-ara-dubleks-125-m2-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777719457_143_WhatsAppImage2026-05-02at13.40.06.jpeg" alt="ÖMERPAŞA&#x27;DA ARA DUBLEKS 125 M2 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ÖMERPAŞA&#x27;DA ARA DUBLEKS 125 M2 DAİRE</h3><p class="sp">3+1 · 130 m² net</p></div></div><p class="pr">35.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/goztepe-de-caddeye-yakin-5-1-dubleks-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777643180_525_WhatsAppImage2026-05-01at14.30.27-3.jpeg" alt="GÖZTEPE&#x27;DE CADDEYE YAKIN 5+1 DUBLEKS DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>GÖZTEPE&#x27;DE CADDEYE YAKIN 5+1 DUBLEKS DAİRE</h3><p class="sp">Stüdyo (1+0) · 170 m² net</p></div></div><p class="pr">36.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/goztepe-okullar-bolgesi-nde-3-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777723225_650_WhatsAppImage2026-05-02at14.37.13-3.jpeg" alt="GÖZTEPE OKULLAR BÖLGESİ&#x27;NDE 3+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>GÖZTEPE OKULLAR BÖLGESİ&#x27;NDE 3+1 DAİRE</h3><p class="sp">3+1 · 123 m² net</p></div></div><p class="pr">25.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/caddebostan-sahilde-3-1-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777298310_277_WhatsAppImage2026-04-27at16.52.21-3.jpeg" alt="CADDEBOSTAN SAHİLDE 3+1 DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>CADDEBOSTAN SAHİLDE 3+1 DAİRE</h3><p class="sp">3+1 · 120 m² net</p></div></div><p class="pr">42.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/moda-sahile-yakin-projeden-1-1-satilik-daire"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1796045356_337_WhatsAppImage2026-11-30at13.47.00-12.jpeg" alt="MODA SAHİLE YAKIN PROJEDEN 1+1 SATILIK DAİRE"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>MODA SAHİLE YAKIN PROJEDEN 1+1 SATILIK DAİRE</h3><p class="sp">1+1 · 45 m² net</p></div></div><p class="pr">12.000.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/erenkoy-de-2018-yapimi-3-1-firsat-daire"><div class="ph"><span class="noimg">Fotoğraf yakında</span></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>ERENKÖY&#x27;DE 2018 YAPIMI 3+1 FIRSAT DAİRE</h3><p class="sp">3+1 · 100 m² net</p></div></div><p class="pr">21.950.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/maltepe-de-masrafsiz-bakimli-2-1"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1777723847_127_WhatsAppImage2026-05-02at14.41.02-2.jpeg" alt="MALTEPE&#x27;DE MASRAFSIZ BAKIMLI 2+1"></div><div class="row"><div><p class="loc">Satılık Daire</p><h3>MALTEPE&#x27;DE MASRAFSIZ BAKIMLI 2+1</h3><p class="sp">2+1 · 75 m² net</p></div></div><p class="pr">6.500.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/kadikoy-un-en-bilinen-is-haninda-yatirimlik-dukkan"><div class="ph"><img loading="lazy" src="https://maxwellemlak.com/admin/uploads/images/1776849532_293_WhatsAppImage2026-04-22at11.28.24-2.jpeg" alt="KADIKÖY&#x27;ÜN EN BİLİNEN İŞ HANINDA YATIRIMLIK DÜKKAN"></div><div class="row"><div><p class="loc">Satılık İşyeri</p><h3>KADIKÖY&#x27;ÜN EN BİLİNEN İŞ HANINDA YATIRIMLIK DÜKKAN</h3><p class="sp">1+1 · 55 m² net</p></div></div><p class="pr">6.300.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/suadiye-de-devren-kiralik-kafe"><div class="ph"><span class="noimg">Fotoğraf yakında</span></div><div class="row"><div><p class="loc">Kiralık İşyeri</p><h3>SUADİYE&#x27;DE DEVREN KİRALIK KAFE</h3><p class="sp">Stüdyo (1+0) · 90 m² net</p></div></div><p class="pr">250.000 ₺</p></a><a class="card g" href="https://maxwellemlak.com/ilan/bostancida-katta-tek-440m2-ofis-buroya-uygun"><div class="ph"><span class="noimg">Fotoğraf yakında</span></div><div class="row"><div><p class="loc">Kiralık İşyeri</p><h3>BOSTANCIDA KATTA TEK 440M2 OFİS BÜROYA UYGUN</h3><p class="sp">2+1 · 440 m² net</p></div></div><p class="pr">105.000 ₺</p></a></div>
     <div class="empty hidden" id="empty"><p>Bu filtrelerle eşleşen ilan yok.</p><button class="btn" id="resetF">Filtreleri temizle</button></div>
-    <div class="more"><button class="btn ghost-d" id="more">Daha fazla ilan göster</button> <a class="btn" href="ilanlar/">Gelişmiş arama ve tüm ilanlar</a></div>
+    <div class="more"><button class="btn ghost-d" id="more">Daha fazla ilan göster</button> <a class="btn" href="ilanlar/#ilanlar">Tüm ilanları gör</a></div>
     <p class="sah">Tüm ilanlarımızı ayrıca <a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener">sahibinden.com mağazamızda</a> da bulabilirsiniz.</p>
   </div>
 </section>
 
-<section class="look car" id="galeri" aria-roledescription="carousel">
-  <div class="wrap">
-    <div class="sec-h up">
-      <h2 class="h-xl">Portföyden kareler</h2>
-      <p>Portföyümüzden gerçek kareler.</p>
-    </div>
-  </div>
-  <div class="car-vp" id="carVp2"><div class="car-tr" id="carTr2"></div></div>
-  <div class="car-ui"><div class="car-dots" id="carDots2" role="tablist" aria-label="Kare seç"></div><button class="car-pp" id="carPP2" aria-label="Duraklat"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg></button></div>
-</section>
 
+
+<section class="svc wrap" aria-label="Ne yapıyoruz">
+  <a class="svc-i up" href="ilanlar/#ilanlar"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><h3>Ev alın ya da kiralayın</h3><p>Yerinde gördüğümüz ilanlar.</p></a>
+  <a class="svc-i up" href="ilanlar/#evimi-sat"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6M3 20h18"/></svg><h3>Evinizi satın</h3><p>Değer raporu ve profesyonel çekim.</p></a>
+  <a class="svc-i up" href="#" data-wa="kiralik"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg><h3>Evinizi kiraya verin</h3><p>Doğru kiracı, sorunsuz süreç.</p></a>
+</section>
 <section class="team" id="ekip">
   <div class="wrap">
     <div class="sec-h up">
@@ -899,56 +941,28 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
   </div>
 </section>
 
-<section class="sell2" id="sat"><div class="wrap sell2-g">
-  <figure class="sell2-ph up"><img id="sellA" alt="Portföyümüzden bir daire"></figure>
-  <div class="sell2-t up">
-    <h2 class="h-xl">Evinizin değerini sokak bazında söyleyelim.</h2>
-    <ol class="sell2-s">
-      <li><b>Yerinde görürüz</b><span>Cephe, kat, manzara ve denize mesafe.</span></li>
-      <li><b>Değer raporu hazırlarız</b><span>Aynı bölgede satılan evlerle karşılaştırmalı.</span></li>
-      <li><b>Profesyonel çekim yaparız</b><span>Sitemizde ve sahibinden.com'da yayın.</span></li>
-    </ol>
-    <div class="sell-cta"><a href="#" class="btn red" data-wa="satilik">Satılık evim var</a><a href="#" class="btn ghost-d" data-wa="kiralik">Kiralık evim var</a></div>
-  </div>
-</div></section>
+
 
 <section class="faq" id="sss"><div class="wrap faq-g"><div class="up"><h2 class="h-xl">Caddebostan'da emlak: sık sorulanlar</h2><p class="faq-p">Maxwell Emlak, Caddebostan'da Bağdat Caddesi ile sahil arasındaki sokaklarda satılık daire, kiralık daire, dubleks ve işyeri portföyüyle çalışan bir emlak ofisidir. Suadiye, Erenköy, Göztepe, Fenerbahçe ve Bostancı'da da ilanlarımız var.</p></div><div class="faq-l"><details><summary>Maxwell Emlak hangi bölgelerde hizmet veriyor?</summary><p>Caddebostan merkezli ofisimizle Kadıköy'ün Bağdat Caddesi çevresinde çalışıyoruz: Caddebostan, Suadiye, Şaşkınbakkal, Erenköy, Göztepe, Fenerbahçe, Feneryolu, Bostancı, Kozyatağı ve Moda. Portföyümüzde Büyükada ve Maltepe'den ilanlar da bulunuyor.</p></details><details><summary>Caddebostan'da satılık daire arıyorum, nasıl başlamalıyım?</summary><p>Bu sayfadaki filtrelerle mahalle, oda sayısı ve bütçeye göre ilanları süzebilirsiniz. Aradığınızı bulamazsanız WhatsApp'tan kriterlerinizi yazın; danışmanımız size uygun ilanları ve yeni portföyleri iletsin.</p></details><details><summary>Evimi satmak veya kiraya vermek istiyorum, süreç nasıl işliyor?</summary><p>Evinizi yerinde görüyor, aynı bölgede satılan evlerle karşılaştırarak bir değer raporu hazırlıyor ve profesyonel çekimden sonra ilanınızı sitemizde ve sahibinden.com mağazamızda yayınlıyoruz.</p></details><details><summary>Ofisiniz nerede, nasıl ulaşırım?</summary><p>Ofisimiz Ressam Vecihi Bereketoğlu Sokak, Fardan Apartmanı No:7, Caddebostan, Kadıköy adresinde. +90 533 567 37 20 numarasından arayabilir ya da WhatsApp'tan yazabilirsiniz.</p></details><details><summary>İlanlarınızı başka nerede görebilirim?</summary><p>Tüm ilanlarımız sahibinden.com'daki Maxwell mağazamızda da yayında. Instagram hesabımız @maxwellemlak üzerinden yeni portföyleri takip edebilirsiniz.</p></details></div></div></section>
-<section class="mapsec2" id="harita"><div class="wrap mapsec2-g up">
-  <div class="mapsec2-t">
-    <h2 class="h-xl">Ofisimiz</h2>
-    <address>Ressam Vecihi Bereketoğlu Sok.<br>Fardan Apt. No:7<br>Caddebostan, Kadıköy</address>
-    <p class="mapsec2-c"><a href="tel:+905335673720">+90 533 567 37 20</a><a href="mailto:info@maxwellemlak.com">info@maxwellemlak.com</a></p>
-    <div class="mapsec2-b">
-      <a class="btn red" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=40.9670975,29.0621515">Yol tarifi</a>
-      <button class="btn ghost-d" type="button" id="svOffice">Sokakta gez</button>
-      <a class="btn ghost-d" target="_blank" rel="noopener" href="https://earth.google.com/web/@40.9670975,29.0621515,30a,450d,35y,20h,65t,0r">3D</a>
-    </div>
-  </div>
-  <div class="mapsec2-m"><iframe title="Maxwell Emlak ofis konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=40.9670975,29.0621515&z=16&output=embed"></iframe></div>
-</div></section>
 
-<section class="igb wrap up" aria-label="Instagram"><a href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener"><span class="igb-i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span><b>@maxwellemlak</b><small>Yeni portföyler önce Instagram'da.</small></span><span class="igb-f">Takip et</span></a>
-  <div class="mem"><p>Kurumsal üyelikler</p><ul><li>hepsiemlak</li><li>emlakjet</li><li><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener">sahibinden.com</a></li></ul></div></section>
-<footer id="iletisim" class="ft3">
+
+
+<footer class="mf" id="iletisim-f">
   <div class="wrap">
-    <div class="ft3-top">
-      <h2 class="h-xl">Bir sonraki eviniz bir mesaj uzağınızda.</h2>
-      <a class="btn wa3" href="#" data-wa="genel"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp'tan yazın</a>
+    <div class="mf-g">
+      <div class="mf-b"><a href="#" aria-label="Maxwell Emlak ana sayfa"><img src="maxwell-logo.png" alt="Maxwell Emlak Ofisi" width="140" height="34"></a><p>Caddebostan'da, sahile bir sokak.</p></div>
+      <nav aria-label="Keşfet"><h3>Keşfet</h3><a href="ilanlar/#ilanlar">İlanlar</a><a href="ilanlar/#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="ilanlar/#evimi-sat">Evimi sat</a></nav>
+      <nav aria-label="Kurumsal"><h3>Kurumsal</h3><a href="ilanlar/#hakkimizda">Hakkımızda</a><a href="ilanlar/#iletisim">Ofis ve iletişim</a><a href="https://maxwellemlak.com/gizlilik-politikasi.php">Gizlilik</a><a href="https://maxwellemlak.com/cerez-politikasi.php">Çerezler</a></nav>
+      <div><h3>İletişim</h3><a href="tel:+905335673720">+90 533 567 37 20</a><a href="mailto:info@maxwellemlak.com">info@maxwellemlak.com</a><a href="https://www.google.com/maps/dir/?api=1&amp;destination=40.9670975,29.0621515" target="_blank" rel="noopener">Ressam Vecihi Bereketoğlu Sok. No:7<br>Caddebostan, Kadıköy</a></div>
     </div>
-    <div class="ft3-cols">
-      <div><h3>İletişim</h3><a href="tel:+905335673720">+90 533 567 37 20</a><a href="mailto:info@maxwellemlak.com">info@maxwellemlak.com</a><a href="https://www.google.com/maps/dir/?api=1&destination=40.9670975,29.0621515" target="_blank" rel="noopener">Ressam Vecihi Bereketoğlu Sok. No:7<br>Caddebostan, Kadıköy</a></div>
-      <div><h3>Keşfet</h3><a href="ilanlar/">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="#sat">Evimi sat</a></div>
-      <div><h3>Takip</h3><a href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener">Instagram</a><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener">sahibinden.com</a></div>
-      <div class="ft3-logo"><img src="maxwell-logo.png" alt="Maxwell Emlak Ofisi"></div>
-    </div>
-    <div class="ft3-legal"><span>© 2026 Maxwell Emlak Ofisi</span><span><a href="https://maxwellemlak.com/gizlilik-politikasi.php">Gizlilik</a><a href="https://maxwellemlak.com/cerez-politikasi.php">Çerezler</a></span></div>
+    <div class="mf-l"><span>© 2026 Maxwell Emlak Ofisi</span><span class="mf-m">Kurumsal üyelikler: hepsiemlak, emlakjet, sahibinden.com</span><span class="mf-s"><a href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener">sahibinden.com</a></span></div>
   </div>
 </footer>
 <nav class="tabbar" aria-label="Hızlı menü">
   <a href="ilanlar/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>İlanlar</span></a>
-  <a href="#mahalleler"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Bölgeler</span></a>
+  <a href="ilanlar/#mahalleler"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Bölgeler</span></a>
   <a href="#" data-wa="genel" class="tb-wa"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp</span></a>
-  <a href="#harita"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Ofis</span></a>
+  <a href="ilanlar/#iletisim"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Ofis</span></a>
   <a href="tel:+905335673720"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Ara</span></a>
 </nav>
 
@@ -1117,9 +1131,9 @@ $('#sMah').textContent = Object.keys(mahCount).length; $('#sEkip').textContent =
 /* ---------- card template ---------- */
 const card = (o, cls='card') => `<button class="${cls}" data-i="${o.i}">
   <div class="ph">${o.cover ? `<img loading="lazy" src="${src(o.cover)}" alt="${esc(o.nice)}">${o.imgs && o.imgs[1] ? `<img class="alt" loading="lazy" src="${src(o.imgs[1])}" alt="">` : ''}` : '<span class="noimg">Fotoğraf yakında</span>'}
-   ${o.sea ? `<span class="sea">Sahile ${esc(o.sea)} m</span>` : ''}${o.durum === 'Kiralık' ? '<span class="tag">Kiralık</span>' : ''}</div>
+   <span class="tag">${esc(o.durum)}</span>${o.sea ? `<span class="sea">Sahile ${esc(o.sea)} m</span>` : ''}</div>
   <p class="pr">${esc(o.price)}${o.durum === 'Kiralık' ? ' <small>/ ay</small>' : ''}</p>
-  <p class="meta">${esc(o.mah)}<i></i>${esc(roomTxt(o))}</p></button>`;
+  <h3 class="ttl">${esc(o.nice)}</h3><p class="meta">${esc(o.mah)}<i></i>${esc(roomTxt(o))}</p></button>`;
 
 /* ---------- neighborhoods ---------- */
 const topMah = Object.entries(mahCount).sort((a,b) => b[1]-a[1]).slice(0,4);
@@ -1128,7 +1142,9 @@ $('#strip').innerHTML = topMah.map(([m,n]) => { const c = withImg.find(o => o.ma
 $$('.band').forEach(b => b.onclick = () => { location.href = 'ilanlar/?m=' + encodeURIComponent(b.dataset.mah) + '#ilanlar'; });
 
 /* ---------- featured (horizontal) ---------- */
-const feat = withImg.filter(o => o.durum === 'Satılık').slice(0,6);
+const heroSet = new Set(heroL.map(o => o.i));
+const feat = withImg.filter(o => o.durum === 'Satılık' && !heroSet.has(o.i)).slice(0,6);
+const featSet = new Set([...feat, ...heroL].map(o => o.i));
 function mkCar(tr, dots, pp, feat, slide){ let ci = 0, play = !reduce, tm;
    tr.innerHTML = feat.map(slide || ((o,i) => `<a class="car-s" href="ilanlar/#ilan-${o.href.replace(/^ilan\//,'')}" aria-label="${i+1} / ${feat.length}: ${esc(o.nice)}"><img ${i>1?'loading="lazy"':''} src="${src(o.cover)}" alt="${esc(o.nice)}"><span class="car-c"><span class="car-b">İlanı gör</span><span class="car-t"><b>${esc(o.mah)}</b> · ${esc(o.price)}</span></span></a>`)).join('');
   dots.innerHTML = feat.map((o,i) => `<button role="tab" aria-label="${i+1}. ilan"><i></i></button>`).join('');
@@ -1145,10 +1161,10 @@ function mkCar(tr, dots, pp, feat, slide){ let ci = 0, play = !reduce, tm;
   let x0 = null; tr.addEventListener('pointerdown', e => x0 = e.clientX); tr.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(ci + (e.clientX < x0 ? 1 : -1), true); x0 = null; });
   addEventListener('resize', () => go(ci)); requestAnimationFrame(() => go(0)); }
 mkCar($('#carTr'), $('#carDots'), $('#carPP'), feat);
-$('#mq').innerHTML = [...Object.keys(mahCount), ...Object.keys(mahCount)].map(m => `<span>${esc(m)}</span>`).join('');
+$('#mq') && ($('#mq').innerHTML = [...Object.keys(mahCount), ...Object.keys(mahCount)].map(m => `<span>${esc(m)}</span>`).join(''));
 
 /* ---------- all listings with filters ---------- */
-const state = { sea:false, durum:'Satılık', mah:'Tümü', oda:'Tümü', tip:'Tümü', sort:'new', shown:12 };
+const state = { sea:false, durum:'Tümü', mah:'Tümü', oda:'Tümü', tip:'Tümü', sort:'new', shown:6 };
 const opts = {
   durum: ['Tümü','Satılık','Kiralık'],
   mah: ['Tümü', ...Object.entries(mahCount).sort((a,b)=>b[1]-a[1]).map(x=>x[0])],
@@ -1175,8 +1191,8 @@ function filtered(){
   return r;
 }
 function render(reset){
-  if (reset) state.shown = 12;
-  const r = filtered();
+  if (reset) state.shown = 6;
+  const r = filtered().filter(o => !featSet.has(o.i));
   $('#grid').innerHTML = r.slice(0, state.shown).map(o => card(o, 'card g')).join('');
   $('#resCount').textContent = r.length + ' ilan bulundu' + (state.mah !== 'Tümü' ? ' · ' + state.mah : '') + (state.sea ? ' · deniz / sahil' : '');
   $('#seaChip').setAttribute('aria-pressed', state.sea);
@@ -1188,15 +1204,14 @@ function render(reset){
 }
 
 /* ---------- mosaic + sell + team ---------- */
-{ const mos = withImg.filter(o => o.imgs.length > 1).slice(0, 8);
+if ($('#carTr2')) { const mos = withImg.filter(o => o.imgs.length > 1).slice(0, 8);
   mkCar($('#carTr2'), $('#carDots2'), $('#carPP2'), mos, (o,i) => `<a class="car-s" href="ilanlar/#ilan-${o.href.replace(/^ilan\//,'')}" aria-label="${i+1} / ${mos.length}: ${esc(o.nice)}"><img loading="lazy" src="${src(o.imgs[1] || o.cover)}" alt="${esc(o.nice)}"><span class="car-c"><span class="car-t"><b>${esc(o.mah)}</b> · ${esc(o.oda || o.tip)}</span></span></a>`); }
-$('#sellA').src = src(withImg[3].cover);
+$('#sellA') && ($('#sellA').src = src(withImg[3].cover));
 const MAIL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
 const PHN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
-$('#agents').innerHTML = Object.values(agents).filter(a => a.name !== 'Maxwell Emlak').sort((a,b) => b.n - a.n).map(a => `<article class="tm up">
-  <a class="tm-ph" href="ilanlar/?ag=${encodeURIComponent(a.name)}#ilanlar" aria-label="${esc(a.name)} ilanları">${a.av && src(a.av) ? `<img loading="lazy" src="${src(a.av)}" alt="${esc(a.name)}">` : ''}</a>
-  <div class="tm-b"><div><h3>${esc(a.name)}</h3><p>Gayrimenkul Danışmanı</p></div>
-  <div class="tm-a"><a href="tel:+${fmtTel(a.tel)}" aria-label="${esc(a.name)} ara">${PHN}</a><a href="mailto:info@maxwellemlak.com?subject=${encodeURIComponent(a.name)}" aria-label="${esc(a.name)} e-posta">${MAIL}</a></div></div></article>`).join('');
+$('#agents').innerHTML = Object.values(agents).filter(a => a.name !== 'Maxwell Emlak').sort((a,b) => b.n - a.n).map(a => `<article class="ag2 up">
+  <a class="ag2-ph" href="ilanlar/?ag=${encodeURIComponent(a.name)}#ilanlar" aria-label="${esc(a.name)}, ilanlarını gör">${a.av && src(a.av) ? `<img loading="lazy" src="${src(a.av)}" alt="">` : ''}<span class="ag2-n"><b>${esc(a.name)}</b><small>Gayrimenkul danışmanı</small></span></a>
+  <div class="ag2-a"><a href="https://wa.me/${fmtTel(a.tel)}?text=${encodeURIComponent('Merhaba, Maxwell Emlak sitesinden ulaşıyorum.')}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+${fmtTel(a.tel)}">Ara</a><a href="ilanlar/?ag=${encodeURIComponent(a.name)}#ilanlar">${a.n} ilan</a></div></article>`).join('');
 
 /* ---------- manifesto ---------- */
 const win = document.createElement('div');
@@ -1291,7 +1306,7 @@ function openSV(p, title, heading = 0){
 function closeSV(){ svm.classList.remove('open'); svF.src = 'about:blank'; if (!detail.classList.contains('open')) document.body.classList.remove('lock'); if (svBack) svBack.focus(); }
 $('#svX').onclick = closeSV; $('#svBg').onclick = closeSV;
 addEventListener('keydown', e => { if (e.key === 'Escape' && svm.classList.contains('open')) { e.stopImmediatePropagation(); closeSV(); } }, true);
-$('#svOffice').onclick = () => openSV(['yd8F6zBeeAWyLlQ7nFxfxQ', 40.9673054, 29.0622462], 'Maxwell Emlak · Ressam Vecihi Bereketoğlu Sok. No:7', 90);
+$('#svOffice') && ($('#svOffice').onclick = () => openSV(['yd8F6zBeeAWyLlQ7nFxfxQ', 40.9673054, 29.0622462], 'Maxwell Emlak · Ressam Vecihi Bereketoğlu Sok. No:7', 90));
 
 /* ---------- WhatsApp pop ---------- */
 const waPop = $('#waPop'), waBtn = $('#waBtn');
