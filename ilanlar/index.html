@@ -15,7 +15,7 @@
   --red:#E62236; --red-d:#C81C2E; --ink:#1D1F23; --ink-2:#3A3C41; --grey:#6B6D72; --line:#E7E7E8; --soft:#F6F6F6; --bg:#FFFFFF;
   --display:'Geist',system-ui,sans-serif; --body:'Geist',system-ui,sans-serif;
   --r:10px; --r-lg:14px; --out:cubic-bezier(.23,1,.32,1);
-  --pad:clamp(16px,4vw,56px); --max:1320px;
+  --pad:clamp(20px,4.5vw,88px); --max:1680px;
 }
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -465,6 +465,35 @@ h1,h2,.h1,.h2{letter-spacing:-.035em}
 @media (prefers-reduced-motion:reduce){.ag2-ph img{transition:none}}
 @media (max-width:1000px){.ag2s,.agents{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.ag2-n b{font-size:16px}.ag2-a a{font-size:12px}}
+
+/* header v3 */
+.hdr .wrap{height:84px;gap:28px}
+.logo img{height:42px;width:auto;display:block}
+.nav{gap:34px;font-size:16px;font-weight:500;align-items:center}
+.nav a{color:var(--ink)}
+.nav a::after{bottom:-4px}
+.nav .shb{font-size:14px;padding:8px 11px;line-height:1}
+.nav a.igl{width:auto;height:auto;box-shadow:none;border-radius:0;padding:0}
+.nav a.igl svg{width:22px;height:22px}
+.hdr-wa{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 22px;border-radius:999px;background:#1E8A5A;color:#fff;font-size:15px;font-weight:500;flex:none}
+@media (hover:hover){.hdr-wa:hover{background:#17724a}}
+.drawer-nav{top:84px}
+@media (max-width:1320px){.nav{gap:26px;font-size:15px}}
+@media (max-width:1180px){.nav a.igl,.nav a:has(.shb){display:none}}
+@media (max-width:1023px){.hdr-wa{display:none}.hdr .wrap{height:64px}.logo img{height:32px}}
+
+/* advisor actions v2 */
+.ag2-a{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;border:0!important;margin-top:10px!important}
+.ag2-a a,.ag2-a a+a{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0!important;border:0!important;border-radius:999px;font-size:14px!important;font-weight:600!important;background:var(--soft);color:var(--ink)!important;transition:background-color .2s ease,transform .15s ease}
+.ag2-a a.w{background:#1E8A5A;color:#fff!important}
+.ag2-a a svg,.ag2-a a .i{width:16px;height:16px}
+@media (hover:hover){.ag2-a a:hover{background:#E9E9EA}.ag2-a a.w:hover{background:#17724a}}
+.ag2-a a:active{transform:scale(.97)}
+.ag2-c{position:absolute;top:12px;right:12px;z-index:1;background:rgba(255,255,255,.92);color:var(--ink);font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px}
+.ag2-n b{font-size:20px!important}
+@media (max-width:420px){.ag2-a{grid-template-columns:1fr}}
+.mf-b img,.logo img{background:none!important;object-fit:contain!important;aspect-ratio:auto!important;border-radius:0!important;padding:0!important}
+.mf-b img{height:36px!important;width:auto!important}
 /* page transition */
 #app.enter{animation:pg .5s var(--out)}
 @keyframes pg{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -502,9 +531,8 @@ h1,h2,.h1,.h2{letter-spacing:-.035em}
 
 <header class="hdr" id="hdr">
   <div class="wrap">
-    <a href="#anasayfa" class="logo" aria-label="Maxwell Emlak ana sayfa"><img src="../maxwell-logo.png" alt="Maxwell Emlak Ofisi" width="174" height="42"></a>
+    <a href="#anasayfa" class="logo" aria-label="Maxwell Emlak ana sayfa"><img src="../maxwell-logo.svg" alt="Maxwell Emlak Ofisi" width="208" height="41"></a>
     <nav class="nav" aria-label="Ana menü">
-      <a href="#anasayfa" data-r="home">Ana sayfa</a>
       <a href="#ilanlar" data-r="list">İlanlar</a>
       <a href="#mahalleler" data-r="mah">Mahalleler</a>
       <a href="#danismanlar" data-r="team">Danışmanlarımız</a>
@@ -513,7 +541,7 @@ h1,h2,.h1,.h2{letter-spacing:-.035em}
       <a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener" aria-label="Sahibinden.com mağazamız"><span class="shb">sahibinden.com</span></a>
       <a class="igl" href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener" aria-label="Instagram @maxwellemlak"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
     </nav>
-    <a class="hdr-tel" href="tel:+905335673720"><svg class="i"><use href="#i-phone"/></svg>+90 533 567 37 20</a>
+    <a class="hdr-wa" href="#" data-wa="genel"><svg class="i"><use href="#i-wa"/></svg>WhatsApp</a>
     <button class="burger" id="burger" aria-label="Menüyü aç" aria-expanded="false"><svg class="i" style="width:24px;height:24px"><use href="#i-menu"/></svg></button>
   </div>
 </header>
@@ -527,7 +555,7 @@ h1,h2,.h1,.h2{letter-spacing:-.035em}
 <footer class="mf" id="iletisim-f">
   <div class="wrap">
     <div class="mf-g">
-      <div class="mf-b"><a href="#anasayfa" aria-label="Maxwell Emlak ana sayfa"><img src="../maxwell-logo.png" alt="Maxwell Emlak Ofisi" width="140" height="34"></a><p>Caddebostan'da, sahile bir sokak.</p></div>
+      <div class="mf-b"><a href="#anasayfa" aria-label="Maxwell Emlak ana sayfa"><img src="../maxwell-logo.svg" alt="Maxwell Emlak Ofisi" width="140" height="34"></a><p>Caddebostan'da, sahile bir sokak.</p></div>
       <nav aria-label="Keşfet"><h3>Keşfet</h3><a href="#ilanlar">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="#danismanlar">Danışmanlarımız</a><a href="#evimi-sat">Evimi sat</a></nav>
       <nav aria-label="Kurumsal"><h3>Kurumsal</h3><a href="#hakkimizda">Hakkımızda</a><a href="#iletisim">Ofis ve iletişim</a><a href="https://maxwellemlak.com/gizlilik-politikasi.php">Gizlilik</a><a href="https://maxwellemlak.com/cerez-politikasi.php">Çerezler</a></nav>
       <div><h3>İletişim</h3><a href="tel:+905335673720">+90 533 567 37 20</a><a href="mailto:info@maxwellemlak.com">info@maxwellemlak.com</a><a href="https://www.google.com/maps/dir/?api=1&amp;destination=40.9670975,29.0621515" target="_blank" rel="noopener">Ressam Vecihi Bereketoğlu Sok. No:7<br>Caddebostan, Kadıköy</a></div>
@@ -811,8 +839,8 @@ function viewAgents(){
   return `<div class="wrap"><nav class="crumbs" aria-label="Sayfa yolu"><a href="#anasayfa">Ana sayfa</a>${ic('right')}<b>Danışmanlarımız</b></nav>
   <div class="sec-h" style="margin:20px 0 32px"><div><p class="eyebrow">Ekibimiz</p><h1 class="h2">Danışmanlarımız</h1><p class="lead">Bölgeyi bilen, ulaşması kolay bir ekip.</p></div></div>
   <div class="ag2s">${ags.map(a => `<article class="ag2 rv">
-    <a class="ag2-ph" href="#ilanlar" data-q="ag=${encodeURIComponent(a.name)}" aria-label="${esc(a.name)}, ilanlarını gör">${a.av && src(a.av) ? `<img loading="lazy" src="${src(a.av)}" alt="">` : ''}<span class="ag2-n"><b>${esc(a.name)}</b><small>Gayrimenkul danışmanı</small></span></a>
-    <div class="ag2-a"><a href="${wa('Merhaba, Maxwell Emlak sitesinden ulaşıyorum.', fmtTel(a.tel))}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+${fmtTel(a.tel)}">Ara</a><a href="#ilanlar" data-q="ag=${encodeURIComponent(a.name)}">${a.n} ilan</a></div></article>`).join('')}</div>
+    <a class="ag2-ph" href="#ilanlar" data-q="ag=${encodeURIComponent(a.name)}" aria-label="${esc(a.name)}, ilanlarını gör">${a.av && src(a.av) ? `<img loading="lazy" src="${src(a.av)}" alt="">` : ''}<span class="ag2-c">${a.n} ilan</span><span class="ag2-n"><b>${esc(a.name)}</b><small>Gayrimenkul danışmanı</small></span></a>
+    <div class="ag2-a"><a class="w" href="${wa('Merhaba, Maxwell Emlak sitesinden ulaşıyorum.', fmtTel(a.tel))}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a><a href="tel:+${fmtTel(a.tel)}">${ic('phone')}Ara</a></div></article>`).join('')}</div>
   <div style="height:96px"></div></div>`;
 }
 
@@ -933,7 +961,7 @@ function route(){
     renderList(true); scrollTo(0, 0);
   } else {
     cur = 'home'; app.innerHTML = viewHome(); document.title = 'Caddebostan ve Bağdat Caddesi Satılık Daireler | Maxwell Emlak';
-    $('.nav a[data-r=home]').setAttribute('aria-current','page');
+    $('.nav a[data-r=home]')?.setAttribute('aria-current','page');
     $('#sbar').onsubmit = e => { e.preventDefault(); const fd = new FormData(e.target); const qs = new URLSearchParams(); for (const [k,v] of fd) if (v) qs.set(k, v); pendingQ = qs.toString(); if (location.hash === '#ilanlar') route(); else location.hash = '#ilanlar'; };
     { const imgs = $$('#hslides img'), dots = $$('#hdots button'); let k = 0; clearInterval(window.__hs);
       const go = n => { imgs[k].classList.remove('on'); dots[k].classList.remove('on'); k = (n + imgs.length) % imgs.length; imgs[k].classList.add('on'); dots[k].classList.add('on'); $('#hlab').textContent = heroL[k].mah + ' · ' + heroL[k].price; $('#hlab').href = '#ilan-' + heroL[k].slug; };
