@@ -592,7 +592,7 @@ img.broken{opacity:0}
 @media (max-width:767px){.car-s{flex-basis:86vw;aspect-ratio:4/3;border-radius:16px}.car-tr{gap:10px}.car-b{padding:10px 16px;font-size:14px}.car-t{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.car-tr,.car-c,.car-s{transition:none}.car-dots button.run i{animation:none;transform:scaleX(1)}}
 .nav ul a{white-space:nowrap}
-@media (max-width:1240px){.nav ul li:last-child{display:none}.nav ul{gap:24px}}
+
 .marquee{padding:18px 0}
 .marquee div{font-size:clamp(18px,2vw,26px)!important;gap:40px}
 .marquee span::after{margin-left:40px;width:6px;height:6px}
@@ -693,7 +693,7 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 /* ===== refined lower sections ===== */
 .igl{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
 .nav ul a.igl::after{display:none}
-@media (max-width:1240px){.nav ul li:has(.igl){display:none}}
+
 /* sell */
 .sell2{padding:96px 0;background:var(--soft,#F5F5F6)}
 .sell2-g{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,6vw,96px);align-items:center}
@@ -819,19 +819,53 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 .svc.wrap{padding-top:0!important}
 .faq-g{gap:clamp(32px,5vw,72px)!important}
 @media (max-width:760px){:root{--sec:56px}.stats{margin-top:28px!important}}
+
+/* ===== header v3: larger, balanced ===== */
+.nav .wrap{height:84px!important;gap:28px!important}
+.nav .logo{width:auto!important;flex:none;display:flex;align-items:center}
+.nav .logo img{height:42px!important;width:auto!important;display:block}
+.nav ul{gap:34px!important;font-size:16px!important;font-weight:500!important;align-items:center;margin:0 auto!important;padding:0}
+.nav ul li{display:flex;align-items:center}
+.nav ul a{color:var(--ink);line-height:1.2;letter-spacing:-.005em}
+.nav ul a::after{bottom:-8px!important}
+.nav .shb{font-size:14px!important;padding:8px 11px!important;line-height:1}
+.igl{width:auto!important;height:auto!important;box-shadow:none!important;border-radius:0!important;color:var(--ink)!important;display:flex!important;align-items:center}
+.igl svg{width:22px;height:22px}
+@media (hover:hover){.igl:hover{color:var(--grey)!important}}
+.nav-r{gap:14px!important}
+.nav-r .wa-btn{height:46px;padding:0 22px!important;font-size:15px!important;font-weight:500;border-radius:999px;display:inline-flex;align-items:center;gap:9px}
+@media (max-width:1320px){.nav ul{gap:26px!important;font-size:15px!important}}
+@media (max-width:1180px){.nav ul li:has(.igl){display:none!important}.nav ul li:has(.shb){display:none!important}}
+@media (max-width:900px){.nav .wrap{height:64px!important}.nav .logo img{height:32px!important}}
+
+/* advisor actions v2 */
+.ag2-a{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;border:0!important;margin-top:10px!important}
+.ag2-a a,.ag2-a a+a{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0!important;border:0!important;border-radius:999px;font-size:14px!important;font-weight:600!important;background:var(--soft);color:var(--ink)!important;transition:background-color .2s ease,transform .15s ease}
+.ag2-a a.w{background:#1E8A5A;color:#fff!important}
+.ag2-a a svg,.ag2-a a .i{width:16px;height:16px}
+@media (hover:hover){.ag2-a a:hover{background:#E9E9EA}.ag2-a a.w:hover{background:#17724a}}
+.ag2-a a:active{transform:scale(.97)}
+.ag2-c{position:absolute;top:12px;right:12px;z-index:1;background:rgba(255,255,255,.92);color:var(--ink);font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px}
+.ag2-n b{font-size:20px!important}
+@media (max-width:420px){.ag2-a{grid-template-columns:1fr}}
+/* container: fill large screens, proportional side padding */
+.wrap{max-width:1680px;padding-left:clamp(20px,4.5vw,88px);padding-right:clamp(20px,4.5vw,88px)}
+.band-row,.strip{gap:14px}
+.mf-b img,.nav .logo img{background:none!important;object-fit:contain!important;aspect-ratio:auto!important;border-radius:0!important;padding:0!important;box-shadow:none!important;max-width:none}
+.mf-b img{height:36px!important;width:auto!important}
 </style>
 </head>
 <body class="lock">
 
 <div class="intro" id="intro" aria-hidden="true">
   <div class="lid top"></div><div class="lid bot"></div>
-  <div class="logo"><img src="maxwell-logo.png" alt=""></div>
+  <div class="logo"><img src="maxwell-logo.svg" alt=""></div>
   <div class="bar"><i></i></div>
 </div>
 
 <nav class="nav" id="nav" aria-label="Ana menü">
   <div class="wrap">
-    <a href="#" class="logo"><img src="maxwell-logo.png" alt="Maxwell Emlak Ofisi"></a>
+    <a href="#" class="logo"><img src="maxwell-logo.svg" alt="Maxwell Emlak Ofisi"></a>
     <ul>
       <li><a href="ilanlar/">İlanlar</a></li>
       <li><a href="ilanlar/#mahalleler">Mahalleler</a></li>
@@ -950,7 +984,7 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 <footer class="mf" id="iletisim-f">
   <div class="wrap">
     <div class="mf-g">
-      <div class="mf-b"><a href="#" aria-label="Maxwell Emlak ana sayfa"><img src="maxwell-logo.png" alt="Maxwell Emlak Ofisi" width="140" height="34"></a><p>Caddebostan'da, sahile bir sokak.</p></div>
+      <div class="mf-b"><a href="#" aria-label="Maxwell Emlak ana sayfa"><img src="maxwell-logo.svg" alt="Maxwell Emlak Ofisi" width="140" height="34"></a><p>Caddebostan'da, sahile bir sokak.</p></div>
       <nav aria-label="Keşfet"><h3>Keşfet</h3><a href="ilanlar/#ilanlar">İlanlar</a><a href="ilanlar/#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="ilanlar/#evimi-sat">Evimi sat</a></nav>
       <nav aria-label="Kurumsal"><h3>Kurumsal</h3><a href="ilanlar/#hakkimizda">Hakkımızda</a><a href="ilanlar/#iletisim">Ofis ve iletişim</a><a href="https://maxwellemlak.com/gizlilik-politikasi.php">Gizlilik</a><a href="https://maxwellemlak.com/cerez-politikasi.php">Çerezler</a></nav>
       <div><h3>İletişim</h3><a href="tel:+905335673720">+90 533 567 37 20</a><a href="mailto:info@maxwellemlak.com">info@maxwellemlak.com</a><a href="https://www.google.com/maps/dir/?api=1&amp;destination=40.9670975,29.0621515" target="_blank" rel="noopener">Ressam Vecihi Bereketoğlu Sok. No:7<br>Caddebostan, Kadıköy</a></div>
@@ -1210,8 +1244,8 @@ $('#sellA') && ($('#sellA').src = src(withImg[3].cover));
 const MAIL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
 const PHN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 $('#agents').innerHTML = Object.values(agents).filter(a => a.name !== 'Maxwell Emlak').sort((a,b) => b.n - a.n).map(a => `<article class="ag2 up">
-  <a class="ag2-ph" href="ilanlar/?ag=${encodeURIComponent(a.name)}#ilanlar" aria-label="${esc(a.name)}, ilanlarını gör">${a.av && src(a.av) ? `<img loading="lazy" src="${src(a.av)}" alt="">` : ''}<span class="ag2-n"><b>${esc(a.name)}</b><small>Gayrimenkul danışmanı</small></span></a>
-  <div class="ag2-a"><a href="https://wa.me/${fmtTel(a.tel)}?text=${encodeURIComponent('Merhaba, Maxwell Emlak sitesinden ulaşıyorum.')}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+${fmtTel(a.tel)}">Ara</a><a href="ilanlar/?ag=${encodeURIComponent(a.name)}#ilanlar">${a.n} ilan</a></div></article>`).join('');
+  <a class="ag2-ph" href="ilanlar/?ag=${encodeURIComponent(a.name)}#ilanlar" aria-label="${esc(a.name)}, ilanlarını gör">${a.av && src(a.av) ? `<img loading="lazy" src="${src(a.av)}" alt="">` : ''}<span class="ag2-c">${a.n} ilan</span><span class="ag2-n"><b>${esc(a.name)}</b><small>Gayrimenkul danışmanı</small></span></a>
+  <div class="ag2-a"><a class="w" href="https://wa.me/${fmtTel(a.tel)}?text=${encodeURIComponent('Merhaba, Maxwell Emlak sitesinden ulaşıyorum.')}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a><a href="tel:+${fmtTel(a.tel)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Ara</a></div></article>`).join('');
 
 /* ---------- manifesto ---------- */
 const win = document.createElement('div');
