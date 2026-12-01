@@ -690,6 +690,78 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 @media (prefers-reduced-motion:reduce){.card.rise{animation:none}.card .ph img{transition:none}}
 .grid{gap:40px 20px!important}
 @media (max-width:760px){.grid{gap:28px 12px!important}.card .pr{font-size:16px!important}.card .meta{font-size:12px}}
+/* ===== refined lower sections ===== */
+.igl{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.nav ul a.igl::after{display:none}
+@media (max-width:1240px){.nav ul li:has(.igl){display:none}}
+/* sell */
+.sell2{padding:96px 0;background:var(--soft,#F5F5F6)}
+.sell2-g{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,6vw,96px);align-items:center}
+.sell2-ph{margin:0;aspect-ratio:4/5;max-height:560px;border-radius:6px;overflow:hidden;background:#e7e7e7}
+.sell2-ph img{width:100%;height:100%;object-fit:cover}
+.sell2 h2{font-size:clamp(30px,3.2vw,46px)!important;max-width:16ch}
+.sell2-s{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:s}
+.sell2-s li{border-top:1px solid #D9DADC;padding-top:16px;counter-increment:s;display:flex;flex-direction:column;gap:6px}
+.sell2-s li::before{content:counter(s);font-size:12px;color:var(--red);font-weight:500}
+.sell2-s b{font:500 16px/1.3 var(--display)}
+.sell2-s span{font-size:14px;line-height:1.5;color:var(--grey)}
+.sell2 .sell-cta{margin-top:36px}
+.btn.ghost-d{box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink);background:transparent}
+@media (max-width:900px){.sell2{padding:64px 0}.sell2-g{grid-template-columns:1fr}.sell2-ph{aspect-ratio:4/3;max-height:none}.sell2-s{grid-template-columns:1fr;gap:0}.sell2-s li{padding:14px 0}}
+/* faq */
+.faq{padding:96px 0!important}
+.faq-g{grid-template-columns:5fr 7fr!important;gap:clamp(32px,6vw,96px)!important}
+.faq-g>div:first-child{position:sticky;top:110px;align-self:start}
+.faq h2{font-size:clamp(28px,3vw,40px)!important;max-width:14ch}
+.faq-p{font-size:14px!important;line-height:1.65!important;margin-top:16px!important}
+.faq-l details{border-color:var(--line)}
+.faq-l details:first-child{border-top:1px solid var(--line)}
+.faq-l summary{font:500 16px/1.4 var(--display)!important;padding:20px 40px 20px 0!important}
+.faq-l summary::after{width:12px!important;height:1px!important;border:0!important;background:var(--ink);transform:none!important;top:50%!important}
+.faq-l summary::before{content:"";position:absolute;right:11.5px;top:calc(50% - 5.5px);width:1px;height:12px;background:var(--ink);transition:transform .25s ease}
+.faq-l summary{position:relative}
+.faq-l details[open] summary::before{transform:scaleY(0)}
+.faq-l p{font-size:15px;color:var(--grey)!important;padding-bottom:20px}
+@media (max-width:900px){.faq{padding:64px 0!important}.faq-g{grid-template-columns:1fr!important}.faq-g>div:first-child{position:static}}
+/* map */
+.mapsec2{padding:0 0 96px}
+.mapsec2-g{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,6vw,96px);align-items:stretch;border-top:1px solid var(--line);padding-top:72px}
+.mapsec2 h2{font-size:clamp(28px,3vw,40px)!important}
+.mapsec2 address{font-style:normal;font-size:17px;line-height:1.55;margin-top:20px}
+.mapsec2-c{display:flex;flex-direction:column;gap:4px;margin-top:16px;font-size:15px;color:var(--grey)}
+@media (hover:hover){.mapsec2-c a:hover{color:var(--ink)}}
+.mapsec2-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+.mapsec2-b .btn{padding:12px 18px;font-size:14px}
+.mapsec2-m{position:relative;min-height:380px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.mapsec2-m iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(1) contrast(1.05);transition:filter .4s ease}
+@media (hover:hover){.mapsec2-m:hover iframe{filter:none}}
+@media (max-width:900px){.mapsec2{padding-bottom:64px}.mapsec2-g{grid-template-columns:1fr;padding-top:48px}.mapsec2-m{min-height:300px}}
+/* instagram + memberships */
+.igb{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;padding-top:40px;padding-bottom:40px;border-top:1px solid var(--line)}
+.igb>a{display:flex;align-items:center;gap:16px}
+.igb-i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#F58529,#DD2A7B 55%,#8134AF);flex:none}
+.igb b{display:block;font:500 18px var(--display)}
+.igb small{font-size:14px;color:var(--grey)}
+.igb-f{margin-left:12px;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:inset 0 0 0 1px var(--line);transition:background-color .2s ease,color .2s ease}
+@media (hover:hover){.igb>a:hover .igb-f{background:var(--ink);color:#fff}}
+.igb .mem{margin:0;padding:0;border:0;gap:28px}
+.igb .mem li{font-size:17px}
+@media (max-width:900px){.igb{grid-template-columns:1fr;gap:24px}.igb .mem{flex-direction:row!important;align-items:center!important;flex-wrap:wrap}}
+/* footer */
+.ft3{background:var(--ink);color:#fff;padding:80px 0 0}
+.ft3-top{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.12)}
+.ft3 h2{font-size:clamp(28px,3.4vw,48px)!important;color:#fff;max-width:16ch}
+.wa3{background:#fff!important;color:var(--ink)!important;gap:10px;display:inline-flex;align-items:center}
+.wa3 svg{color:#1E8A5A}
+.ft3-cols{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:32px;padding:48px 0}
+.ft3-cols h3{font-size:12px;font-weight:500;color:#8E9095;margin-bottom:14px}
+.ft3-cols a{display:block;font-size:15px;line-height:1.5;color:#D9DADC;padding:3px 0}
+@media (hover:hover){.ft3-cols a:hover{color:#fff}}
+.ft3-logo img{width:132px;height:auto;background:#fff;border-radius:6px;padding:8px 10px;box-sizing:content-box}
+.ft3-legal{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 0 28px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;color:#8E9095}
+.ft3-legal a{margin-left:18px}
+@media (max-width:900px){.ft3{padding-top:56px}.ft3-cols{grid-template-columns:1fr 1fr}.ft3-logo{grid-column:1/-1}}
+@media (max-width:760px){.ft3{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body class="lock">
@@ -709,7 +781,7 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
       <li><a href="ilanlar/#danismanlar">Danışmanlarımız</a></li>
       <li><a href="#sat">Evimi sat</a></li>
       <li><a href="#harita">Ofis</a></li>
-      <li><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener" aria-label="Sahibinden.com mağazamız"><span class="shb">sahibinden.com</span></a></li>
+      <li><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener" aria-label="Sahibinden.com mağazamız"><span class="shb">sahibinden.com</span></a></li><li><a class="igl" href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener" aria-label="Instagram @maxwellemlak"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a></li>
     </ul>
     <div class="nav-r">
       <a href="#" class="btn wa-btn" data-wa="genel"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a>
@@ -720,6 +792,7 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 <div class="mnav" id="mnav">
   <a href="ilanlar/">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="#sat">Evimi sat</a><a href="#harita">Ofis ve harita</a>
   <a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener" aria-label="Sahibinden.com mağazamız"><span class="shb">sahibinden.com</span></a>
+  <a href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener">Instagram · @maxwellemlak</a>
   <a href="tel:+905335673720">+90 533 567 37 20</a>
 </div>
 
@@ -826,94 +899,49 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
   </div>
 </section>
 
-<section class="sell" id="sat">
-  <div class="wrap sell-g">
-    <div class="duo" id="duo">
-      <div class="a"><img id="sellA" alt="Portföyümüzden bir daire"></div>
-      <div class="b"><img id="sellB" alt="Portföyümüzden bir daire"></div>
-    </div>
-    <div class="up">
-      <h2 class="h-xl">Evinizin değerini sokak bazında söyleyelim.</h2>
-      <ul class="steps">
-        <li><em>1</em><div><h4>Evinizi yerinde görürüz</h4><p>Cephe, kat, manzara ve denize mesafeyi not ederiz.</p></div></li>
-        <li><em>2</em><div><h4>Değer raporu hazırlarız</h4><p>Aynı bölgede satılan evlerle karşılaştırmalı.</p></div></li>
-        <li><em>3</em><div><h4>Profesyonel çekim yaparız</h4><p>İlanınız sitemizde ve sahibinden.com mağazamızda yayınlanır.</p></div></li>
-      </ul>
-      <div class="sell-cta">
-        <a href="#" class="btn red" data-wa="satilik">Satılık evim var</a>
-        <a href="#" class="btn ghost" data-wa="kiralik">Kiralık evim var</a>
-      </div>
-    </div>
+<section class="sell2" id="sat"><div class="wrap sell2-g">
+  <figure class="sell2-ph up"><img id="sellA" alt="Portföyümüzden bir daire"></figure>
+  <div class="sell2-t up">
+    <h2 class="h-xl">Evinizin değerini sokak bazında söyleyelim.</h2>
+    <ol class="sell2-s">
+      <li><b>Yerinde görürüz</b><span>Cephe, kat, manzara ve denize mesafe.</span></li>
+      <li><b>Değer raporu hazırlarız</b><span>Aynı bölgede satılan evlerle karşılaştırmalı.</span></li>
+      <li><b>Profesyonel çekim yaparız</b><span>Sitemizde ve sahibinden.com'da yayın.</span></li>
+    </ol>
+    <div class="sell-cta"><a href="#" class="btn red" data-wa="satilik">Satılık evim var</a><a href="#" class="btn ghost-d" data-wa="kiralik">Kiralık evim var</a></div>
   </div>
-</section>
+</div></section>
 
 <section class="faq" id="sss"><div class="wrap faq-g"><div class="up"><h2 class="h-xl">Caddebostan'da emlak: sık sorulanlar</h2><p class="faq-p">Maxwell Emlak, Caddebostan'da Bağdat Caddesi ile sahil arasındaki sokaklarda satılık daire, kiralık daire, dubleks ve işyeri portföyüyle çalışan bir emlak ofisidir. Suadiye, Erenköy, Göztepe, Fenerbahçe ve Bostancı'da da ilanlarımız var.</p></div><div class="faq-l"><details><summary>Maxwell Emlak hangi bölgelerde hizmet veriyor?</summary><p>Caddebostan merkezli ofisimizle Kadıköy'ün Bağdat Caddesi çevresinde çalışıyoruz: Caddebostan, Suadiye, Şaşkınbakkal, Erenköy, Göztepe, Fenerbahçe, Feneryolu, Bostancı, Kozyatağı ve Moda. Portföyümüzde Büyükada ve Maltepe'den ilanlar da bulunuyor.</p></details><details><summary>Caddebostan'da satılık daire arıyorum, nasıl başlamalıyım?</summary><p>Bu sayfadaki filtrelerle mahalle, oda sayısı ve bütçeye göre ilanları süzebilirsiniz. Aradığınızı bulamazsanız WhatsApp'tan kriterlerinizi yazın; danışmanımız size uygun ilanları ve yeni portföyleri iletsin.</p></details><details><summary>Evimi satmak veya kiraya vermek istiyorum, süreç nasıl işliyor?</summary><p>Evinizi yerinde görüyor, aynı bölgede satılan evlerle karşılaştırarak bir değer raporu hazırlıyor ve profesyonel çekimden sonra ilanınızı sitemizde ve sahibinden.com mağazamızda yayınlıyoruz.</p></details><details><summary>Ofisiniz nerede, nasıl ulaşırım?</summary><p>Ofisimiz Ressam Vecihi Bereketoğlu Sokak, Fardan Apartmanı No:7, Caddebostan, Kadıköy adresinde. +90 533 567 37 20 numarasından arayabilir ya da WhatsApp'tan yazabilirsiniz.</p></details><details><summary>İlanlarınızı başka nerede görebilirim?</summary><p>Tüm ilanlarımız sahibinden.com'daki Maxwell mağazamızda da yayında. Instagram hesabımız @maxwellemlak üzerinden yeni portföyleri takip edebilirsiniz.</p></details></div></div></section>
-<section class="mapsec" id="harita">
-  <div class="wrap">
-    <div class="sec-h up">
-      <h2 class="h-xl">Bizi bulun</h2>
-      <p>Caddebostan, sahile birkaç sokak.</p>
-    </div>
-    <div class="mapbox up">
-      <div class="map-frame"><svg class="mapsvg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Caddebostan bölgesinin temsili haritası, Maxwell Emlak ofisi işaretli">
-  <rect width="800" height="520" fill="#EEEFF0"/>
-  <path d="M0 400 C150 380 260 430 400 410 C540 390 650 440 800 420 L800 520 L0 520 Z" fill="#DDE3E6"/>
-  <text x="600" y="485" fill="#8E9AA0" font-size="14" font-family="Inter,sans-serif">Marmara Denizi</text>
-  <path d="M0 380 C150 360 260 410 400 390 C540 370 650 420 800 400" fill="none" stroke="#fff" stroke-width="10"/>
-  <text x="40" y="365" fill="#8E9AA0" font-size="12" font-family="Inter,sans-serif">Sahil yolu</text>
-  <g stroke="#fff" stroke-width="5" fill="none">
-    <path d="M0 250 L800 215"/><path d="M0 140 L800 110"/>
-    <path d="M120 0 L150 400"/><path d="M260 0 L285 400"/><path d="M400 0 L420 395"/><path d="M540 0 L555 385"/><path d="M680 0 L690 405"/>
-  </g>
-  <path d="M0 250 L800 215" stroke="#D3D5D8" stroke-width="12" fill="none"/>
-  <text x="40" y="236" fill="#55585E" font-size="13" font-weight="600" font-family="Inter,sans-serif">Bağdat Caddesi</text>
-  <text x="40" y="128" fill="#8E9AA0" font-size="12" font-family="Inter,sans-serif">Minibüs Yolu</text>
-  <circle cx="455" cy="318" r="46" fill="#E62236" opacity=".10" class="pulse"/>
-  <circle cx="455" cy="318" r="10" fill="#E62236"/><circle cx="455" cy="318" r="4" fill="#fff"/>
-  <rect x="478" y="292" width="148" height="34" rx="17" fill="#1D1F23"/>
-  <text x="552" y="314" text-anchor="middle" fill="#fff" font-size="13" font-weight="600" font-family="Inter,sans-serif">Maxwell Emlak</text>
-</svg><span class="map-note">Temsili harita</span></div>
-      <div class="map-card">
-        <img src="maxwell-logo.png" alt="Maxwell Emlak Ofisi">
-        <p class="mc-a">Ressam Vecihi Bereketoğlu Sok.<br>Fardan Apt. No:7, Caddebostan, Kadıköy<br><a href="mailto:info@maxwellemlak.com">info@maxwellemlak.com</a></p>
-        <div class="mc-b">
-          <a class="btn red full" target="_blank" rel="noopener" href="https://earth.google.com/web/@40.9670975,29.0621515,30a,450d,35y,20h,65t,0r"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>3D gez</a>
-          <button class="btn full" type="button" id="svOffice">Sokakta gez</button>
-          <a class="btn ghost-d full" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Ressam+Vecihi+Bereketo%C4%9Flu+Sokak+7+Caddebostan+Kad%C4%B1k%C3%B6y">Yol tarifi al</a>
-        </div>
-        <p class="mc-n">Sokakta gez, ofisimizin kapısının önünden sayfadan ayrılmadan başlar. 3D gez Google Earth'te binaları üç boyutlu açar.</p>
-      </div>
+<section class="mapsec2" id="harita"><div class="wrap mapsec2-g up">
+  <div class="mapsec2-t">
+    <h2 class="h-xl">Ofisimiz</h2>
+    <address>Ressam Vecihi Bereketoğlu Sok.<br>Fardan Apt. No:7<br>Caddebostan, Kadıköy</address>
+    <p class="mapsec2-c"><a href="tel:+905335673720">+90 533 567 37 20</a><a href="mailto:info@maxwellemlak.com">info@maxwellemlak.com</a></p>
+    <div class="mapsec2-b">
+      <a class="btn red" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=40.9670975,29.0621515">Yol tarifi</a>
+      <button class="btn ghost-d" type="button" id="svOffice">Sokakta gez</button>
+      <a class="btn ghost-d" target="_blank" rel="noopener" href="https://earth.google.com/web/@40.9670975,29.0621515,30a,450d,35y,20h,65t,0r">3D</a>
     </div>
   </div>
-</section>
+  <div class="mapsec2-m"><iframe title="Maxwell Emlak ofis konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=40.9670975,29.0621515&z=16&output=embed"></iframe></div>
+</div></section>
 
-<section class="mem wrap" aria-label="Üyelikler"><p>Kurumsal emlak firmaları üyesiyiz</p><ul><li>hepsiemlak</li><li>emlakjet</li><li><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener">sahibinden.com</a></li></ul></section>
-<footer id="iletisim" class="ft2">
+<section class="igb wrap up" aria-label="Instagram"><a href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener"><span class="igb-i"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span><b>@maxwellemlak</b><small>Yeni portföyler önce Instagram'da.</small></span><span class="igb-f">Takip et</span></a>
+  <div class="mem"><p>Kurumsal üyelikler</p><ul><li>hepsiemlak</li><li>emlakjet</li><li><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener">sahibinden.com</a></li></ul></div></section>
+<footer id="iletisim" class="ft3">
   <div class="wrap">
-    <div class="ft2-top up">
-      <div>
-        <h2 class="h-xl">Bir sonraki eviniz<br>bir mesaj uzağınızda.</h2>
-        <div class="chips2">
-          <a href="#" data-wa="randevu">Ofise gelmek istiyorum</a>
-          <a href="#" data-wa="deger">Evimin değerini öğrenmek istiyorum</a>
-          <a href="#" data-wa="arayan">Ev arıyorum</a>
-          <a href="#" data-wa="ara">Beni arayın</a>
-        </div>
-      </div>
-      <div class="ft2-tiles">
-        <a class="tile2 wa" href="#" data-wa="genel"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg><span><b>WhatsApp</b><small>Hemen yazın</small></span></a>
-        <a class="tile2" href="tel:+905335673720"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>+90 533 567 37 20</b><small>Arayın</small></span></a>
-        <a class="tile2" href="mailto:info@maxwellemlak.com"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><b>info@maxwellemlak.com</b><small>E-posta</small></span></a>
-        <a class="tile2 ig" href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span><b>@maxwellemlak</b><small>Instagram</small></span></a>
-        <a class="tile2 sh" href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener"><span class="sh-badge" aria-hidden="true">s</span><span><b>Sahibinden mağazası</b><small>Tüm ilanlarımız</small></span></a>
-      </div>
+    <div class="ft3-top">
+      <h2 class="h-xl">Bir sonraki eviniz bir mesaj uzağınızda.</h2>
+      <a class="btn wa3" href="#" data-wa="genel"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp'tan yazın</a>
     </div>
-    <div class="ft2-mid">
-      <img class="ft2-logo" src="maxwell-logo.png" alt="Maxwell Emlak Ofisi">
-      <a class="ft2-addr" href="https://www.google.com/maps/dir/?api=1&destination=40.9670975,29.0621515" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Ressam Vecihi Bereketoğlu Sok. Fardan Apt. No:7, Caddebostan, Kadıköy</span></a>
-      <nav class="ft2-nav" aria-label="Alt menü"><a href="ilanlar/">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="#sat">Evimi sat</a><a href="#harita">Ofis</a></nav>
+    <div class="ft3-cols">
+      <div><h3>İletişim</h3><a href="tel:+905335673720">+90 533 567 37 20</a><a href="mailto:info@maxwellemlak.com">info@maxwellemlak.com</a><a href="https://www.google.com/maps/dir/?api=1&destination=40.9670975,29.0621515" target="_blank" rel="noopener">Ressam Vecihi Bereketoğlu Sok. No:7<br>Caddebostan, Kadıköy</a></div>
+      <div><h3>Keşfet</h3><a href="ilanlar/">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="#sat">Evimi sat</a></div>
+      <div><h3>Takip</h3><a href="https://www.instagram.com/maxwellemlak" target="_blank" rel="noopener">Instagram</a><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener">sahibinden.com</a></div>
+      <div class="ft3-logo"><img src="maxwell-logo.png" alt="Maxwell Emlak Ofisi"></div>
     </div>
-    <div class="ft2-legal"><span>© 2026 Maxwell Emlak Ofisi</span><span><a href="https://maxwellemlak.com/gizlilik-politikasi.php">Gizlilik</a><a href="https://maxwellemlak.com/cerez-politikasi.php">Çerezler</a></span></div>
+    <div class="ft3-legal"><span>© 2026 Maxwell Emlak Ofisi</span><span><a href="https://maxwellemlak.com/gizlilik-politikasi.php">Gizlilik</a><a href="https://maxwellemlak.com/cerez-politikasi.php">Çerezler</a></span></div>
   </div>
 </footer>
 <nav class="tabbar" aria-label="Hızlı menü">
@@ -1162,7 +1190,7 @@ function render(reset){
 /* ---------- mosaic + sell + team ---------- */
 { const mos = withImg.filter(o => o.imgs.length > 1).slice(0, 8);
   mkCar($('#carTr2'), $('#carDots2'), $('#carPP2'), mos, (o,i) => `<a class="car-s" href="ilanlar/#ilan-${o.href.replace(/^ilan\//,'')}" aria-label="${i+1} / ${mos.length}: ${esc(o.nice)}"><img loading="lazy" src="${src(o.imgs[1] || o.cover)}" alt="${esc(o.nice)}"><span class="car-c"><span class="car-t"><b>${esc(o.mah)}</b> · ${esc(o.oda || o.tip)}</span></span></a>`); }
-$('#sellA').src = src(withImg[3].cover); $('#sellB').src = src(withImg[7].imgs[1] || withImg[7].cover);
+$('#sellA').src = src(withImg[3].cover);
 const MAIL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
 const PHN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 $('#agents').innerHTML = Object.values(agents).filter(a => a.name !== 'Maxwell Emlak').sort((a,b) => b.n - a.n).map(a => `<article class="tm up">
