@@ -665,6 +665,8 @@ html{overflow-x:clip}
 .hero{height:calc(100svh - 64px)!important;min-height:520px!important;max-height:920px}
 .hero .slogan{font-size:clamp(40px,5.2vw,76px)!important}
 @media (max-width:760px){.hero{height:auto!important;min-height:calc(100svh - 160px)!important}}
+.look.car{padding:72px 0 64px}
+.look .sec-h{margin-bottom:28px}
 </style>
 </head>
 <body class="lock">
@@ -780,14 +782,15 @@ html{overflow-x:clip}
   </div>
 </section>
 
-<section class="look" id="galeri">
+<section class="look car" id="galeri" aria-roledescription="carousel">
   <div class="wrap">
     <div class="sec-h up">
       <h2 class="h-xl">Portföyden kareler</h2>
       <p>Portföyümüzden gerçek kareler.</p>
     </div>
-    <div class="mosaic" id="mosaic"></div>
   </div>
+  <div class="car-vp" id="carVp2"><div class="car-tr" id="carTr2"></div></div>
+  <div class="car-ui"><div class="car-dots" id="carDots2" role="tablist" aria-label="Kare seç"></div><button class="car-pp" id="carPP2" aria-label="Duraklat"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg></button></div>
 </section>
 
 <section class="team" id="ekip">
@@ -1076,8 +1079,8 @@ $$('.band').forEach(b => b.onclick = () => { location.href = 'ilanlar/?m=' + enc
 
 /* ---------- featured (horizontal) ---------- */
 const feat = withImg.filter(o => o.durum === 'Satılık').slice(0,6);
-{ const tr = $('#carTr'), dots = $('#carDots'), pp = $('#carPP'); let ci = 0, play = !reduce, tm;
-  tr.innerHTML = feat.map((o,i) => `<a class="car-s" href="ilanlar/#ilan-${o.href.replace(/^ilan\//,'')}" aria-label="${i+1} / ${feat.length}: ${esc(o.nice)}"><img ${i>1?'loading="lazy"':''} src="${src(o.cover)}" alt="${esc(o.nice)}"><span class="car-c"><span class="car-b">İlanı gör</span><span class="car-t"><b>${esc(o.mah)}</b> · ${esc(o.price)}</span></span></a>`).join('');
+function mkCar(tr, dots, pp, feat, slide){ let ci = 0, play = !reduce, tm;
+   tr.innerHTML = feat.map(slide || ((o,i) => `<a class="car-s" href="ilanlar/#ilan-${o.href.replace(/^ilan\//,'')}" aria-label="${i+1} / ${feat.length}: ${esc(o.nice)}"><img ${i>1?'loading="lazy"':''} src="${src(o.cover)}" alt="${esc(o.nice)}"><span class="car-c"><span class="car-b">İlanı gör</span><span class="car-t"><b>${esc(o.mah)}</b> · ${esc(o.price)}</span></span></a>`)).join('');
   dots.innerHTML = feat.map((o,i) => `<button role="tab" aria-label="${i+1}. ilan"><i></i></button>`).join('');
   const sl = [...tr.children], db = [...dots.children];
   function go(i, user){ ci = (i + sl.length) % sl.length; const s = sl[ci];
@@ -1091,6 +1094,7 @@ const feat = withImg.filter(o => o.durum === 'Satılık').slice(0,6);
   pp.onclick = () => { play = !play; pp.setAttribute('aria-label', play ? 'Duraklat' : 'Oynat'); pp.innerHTML = play ? '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg>' : '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7-4.5z"/></svg>'; go(ci); };
   let x0 = null; tr.addEventListener('pointerdown', e => x0 = e.clientX); tr.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(ci + (e.clientX < x0 ? 1 : -1), true); x0 = null; });
   addEventListener('resize', () => go(ci)); requestAnimationFrame(() => go(0)); }
+mkCar($('#carTr'), $('#carDots'), $('#carPP'), feat);
 $('#mq').innerHTML = [...Object.keys(mahCount), ...Object.keys(mahCount)].map(m => `<span>${esc(m)}</span>`).join('');
 
 /* ---------- all listings with filters ---------- */
@@ -1133,8 +1137,8 @@ function render(reset){
 }
 
 /* ---------- mosaic + sell + team ---------- */
-const mos = withImg.filter(o => o.imgs.length > 1).slice(0, 8);
-$('#mosaic').innerHTML = mos.map((o,i) => `<figure class="tile t${i+1}" data-p="${[.12,.06,.1,.08,.05,.07,.09,.06][i]}"><button data-i="${o.i}" aria-label="${esc(o.nice)} ilanını aç"><img loading="lazy" src="${src(o.imgs[1] || o.cover)}" alt=""></button><figcaption>${esc(o.mah)} · ${esc(o.oda || o.tip)}</figcaption></figure>`).join('');
+{ const mos = withImg.filter(o => o.imgs.length > 1).slice(0, 8);
+  mkCar($('#carTr2'), $('#carDots2'), $('#carPP2'), mos, (o,i) => `<a class="car-s" href="ilanlar/#ilan-${o.href.replace(/^ilan\//,'')}" aria-label="${i+1} / ${mos.length}: ${esc(o.nice)}"><img loading="lazy" src="${src(o.imgs[1] || o.cover)}" alt="${esc(o.nice)}"><span class="car-c"><span class="car-t"><b>${esc(o.mah)}</b> · ${esc(o.oda || o.tip)}</span></span></a>`); }
 $('#sellA').src = src(withImg[3].cover); $('#sellB').src = src(withImg[7].imgs[1] || withImg[7].cover);
 const MAIL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
 const PHN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
@@ -1169,7 +1173,7 @@ addEventListener('load', () => { sizeGal(); onScroll(); });
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
 $$('.up, .duo').forEach(el => io.observe(el));
 const mio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ tiles.forEach(t => t.classList.add('in')); mio.disconnect(); } }), {threshold:.05});
-mio.observe($('#mosaic'));
+
 tiles.forEach((t,i) => t.style.transitionDelay = (i%3)*0.12 + 's');
 
 /* ---------- cursor ---------- */
