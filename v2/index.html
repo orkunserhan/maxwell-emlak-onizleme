@@ -943,6 +943,11 @@ html body .all .sec-h h2,html body .look .sec-h h2,html body .team .sec-h h2{max
 html body .svc.wrap{padding-top:0;padding-bottom:96px}
 @media (max-width:900px){html body .svc.wrap{padding-bottom:72px}}
 html body .nav{background:rgba(245,242,235,.94)!important}
+html body .hero #slides{left:52%}
+html body .hero-copy>*{max-width:min(calc(52vw - 140px),620px)}
+html body .hero .slogan{font-size:clamp(40px,3.9vw,64px)!important}
+html body .ln:nth-child(3) > span{transition-delay:.2s}
+@media (max-width:900px){html body .hero-copy>*{max-width:none}}
 </style>
 </head>
 <body class="lock">
@@ -982,7 +987,7 @@ html body .nav{background:rgba(245,242,235,.94)!important}
   <a href="#" class="slide-label" id="slideLabel"></a>
   <div class="wrap hero-copy">
     <p class="h1-kw">Caddebostan · Bağdat Caddesi · Kadıköy</p>
-    <h1 class="h-xl slogan"><span class="ln"><span>Caddebostan'da yaşamı</span></span><span class="ln"><span>sokak sokak tanıyoruz.</span></span></h1>
+    <h1 class="h-xl slogan"><span class="ln"><span>Caddebostan'da</span></span><span class="ln"><span>yaşamı sokak sokak</span></span><span class="ln"><span>tanıyoruz.</span></span></h1>
     <p class="hero-sub">Sahile bir sokak, hayata bir adım. Doğru evi, doğru bölgede birlikte bulalım.</p>
     <div class="hero-cta"><a class="btn red" href="ilanlar/#ilanlar">İlanları keşfet</a><a class="hero-l" href="#sat">Evinizin değerini öğrenin</a></div>
     <div class="hero-row">
