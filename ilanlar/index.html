@@ -494,6 +494,17 @@ h1,h2,.h1,.h2{letter-spacing:-.035em}
 @media (max-width:420px){.ag2-a{grid-template-columns:1fr}}
 .mf-b img,.logo img{background:none!important;object-fit:contain!important;aspect-ratio:auto!important;border-radius:0!important;padding:0!important}
 .mf-b img{height:36px!important;width:auto!important}
+
+/* QA round: cards, footer CTA, rhythm */
+.card-n2{font:500 16px/1.35 var(--display);color:var(--ink);margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.card-t{font-size:13px!important}
+.card-ph,.card-a,.mh-ph,.sl-ph,.ct-m,.ag2-ph{border-radius:4px!important}
+@media (hover:hover){.card:hover .card-ph{box-shadow:0 18px 40px -24px rgba(29,31,35,.35)}}
+.card-ph{transition:box-shadow .4s ease}
+.mf-cta{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:36px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.mf-cta p{font:500 clamp(22px,2.2vw,30px)/1.2 var(--display);letter-spacing:-.025em}
+.mf-cta>div{display:flex;gap:10px;flex-wrap:wrap}
+.mf-cta .btn{height:46px;border-radius:999px;padding:0 22px;font-size:15px}
 /* page transition */
 #app.enter{animation:pg .5s var(--out)}
 @keyframes pg{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -554,6 +565,7 @@ h1,h2,.h1,.h2{letter-spacing:-.035em}
 
 <footer class="mf" id="iletisim-f">
   <div class="wrap">
+    <div class="mf-cta"><p>Bir sonraki eviniz bir mesaj uzağınızda.</p><div><a class="btn btn-wa" href="#" data-wa="genel"><svg class="i"><use href="#i-wa"/></svg>WhatsApp</a><a class="btn btn-line mf-call" href="tel:+905335673720">+90 533 567 37 20</a></div></div>
     <div class="mf-g">
       <div class="mf-b"><a href="#anasayfa" aria-label="Maxwell Emlak ana sayfa"><img src="../maxwell-logo.svg" alt="Maxwell Emlak Ofisi" width="140" height="34"></a><p>Caddebostan'da, sahile bir sokak.</p></div>
       <nav aria-label="Keşfet"><h3>Keşfet</h3><a href="#ilanlar">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="#danismanlar">Danışmanlarımız</a><a href="#evimi-sat">Evimi sat</a></nav>
@@ -641,7 +653,7 @@ const card = o => `<article class="card rv">
   <div class="card-ph">${o.cover ? `<img loading="lazy" decoding="async" src="${src(o.cover)}" alt="${esc(o.nice)}">${o.imgs && o.imgs[1] ? `<img class="alt" loading="lazy" decoding="async" src="${src(o.imgs[1])}" alt="">` : ''}` : '<span class="noimg">Fotoğraf yakında</span>'}
     <span class="tag ${o.durum === 'Kiralık' ? 'kir' : o.durum === 'Satıldı' ? 'sold' : ''}">${esc(o.durum)}</span></div>
   <button class="fav" data-s="${esc(o.slug)}" aria-pressed="${favs.has(o.slug)}" aria-label="${favs.has(o.slug) ? 'Favorilerden çıkar' : 'Favorilere ekle'}">${ic('heart')}</button>
-  <div class="card-b"><p class="card-pr">${o.durum === 'Satıldı' ? 'Satıldı' : esc(o.price) + (o.durum === 'Kiralık' ? ' <small>/ ay</small>' : '')}</p><h3 class="card-t">${esc(o.mah)}${o.oda ? '<i></i>' + esc(o.oda) : ''}${o.net || o.brut ? '<i></i>' + (o.net || o.brut) + ' m²' : ''}</h3><p class="card-n">${esc(o.nice)}</p></div>
+  <div class="card-b"><p class="card-pr">${o.durum === 'Satıldı' ? 'Satıldı' : esc(o.price) + (o.durum === 'Kiralık' ? ' <small>/ ay</small>' : '')}</p><h3 class="card-n2">${esc(o.nice)}</h3><p class="card-t">${esc(o.mah)}${o.oda ? '<i></i>' + esc(o.oda) : ''}${o.net || o.brut ? '<i></i>' + (o.net || o.brut) + ' m²' : ''}${o.bath ? '<i></i>' + esc(o.bath) + ' banyo' : ''}</p></div>
   <a class="card-a" href="#ilan-${esc(o.slug)}" aria-label="${esc(o.nice)} ilan detayı"></a></article>`;
 
 /* ---------- views ---------- */
