@@ -305,6 +305,8 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 
 .wa-fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;width:56px;height:56px;border-radius:50%;background:#1E8A5A;color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 body.has-stick .wa-fab{display:none}
+@media (max-width:767px){.wa-fab{width:48px;height:48px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}.card .price-chip{right:auto;left:14px;bottom:14px}}
+html{overflow-x:clip}
 
 
 /* hero v2: full-bleed */
@@ -341,17 +343,20 @@ body.has-stick .wa-fab{display:none}
 .tag.sold{background:var(--ink);color:#fff}
 /* advisors */
 .advs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px}
-.adv-ph{aspect-ratio:4/5;border-radius:var(--r-lg);overflow:hidden;background:var(--soft)}
+.adv-ph{display:block;aspect-ratio:6/7;border-radius:4px;overflow:hidden;background:var(--soft)}
+.adv-b{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:14px}
 .adv-ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--out)}
 @media (hover:hover){.adv:hover .adv-ph img{transform:scale(1.03)}}
-.adv-n{font:500 19px var(--display);margin-top:14px}
+.adv-n{font:500 19px/1.25 var(--display)}
 .adv-r{font-size:14px;color:var(--grey)}
-.adv-a{display:flex;align-items:center;gap:8px;margin-top:12px}
-.adv-a a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
+.adv-a{display:flex;gap:6px;flex:none}
+.adv-a a{width:36px;height:36px;border-radius:4px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
 .adv-a a.w{background:#1E8A5A;color:#fff;box-shadow:none}
 .adv-a a.l{width:auto;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;display:inline-flex;gap:6px;margin-left:auto}
 @media (max-width:1023px){.advs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:480px){.advs{grid-template-columns:1fr 1fr;gap:20px 12px}.adv-a a.l{display:none}}
+@media (max-width:480px){.advs{grid-template-columns:1fr 1fr;gap:20px 12px}.adv-b{flex-direction:column}.adv-n{font-size:16px}}
+.shb{display:inline-block;background:#FFE800;color:#1D1F23;font:700 13px/1 Arial,Helvetica,sans-serif;letter-spacing:-.02em;padding:7px 10px;border-radius:3px}
+.nav a:has(.shb)::after{display:none}
 /* page transition */
 #app.enter{animation:pg .5s var(--out)}
 @keyframes pg{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -396,6 +401,7 @@ body.has-stick .wa-fab{display:none}
       <a href="#mahalleler">Mahalleler</a>
       <a href="#danismanlar" data-r="team">Danışmanlarımız</a>
       <a href="#iletisim">İletişim</a>
+      <a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener" aria-label="Sahibinden.com mağazamız"><span class="shb">sahibinden.com</span></a>
     </nav>
     <a class="hdr-tel" href="tel:+905335673720"><svg class="i"><use href="#i-phone"/></svg>+90 533 567 37 20</a>
     <button class="burger" id="burger" aria-label="Menüyü aç" aria-expanded="false"><svg class="i" style="width:24px;height:24px"><use href="#i-menu"/></svg></button>
@@ -691,10 +697,9 @@ function viewAgents(){
   return `<div class="wrap"><nav class="crumbs" aria-label="Sayfa yolu"><a href="#anasayfa">Ana sayfa</a>${ic('right')}<b>Danışmanlarımız</b></nav>
   <div class="sec-h" style="margin:20px 0 32px"><div><p class="eyebrow">Ekibimiz</p><h1 class="h2">Danışmanlarımız</h1><p class="lead">Bölgeyi bilen, ulaşması kolay bir ekip.</p></div></div>
   <div class="advs">${ags.map(a => `<article class="adv rv">
-    <div class="adv-ph">${a.av && src(a.av) ? `<img loading="lazy" src="${src(a.av)}" alt="${esc(a.name)}">` : ''}</div>
-    <h2 class="adv-n">${esc(a.name)}</h2><p class="adv-r">Gayrimenkul Danışmanı</p>
-    <div class="adv-a"><a href="tel:+${fmtTel(a.tel)}" aria-label="${esc(a.name)} ara">${ic('phone')}</a><a class="w" href="${wa('Merhaba, Maxwell Emlak sitesinden ulaşıyorum.', fmtTel(a.tel))}" target="_blank" rel="noopener" aria-label="${esc(a.name)} WhatsApp">${ic('wa')}</a><a href="mailto:info@maxwellemlak.com?subject=${encodeURIComponent(a.name)}" aria-label="${esc(a.name)} e-posta"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
-      <a class="l" href="#ilanlar" data-q="ag=${encodeURIComponent(a.name)}">${a.n} ilan ${ic('arrow')}</a></div></article>`).join('')}</div>
+    <a class="adv-ph" href="#ilanlar" data-q="ag=${encodeURIComponent(a.name)}" aria-label="${esc(a.name)} ilanları">${a.av && src(a.av) ? `<img loading="lazy" src="${src(a.av)}" alt="${esc(a.name)}">` : ''}</a>
+    <div class="adv-b"><div><h2 class="adv-n">${esc(a.name)}</h2><p class="adv-r">Gayrimenkul Danışmanı · ${a.n} ilan</p></div>
+    <div class="adv-a"><a href="tel:+${fmtTel(a.tel)}" aria-label="${esc(a.name)} ara">${ic('phone')}</a><a href="mailto:info@maxwellemlak.com?subject=${encodeURIComponent(a.name)}" aria-label="${esc(a.name)} e-posta"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a><a class="w" href="${wa('Merhaba, Maxwell Emlak sitesinden ulaşıyorum.', fmtTel(a.tel))}" target="_blank" rel="noopener" aria-label="${esc(a.name)} WhatsApp">${ic('wa')}</a></div></div></article>`).join('')}</div>
   <div style="height:96px"></div></div>`;
 }
 
