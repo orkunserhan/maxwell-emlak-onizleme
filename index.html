@@ -853,6 +853,26 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 .band-row,.strip{gap:14px}
 .mf-b img,.nav .logo img{background:none!important;object-fit:contain!important;aspect-ratio:auto!important;border-radius:0!important;padding:0!important;box-shadow:none!important;max-width:none}
 .mf-b img{height:36px!important;width:auto!important}
+
+/* QA round */
+:root{--sec:104px}
+@media (max-width:760px){:root{--sec:64px}}
+.sec-h,.car-h{margin-bottom:32px!important}
+.grid{gap:40px 24px!important}
+.card .ph,.band,.car-s,.tm-ph,.ag2-ph,.sell2-ph{border-radius:4px!important}
+.card .ph{transition:box-shadow .4s ease}
+@media (hover:hover){.card:hover .ph{box-shadow:0 18px 40px -24px rgba(29,31,35,.35)}}
+.card .ttl{font-size:17px!important;margin-top:4px!important}
+.card .meta{font-size:13px}
+.car-ui{gap:14px!important}
+.car-ar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);transition:background-color .2s ease}
+@media (hover:hover){.car-ar:hover{background:#E6E6E7}}
+@media (max-width:760px){.car-ar{display:none}}
+.mf-cta{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:36px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+.mf-cta p{font:500 clamp(22px,2.2vw,30px)/1.2 var(--display);letter-spacing:-.025em}
+.mf-cta>div{display:flex;gap:10px;flex-wrap:wrap}
+.mf-cta .btn{height:46px;border-radius:999px;padding:0 22px;font-size:15px;display:inline-flex;align-items:center;gap:9px}
+.mf-call{background:var(--soft)!important;color:var(--ink)!important}
 </style>
 </head>
 <body class="lock">
@@ -930,7 +950,7 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 <section class="car" id="one-cikan" aria-roledescription="carousel" aria-label="Öne çıkan ilanlar">
   <div class="wrap car-h"><h2 class="h-xl">Öne çıkan ilanlar</h2><a class="link-u" href="ilanlar/">Tümü</a></div>
   <div class="car-vp" id="carVp"><div class="car-tr" id="carTr"></div></div>
-  <div class="car-ui"><div class="car-dots" id="carDots" role="tablist" aria-label="Slayt seç"></div><button class="car-pp" id="carPP" aria-label="Duraklat"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg></button></div>
+  <div class="car-ui"><button class="car-ar" id="carPrev" aria-label="Önceki"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="car-dots" id="carDots" role="tablist" aria-label="Slayt seç"></div><button class="car-pp" id="carPP" aria-label="Duraklat"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg></button><button class="car-ar" id="carNext" aria-label="Sonraki"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </section>
 
 
@@ -983,6 +1003,7 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 
 <footer class="mf" id="iletisim-f">
   <div class="wrap">
+    <div class="mf-cta"><p>Bir sonraki eviniz bir mesaj uzağınızda.</p><div><a class="btn wa-btn" href="#" data-wa="genel"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a><a class="btn mf-call" href="tel:+905335673720">+90 533 567 37 20</a></div></div>
     <div class="mf-g">
       <div class="mf-b"><a href="#" aria-label="Maxwell Emlak ana sayfa"><img src="maxwell-logo.svg" alt="Maxwell Emlak Ofisi" width="140" height="34"></a><p>Caddebostan'da, sahile bir sokak.</p></div>
       <nav aria-label="Keşfet"><h3>Keşfet</h3><a href="ilanlar/#ilanlar">İlanlar</a><a href="ilanlar/#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="ilanlar/#evimi-sat">Evimi sat</a></nav>
@@ -1108,7 +1129,7 @@ const sat = L.filter(o => o.durum === 'Satılık'), kir = L.filter(o => o.durum 
 const mahCount = {}; L.forEach(o => mahCount[o.mah] = (mahCount[o.mah]||0)+1);
 const agents = {}; L.forEach(o => { if(!o.agent) return; const a = agents[o.agent] ||= { name:o.agent, tel:o.agentTel, av:o.avatar, n:0 }; a.n++; });
 const fmtTel = t => (t||'').replace(/\D/g,'').replace(/^0/,'90');
-const roomTxt = o => [o.oda, o.net ? o.net + ' m² net' : (o.brut ? o.brut + ' m²' : ''), o.f['Bulunduğu Kat'] ? o.f['Bulunduğu Kat'] + '. kat' : ''].filter(Boolean).join(' · ');
+const roomTxt = o => [o.oda, o.net ? o.net + ' m² net' : (o.brut ? o.brut + ' m²' : ''), o.f['Banyo Sayısı'] ? o.f['Banyo Sayısı'] + ' banyo' : ''].filter(Boolean).join(' · ');
 
 /* ---------- WhatsApp helpers ---------- */
 const MSG = {
@@ -1193,6 +1214,7 @@ function mkCar(tr, dots, pp, feat, slide){ let ci = 0, play = !reduce, tm;
   sl.forEach((x,j) => x.addEventListener('click', e => { if (j !== ci) { e.preventDefault(); go(j, true); } }));
   pp.onclick = () => { play = !play; pp.setAttribute('aria-label', play ? 'Duraklat' : 'Oynat'); pp.innerHTML = play ? '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg>' : '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7-4.5z"/></svg>'; go(ci); };
   let x0 = null; tr.addEventListener('pointerdown', e => x0 = e.clientX); tr.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(ci + (e.clientX < x0 ? 1 : -1), true); x0 = null; });
+  const pv = dots.parentElement.querySelector('#carPrev'), nx = dots.parentElement.querySelector('#carNext'); if (pv) pv.onclick = () => go(ci - 1, true); if (nx) nx.onclick = () => go(ci + 1, true);
   addEventListener('resize', () => go(ci)); requestAnimationFrame(() => go(0)); }
 mkCar($('#carTr'), $('#carDots'), $('#carPP'), feat);
 $('#mq') && ($('#mq').innerHTML = [...Object.keys(mahCount), ...Object.keys(mahCount)].map(m => `<span>${esc(m)}</span>`).join(''));
