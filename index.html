@@ -561,6 +561,36 @@ img.broken{opacity:0}
 .q2-t span{color:var(--red)}
 .q2-s{margin-top:18px;font-size:14px;color:var(--grey)}
 @media (max-width:900px){.q2-g{grid-template-columns:1fr;gap:16px}.quote2{padding:56px 0 40px}}
+.qtabs{display:flex;gap:28px;padding-top:40px;overflow-x:auto;scrollbar-width:none;font-size:15px}
+.qtabs::-webkit-scrollbar{display:none}
+.qtabs a{color:var(--grey);padding:8px 0;border-bottom:2px solid transparent;white-space:nowrap}
+@media (hover:hover){.qtabs a:hover{color:var(--ink);border-color:var(--red)}}
+.link-u{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+/* apple-style carousel */
+.car{padding:72px 0 64px;overflow:hidden}
+.car-h{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}
+.car-h h2{font-size:clamp(28px,3.2vw,46px)}
+.car-vp{overflow:hidden}
+.car-tr{display:flex;gap:16px;transition:transform .7s cubic-bezier(.65,0,.35,1);will-change:transform;touch-action:pan-y}
+.car-s{position:relative;flex:0 0 min(78vw,1100px);aspect-ratio:16/8;border-radius:22px;overflow:hidden;background:#e9e9e9;opacity:.55;transition:opacity .5s ease}
+.car-s.on{opacity:1}
+.car-s img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.car-s::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
+.car-c{position:absolute;left:clamp(16px,3vw,40px);bottom:clamp(16px,3vw,36px);z-index:2;display:flex;align-items:center;gap:16px;flex-wrap:wrap;opacity:0;transform:translateY(8px);transition:opacity .5s ease .2s,transform .5s ease .2s}
+.car-s.on .car-c{opacity:1;transform:none}
+.car-b{background:#fff;color:var(--ink);border-radius:999px;padding:12px 22px;font-weight:500;font-size:15px}
+.car-t{color:#fff;font-size:16px;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.car-ui{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:22px;position:relative}
+.car-dots{display:flex;gap:10px;align-items:center;background:var(--soft);padding:10px 14px;border-radius:999px}
+.car-dots button{position:relative;width:8px;height:8px;border-radius:999px;background:#B9BABD;overflow:hidden;transition:width .4s ease,background-color .3s ease}
+.car-dots button[aria-selected=true]{width:44px;background:#D6D7D9}
+.car-dots button i{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left}
+.car-dots button[aria-selected=true] i{transform:scaleX(1)}
+.car-dots button.run i{transform:scaleX(0);animation:cprog 5s linear forwards}
+@keyframes cprog{to{transform:scaleX(1)}}
+.car-pp{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
+@media (max-width:767px){.car-s{flex-basis:86vw;aspect-ratio:4/3;border-radius:16px}.car-tr{gap:10px}.car-b{padding:10px 16px;font-size:14px}.car-t{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.car-tr,.car-c,.car-s{transition:none}.car-dots button.run i{animation:none;transform:scaleX(1)}}
 </style>
 </head>
 <body class="lock">
@@ -577,7 +607,7 @@ img.broken{opacity:0}
     <ul>
       <li><a href="ilanlar/">İlanlar</a></li>
       <li><a href="#mahalleler">Mahalleler</a></li>
-      <li><a href="#ekip">Ekibimiz</a></li>
+      <li><a href="ilanlar/#danismanlar">Danışmanlarımız</a></li>
       <li><a href="#sat">Evimi sat</a></li>
       <li><a href="#harita">Ofis</a></li>
       <li><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener">Sahibinden mağazamız</a></li>
@@ -589,7 +619,7 @@ img.broken{opacity:0}
   </div>
 </nav>
 <div class="mnav" id="mnav">
-  <a href="ilanlar/">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="#ekip">Ekibimiz</a><a href="#sat">Evimi sat</a><a href="#harita">Ofis ve harita</a>
+  <a href="ilanlar/">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="#sat">Evimi sat</a><a href="#harita">Ofis ve harita</a>
   <a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener">Sahibinden mağazamız</a>
   <a href="tel:+905335673720">+90 533 567 37 20</a>
 </div>
@@ -601,7 +631,7 @@ img.broken{opacity:0}
     <h1 class="h1-kw">Caddebostan ve Bağdat Caddesi'nde satılık ve kiralık daireler</h1>
     <p class="h-xl slogan"><span class="ln"><span>Sahile bir sokak,</span></span><span class="ln"><span>hayata bir adım.</span></span></p>
     <div class="hero-row">
-      <p>Caddebostan, Suadiye, Erenköy ve Bağdat Caddesi çevresinde <b id="heroCount"></b> güncel ilan. Hepsini önce biz gezdik.</p>
+      <p><b id="heroCount"></b> güncel ilan. Hepsini önce biz gezdik.</p>
       <div class="slider-ui"><span id="slideNo"></span><div class="bars" id="bars"></div></div>
     </div>
   </div>
@@ -619,6 +649,7 @@ img.broken{opacity:0}
   </div>
 </section>
 
+<nav class="qtabs wrap" aria-label="İlan türleri"><a href="ilanlar/?d=Satılık#ilanlar">Satılık</a><a href="ilanlar/?d=Kiralık#ilanlar">Kiralık</a><a href="ilanlar/?d=Ticari#ilanlar">Ticari</a><a href="ilanlar/?d=Projeden#ilanlar">Projeden</a><a href="ilanlar/?d=Satıldı#ilanlar">Satıldı</a></nav>
 <section class="stats wrap" aria-label="Rakamlarla">
   <div><b id="sSat"></b><span>satılık ilan</span></div>
   <div><b id="sKir"></b><span>kiralık ilan</span></div>
@@ -626,14 +657,7 @@ img.broken{opacity:0}
   <div><b id="sEkip"></b><span>danışman</span></div>
 </section>
 
-<section class="window" id="window">
-  <div class="window-stick">
-    <div class="win-side l"><p class="ws-k">Pencereden bakın</p><p class="ws-t">Sahil şeridindeki evlerimizde güne denizle başlarsınız.</p></div>
-    <div class="win-side r"><b id="seaN"></b><p>ilanımız deniz manzaralı ya da sahile yürüme mesafesinde</p></div>
-    <div class="window-img" id="winImg"><img src="hero-deniz.jpg" alt="İstanbul'da denize bakan manzara"><i class="mull v"></i><i class="mull h"></i></div>
-    <div class="window-txt" id="winTxt"><p class="h-xl">Her pencerenin<br>arkasında bir deniz var.</p><button class="btn red" id="seaBtn">Deniz manzaralı ilanları gör</button></div>
-  </div>
-</section>
+
 
 <section class="quote2">
   <div class="wrap q2-g up">
@@ -649,20 +673,16 @@ img.broken{opacity:0}
   <div class="wrap">
     <div class="sec-h up">
       <h2 class="h-xl">Mahalle mahalle portföyümüz</h2>
-      <p>En çok ilanımız olan mahalleler. Birini seçin, o mahalledeki ilanları gösterelim.</p>
+      <p>Bir mahalle seçin.</p>
     </div>
     <div class="strip up" id="strip"></div>
   </div>
 </section>
 
-<section class="gal" id="one-cikan">
-  <div class="gal-stick">
-    <div class="wrap gal-head">
-      <h2 class="h-xl">Öne çıkan ilanlar</h2>
-      <div class="count" id="featCount"></div>
-    </div>
-    <div class="track" id="track"></div>
-  </div>
+<section class="car" id="one-cikan" aria-roledescription="carousel" aria-label="Öne çıkan ilanlar">
+  <div class="wrap car-h"><h2 class="h-xl">Öne çıkan ilanlar</h2><a class="link-u" href="ilanlar/">Tümü</a></div>
+  <div class="car-vp" id="carVp"><div class="car-tr" id="carTr"></div></div>
+  <div class="car-ui"><div class="car-dots" id="carDots" role="tablist" aria-label="Slayt seç"></div><button class="car-pp" id="carPP" aria-label="Duraklat"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg></button></div>
 </section>
 
 <div class="marquee" aria-hidden="true"><div id="mq"></div></div>
@@ -685,7 +705,7 @@ img.broken{opacity:0}
   <div class="wrap">
     <div class="sec-h up">
       <h2 class="h-xl">Portföyden kareler</h2>
-      <p>İlanlarımızdan gerçek fotoğraflar. Bir kareye dokunun, ilanı açalım.</p>
+      <p>Portföyümüzden gerçek kareler.</p>
     </div>
     <div class="mosaic" id="mosaic"></div>
   </div>
@@ -695,7 +715,7 @@ img.broken{opacity:0}
   <div class="wrap">
     <div class="sec-h up">
       <h2 class="h-xl">Ekibimiz</h2>
-      <p>Her ilanın arkasında bölgeyi bilen bir danışman var. Doğrudan yazın, aynı gün dönelim.</p>
+      <p><a class="link-u" href="ilanlar/#danismanlar">Tüm danışmanlar</a></p>
     </div>
     <div class="agents" id="agents"></div>
   </div>
@@ -727,7 +747,7 @@ img.broken{opacity:0}
   <div class="wrap">
     <div class="sec-h up">
       <h2 class="h-xl">Bizi bulun</h2>
-      <p>Ofisimiz Caddebostan'da, sahile birkaç sokak mesafede. Haritada görün, 3D olarak gezin ya da sokak görünümüyle kapımıza kadar gelin.</p>
+      <p>Caddebostan, sahile birkaç sokak.</p>
     </div>
     <div class="mapbox up">
       <div class="map-frame"><svg class="mapsvg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Caddebostan bölgesinin temsili haritası, Maxwell Emlak ofisi işaretli">
@@ -784,7 +804,7 @@ img.broken{opacity:0}
     <div class="ft2-mid">
       <img class="ft2-logo" src="maxwell-logo.png" alt="Maxwell Emlak Ofisi">
       <a class="ft2-addr" href="https://www.google.com/maps/dir/?api=1&destination=40.9670975,29.0621515" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Ressam Vecihi Bereketoğlu Sok. Fardan Apt. No:7, Caddebostan, Kadıköy</span></a>
-      <nav class="ft2-nav" aria-label="Alt menü"><a href="ilanlar/">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="#ekip">Ekibimiz</a><a href="#sat">Evimi sat</a><a href="#harita">Ofis</a></nav>
+      <nav class="ft2-nav" aria-label="Alt menü"><a href="ilanlar/">İlanlar</a><a href="#mahalleler">Mahalleler</a><a href="ilanlar/#danismanlar">Danışmanlarımız</a><a href="#sat">Evimi sat</a><a href="#harita">Ofis</a></nav>
     </div>
     <div class="ft2-legal"><span>© 2026 Maxwell Emlak Ofisi</span><span><a href="https://maxwellemlak.com/gizlilik-politikasi.php">Gizlilik</a><a href="https://maxwellemlak.com/cerez-politikasi.php">Çerezler</a></span></div>
   </div>
@@ -956,8 +976,6 @@ function go(i){
 go(0);
 
 /* ---------- stats ---------- */
-$('#seaN').textContent = L.filter(o => o.seaView).length;
-$('#seaBtn').onclick = () => { Object.assign(state, { sea:true, durum:'Tümü', mah:'Tümü', oda:'Tümü', tip:'Tümü' }); syncFilters(); render(true); $('#ilanlar').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); };
 $('#sSat').textContent = sat.length; $('#sKir').textContent = kir.length;
 $('#sMah').textContent = Object.keys(mahCount).length; $('#sEkip').textContent = Object.keys(agents).filter(n => n !== 'Maxwell Emlak').length;
 
@@ -976,9 +994,22 @@ $('#strip').innerHTML = topMah.map(([m,n]) => { const c = withImg.find(o => o.ma
 $$('.band').forEach(b => b.onclick = () => { location.href = 'ilanlar/?m=' + encodeURIComponent(b.dataset.mah) + '#ilanlar'; });
 
 /* ---------- featured (horizontal) ---------- */
-const feat = withImg.filter(o => o.durum === 'Satılık').slice(0,8);
-$('#track').innerHTML = feat.map(o => card(o)).join('') + '<div style="flex:0 0 clamp(20px,4vw,48px)"></div>';
-$('#featCount').textContent = String(feat.length).padStart(2,'0');
+const feat = withImg.filter(o => o.durum === 'Satılık').slice(0,6);
+{ const tr = $('#carTr'), dots = $('#carDots'), pp = $('#carPP'); let ci = 0, play = !reduce, tm;
+  tr.innerHTML = feat.map((o,i) => `<a class="car-s" href="ilanlar/#ilan-${o.href.replace(/^ilan\//,'')}" aria-label="${i+1} / ${feat.length}: ${esc(o.nice)}"><img ${i>1?'loading="lazy"':''} src="${src(o.cover)}" alt="${esc(o.nice)}"><span class="car-c"><span class="car-b">İlanı gör</span><span class="car-t"><b>${esc(o.mah)}</b> · ${esc(o.price)}</span></span></a>`).join('');
+  dots.innerHTML = feat.map((o,i) => `<button role="tab" aria-label="${i+1}. ilan"><i></i></button>`).join('');
+  const sl = [...tr.children], db = [...dots.children];
+  function go(i, user){ ci = (i + sl.length) % sl.length; const s = sl[ci];
+    tr.style.transform = `translate3d(${-(s.offsetLeft - (tr.parentElement.clientWidth - s.clientWidth)/2)}px,0,0)`;
+    sl.forEach((x,j) => { x.classList.toggle('on', j === ci); x.tabIndex = j === ci ? 0 : -1; });
+    db.forEach((x,j) => { x.setAttribute('aria-selected', j === ci); x.classList.remove('run'); });
+    if (play) { void db[ci].offsetWidth; db[ci].classList.add('run'); }
+    clearTimeout(tm); if (play) tm = setTimeout(() => go(ci + 1), 5000); }
+  db.forEach((x,j) => x.onclick = () => go(j, true));
+  sl.forEach((x,j) => x.addEventListener('click', e => { if (j !== ci) { e.preventDefault(); go(j, true); } }));
+  pp.onclick = () => { play = !play; pp.setAttribute('aria-label', play ? 'Duraklat' : 'Oynat'); pp.innerHTML = play ? '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg>' : '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.5v9l7-4.5z"/></svg>'; go(ci); };
+  let x0 = null; tr.addEventListener('pointerdown', e => x0 = e.clientX); tr.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(ci + (e.clientX < x0 ? 1 : -1), true); x0 = null; });
+  addEventListener('resize', () => go(ci)); requestAnimationFrame(() => go(0)); }
 $('#mq').innerHTML = [...Object.keys(mahCount), ...Object.keys(mahCount)].map(m => `<span>${esc(m)}</span>`).join('');
 
 /* ---------- all listings with filters ---------- */
@@ -1030,26 +1061,21 @@ $('#agents').innerHTML = Object.values(agents).filter(a => a.name !== 'Maxwell E
   <div class="ag-b"><a class="btn red" href="${wa('Merhaba ' + a.name.split(' ')[0] + ' Bey/Hanım, Maxwell Emlak sitesinden ulaşıyorum. Bilgi almak istiyorum.', fmtTel(a.tel))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost-d" href="tel:+${fmtTel(a.tel)}">Ara</a></div></div>`).join('');
 
 /* ---------- manifesto ---------- */
-const win = $('#window');
+const win = document.createElement('div');
 const words = []; if (reduce) { win.style.setProperty('--wo', 1); win.classList.add('open'); }
 
 /* ---------- scroll-driven ---------- */
-const nav = $('#nav'), winImg = $('#winImg');
-const gal = $('.gal'), track = $('#track'), tiles = $$('.tile');
+const nav = $('#nav');
+const tiles = $$('.tile');
 let lastY = 0;
-function sizeGal(){ gal.style.setProperty('--gh', (innerHeight + Math.max(0, track.scrollWidth - innerWidth)) + 'px'); }
+function sizeGal(){}
 function onScroll(){
   const y = scrollY, vh = innerHeight;
   nav.classList.toggle('line', y > 10);
   nav.classList.toggle('hide', y > lastY && y > vh && !document.body.classList.contains('lock') && !mnav.classList.contains('open'));
   lastY = y;
   if (reduce) return;
-  const wr = win.getBoundingClientRect(); const p = clamp(-wr.top / (win.offsetHeight - vh));
-  winImg.style.setProperty('--wy', (14*(1-p)) + '%'); winImg.style.setProperty('--wx', (30*(1-p)) + '%');
-  winImg.style.setProperty('--wr', (28*(1-p)) + 'px'); winImg.style.setProperty('--ws', 1.2 - p*.2);
-  win.style.setProperty('--wo', clamp((p-.55)*3)); win.classList.toggle('open', p > .75);
-  const gr = gal.getBoundingClientRect(); const gp = clamp(-gr.top / (gal.offsetHeight - vh));
-  track.style.transform = `translate3d(${-gp * Math.max(0, track.scrollWidth - innerWidth)}px,0,0)`;
+  const p = 0;
   tiles.forEach(t => { const r = t.getBoundingClientRect(); const c = (r.top + r.height/2 - vh/2) / vh; t.style.setProperty('--py', (c * parseFloat(t.dataset.p) * -100) + 'px'); });
 }
 let tick = false;
