@@ -876,6 +876,10 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 
 .all .card .ph{aspect-ratio:4/3!important}
 @media (max-width:900px){.nav-r .wa-btn{display:none!important}.nav .logo img{height:30px!important}}
+/* hero legibility on bright interiors */
+#slides{position:absolute;inset:0}
+#slides::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(18,19,22,.58) 0%,rgba(18,19,22,.28) 42%,rgba(18,19,22,0) 70%),linear-gradient(0deg,rgba(18,19,22,.55) 0%,rgba(18,19,22,0) 50%)}
+.hero .h1-kw,.hero-row p{text-shadow:0 1px 12px rgba(0,0,0,.35)}
 </style>
 </head>
 <body class="lock">
