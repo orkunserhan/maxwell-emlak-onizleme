@@ -925,6 +925,21 @@ html body .ft3-logo img{border-radius:2px}
   html body .stats b{font-size:34px!important}
 }
 @media (max-width:400px){html body .search form{grid-template-columns:1fr}html body .search .btn{grid-column:auto}}
+/* fixes after first test */
+html body .hero::after{display:none}
+html body .hero-copy>*{max-width:min(44%,600px)}
+html body .hero #slides{left:48%}
+html body .hero .slogan{font-size:clamp(42px,4.3vw,70px)!important;max-width:none}
+html body .hero .slogan .ln{white-space:nowrap}
+html body .slide-label{top:clamp(104px,9vw,116px)!important;bottom:auto!important;right:20px!important}
+html body .slider-ui .bars button::before{background:rgba(41,42,37,.18)}
+html body .slider-ui .bars button i{background:var(--ink)}
+html body .all .sec-h h2,html body .look .sec-h h2,html body .team .sec-h h2{max-width:none}
+/* restrained motion */
+.rv-img{clip-path:inset(0 0 100% 0);transition:clip-path 1.1s cubic-bezier(.77,0,.175,1)}
+.rv-img.in{clip-path:inset(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.rv-img{clip-path:none;transition:none}}
+@media (max-width:900px){html body .hero-copy>*{max-width:none}html body .hero .slogan .ln{white-space:normal}html body .slide-label{top:auto!important;bottom:16px!important}}
 </style>
 </head>
 <body class="lock">
@@ -1044,7 +1059,7 @@ html body .ft3-logo img{border-radius:2px}
   <a class="svc-i up" href="#" data-wa="kiralik"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg><h3>Evinizi kiraya verin</h3><p>Kira bedelini bölgeye göre belirler, kiracı adaylarıyla görüşmeleri yürütürüz.</p><span class="svc-c">Bize yazın</span></a>
 </section>
 <section class="sell2" id="sat"><div class="wrap sell2-g">
-  <figure class="sell2-ph up"><img id="sellA" alt="Portföyümüzden bir daire"></figure>
+  <figure class="sell2-ph up rv-img"><img id="sellA" alt="Portföyümüzden bir daire"></figure>
   <div class="sell2-t up">
     <h2 class="h-xl">Evinizin gerçek değerini birlikte belirleyelim.</h2>
     <ol class="sell2-s">
@@ -1485,6 +1500,15 @@ document.addEventListener('click', e => { if (!e.target.closest('.wa-fab')) { wa
 
 syncFilters(); render(true); bindCards(); sizeGal(); onScroll();
 }
+
+/* v2: count-up stats + image reveals */
+{ const ease = t => 1 - Math.pow(1 - t, 3);
+  const cio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; cio.unobserve(e.target);
+    const el = e.target, to = parseInt(el.textContent, 10); if (!to || reduce) return; const t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 1200); el.textContent = Math.round(to * ease(k)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }), { threshold: .6 });
+  setTimeout(() => $$('.stats b').forEach(b => cio.observe(b)), 50);
+  const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: .2 });
+  $$('.rv-img').forEach(x => rio.observe(x)); }
 </script>
 </body>
 </html>
