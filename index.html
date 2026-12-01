@@ -898,6 +898,17 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 @media (prefers-reduced-motion:reduce){.kw-l,.kw-t,.hero .slogan .c,.hero-cap{transition:none!important;transform:none!important;opacity:1!important;filter:none!important;letter-spacing:.02em!important}}
 @media (max-width:760px){.hero-cap{display:none}.kw-l{width:24px}}
 .hero .h1-kw{max-width:none!important}@media (min-width:761px){.kw-t{white-space:nowrap}}
+/* ===== slogan v3: masked line reveal + rotating second line (old-site idea, refined) ===== */
+.hero .slogan .ln > span{transform:translateY(108%)!important;transition:transform 1.3s cubic-bezier(.19,1,.22,1) .5s!important}
+.ready .hero .slogan .ln > span{transform:none!important}
+.ready .hero .slogan .ln.rot > span{transition-delay:.62s!important}
+.rot-w{display:inline-grid!important;vertical-align:top}
+.rot-i{grid-area:1/1;display:block;white-space:nowrap;transform:translateY(105%);opacity:0;transition:transform 1s cubic-bezier(.77,0,.175,1),opacity .7s ease}
+.rot-i.on{transform:none;opacity:1;transition-delay:.12s}
+.rot-i.out{transform:translateY(-105%);opacity:0}
+.kw-t{letter-spacing:.02em!important;filter:none!important;transform:translateY(8px);transition:opacity .9s ease .35s,transform .9s cubic-bezier(.19,1,.22,1) .35s!important}
+.ready .kw-t{transform:none}
+@media (prefers-reduced-motion:reduce){.hero .slogan .ln > span,.rot-i{transition:none!important}.hero .slogan .ln > span{transform:none!important}}
 </style>
 </head>
 <body class="lock">
@@ -936,7 +947,7 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
   <div id="slides"></div>
   <div class="wrap hero-copy">
     <h1 class="h1-kw"><i class="kw-l" aria-hidden="true"></i><span class="kw-t">Caddebostan ve Bağdat Caddesi'nde satılık ve kiralık daireler</span></h1>
-    <p class="h-xl slogan" aria-label="Sahile bir sokak, hayata bir adım."><span class="ln" aria-hidden="true"><span>Sahile bir sokak,</span></span><span class="ln" aria-hidden="true"><span>hayata bir adım.</span></span></p>
+    <p class="h-xl slogan" aria-label="Sahile bir sokak, hayata bir adım."><span class="ln" aria-hidden="true"><span>Sahile bir sokak,</span></span><span class="ln rot" aria-hidden="true"><span class="rot-w"><span class="rot-i on">hayata bir adım.</span><span class="rot-i">Adalar'a bir bakış.</span><span class="rot-i">denize bir nefes.</span><span class="rot-i">doğru eve bir adım.</span></span></span></p>
     <div class="hero-row">
       <p><b id="heroCount"></b> güncel ilan. Hepsini önce biz gezdik.</p>
       <p class="hero-cap" id="heroCap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><span></span></p><div class="slider-ui"><span id="slideNo"></span><div class="bars" id="bars"></div></div>
@@ -1180,7 +1191,6 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.targ
 
 /* ---------- intro ---------- */
 const intro = $('#intro');
-{ let n = 0; $$('.hero .slogan .ln > span').forEach(sp => { sp.innerHTML = sp.textContent.split(' ').map(w => `<span class="w">${[...w].map(ch => `<span class="c" style="--i:${n++}">${ch}</span>`).join('')}</span>`).join(' '); }); }
 function ready(){ document.body.classList.add('ready'); document.body.classList.remove('lock'); }
 if (reduce) { ready(); intro.remove(); }
 else { setTimeout(() => intro.classList.add('s1'), 120); setTimeout(() => intro.classList.add('s2'), 1500); setTimeout(ready, 1900); setTimeout(() => intro.remove(), 2900); }
@@ -1210,6 +1220,7 @@ function go(i){
   slides[si].classList.add('on'); const b = bars.children[si]; void b.offsetWidth; b.classList.add('on');
   $('#slideNo').textContent = String(si+1).padStart(2,'0') + ' / ' + String(slides.length).padStart(2,'0');
   { const c = $('#heroCap'); c.classList.remove('in'); clearTimeout(c._t); c._t = setTimeout(() => { c.querySelector('span').textContent = HERO[si].cap; c.classList.add('in'); }, i === 0 && !c.dataset.s ? 0 : 450); c.dataset.s = 1; }
+  { const it = $$('.rot-i'); if (it.length) { const k = si % it.length; it.forEach((x, j) => { if (x.classList.contains('on') && j !== k) { x.classList.remove('on'); x.classList.add('out'); setTimeout(() => x.classList.remove('out'), 1000); } }); it[k].classList.add('on'); } }
   clearTimeout(timer); if (!reduce) timer = setTimeout(() => go(si+1), 6500);
 }
 go(0);
