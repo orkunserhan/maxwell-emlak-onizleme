@@ -625,6 +625,37 @@ html{overflow-x:clip}
 .shb{display:inline-block;background:#FFE800;color:#1D1F23;font:700 13px/1 Arial,Helvetica,sans-serif;letter-spacing:-.02em;padding:7px 10px;border-radius:3px}
 .nav ul a:has(.shb)::after{display:none}
 .mnav a .shb{font-size:15px;padding:8px 12px}
+/* compact stats + quote (v2) */
+.qtabs{padding-top:32px;gap:24px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:28px;padding:0!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{border-top:0!important;padding:22px 24px!important;border-left:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+.stats div:first-child{border-left:0;padding-left:0!important}
+.stats b{display:inline!important;font:300 34px/1 var(--display)!important;letter-spacing:-.03em}
+.stats span{font-size:13px}
+.svc{margin-top:0!important;border-top:0!important}
+.svc-i{padding:28px 24px}
+.svc-i:first-child{padding-left:0}
+.quote2{padding:72px 0!important}
+.q2-g{display:block!important;border-top:0!important;padding-top:0!important;text-align:center}
+.q2-k{display:none!important}
+.q2-t{font-size:clamp(20px,2vw,28px)!important;max-width:30ch;margin:0 auto}
+.q2-s{font-size:13px}
+@media (max-width:760px){
+  .stats{grid-template-columns:1fr 1fr}
+  .stats div{padding:16px 0 16px 16px!important}
+  .stats div:nth-child(odd){border-left:0;padding-left:0!important}
+  .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .stats b{font-size:28px!important}
+  .svc-i,.svc-i:first-child{padding:20px 0}
+  .quote2{padding:48px 0!important}
+}
+.mem{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:36px 0;border-top:1px solid var(--line);margin-top:64px}
+.mem p{font-size:13px;color:var(--grey)}
+.mem ul{display:flex;gap:48px;list-style:none;margin:0;padding:0}
+.mem li{font:700 20px/1 Arial,Helvetica,sans-serif;letter-spacing:-.03em;color:#9a9ca1}
+.mem a{color:inherit}
+@media (hover:hover){.mem li:hover{color:var(--ink)}}
+@media (max-width:760px){.mem{flex-direction:column;align-items:flex-start;gap:14px;padding:28px 0}.mem ul{gap:24px;flex-wrap:wrap}.mem li{font-size:17px}}
 </style>
 </head>
 <body class="lock">
@@ -821,6 +852,7 @@ html{overflow-x:clip}
   </div>
 </section>
 
+<section class="mem wrap" aria-label="Üyelikler"><p>Kurumsal emlak firmaları üyesiyiz</p><ul><li>hepsiemlak</li><li>emlakjet</li><li><a href="https://maxwell.sahibinden.com/" target="_blank" rel="noopener">sahibinden.com</a></li></ul></section>
 <footer id="iletisim" class="ft2">
   <div class="wrap">
     <div class="ft2-top up">
