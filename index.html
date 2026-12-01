@@ -596,6 +596,10 @@ img.broken{opacity:0}
 .marquee{padding:18px 0}
 .marquee div{font-size:clamp(18px,2vw,26px)!important;gap:40px}
 .marquee span::after{margin-left:40px;width:6px;height:6px}
+html{overflow-x:clip}
+.search form>*{min-width:0}
+.search select{width:100%;min-width:0;text-overflow:ellipsis}
+@media (max-width:400px){.search form{grid-template-columns:1fr}.search .btn{grid-column:auto}.search label{border-bottom:1px solid var(--line)!important}}
 </style>
 </head>
 <body class="lock">
