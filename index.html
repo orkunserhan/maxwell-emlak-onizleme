@@ -627,7 +627,7 @@ html{overflow-x:clip}
 .mnav a .shb{font-size:15px;padding:8px 12px}
 /* compact stats + quote (v2) */
 .qtabs{padding-top:32px;gap:24px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:28px;padding:0!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:28px;padding-top:0!important;padding-bottom:0!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .stats div{border-top:0!important;padding:22px 24px!important;border-left:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
 .stats div:first-child{border-left:0;padding-left:0!important}
 .stats b{display:inline!important;font:300 34px/1 var(--display)!important;letter-spacing:-.03em}
@@ -656,6 +656,15 @@ html{overflow-x:clip}
 .mem a{color:inherit}
 @media (hover:hover){.mem li:hover{color:var(--ink)}}
 @media (max-width:760px){.mem{flex-direction:column;align-items:flex-start;gap:14px;padding:28px 0}.mem ul{gap:24px;flex-wrap:wrap}.mem li{font-size:17px}}
+.stats,.svc{border:0!important;position:relative}
+.stats::before,.stats::after,.svc::after{content:"";position:absolute;left:clamp(20px,4vw,48px);right:clamp(20px,4vw,48px);height:1px;background:var(--line)}
+.stats::before{top:0}.stats::after,.svc::after{bottom:0}
+.svc-i:first-child{padding-left:0}.svc-i{border-right:1px solid var(--line)}
+@media (max-width:760px){.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}.svc-i{border-right:0}}
+/* search bar fully visible above the fold */
+.hero{height:calc(100svh - 64px)!important;min-height:520px!important;max-height:920px}
+.hero .slogan{font-size:clamp(40px,5.2vw,76px)!important}
+@media (max-width:760px){.hero{height:auto!important;min-height:calc(100svh - 160px)!important}}
 </style>
 </head>
 <body class="lock">
