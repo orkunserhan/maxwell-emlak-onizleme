@@ -873,6 +873,9 @@ body{font-feature-settings:'ss01','cv11';letter-spacing:-.005em}
 .mf-cta>div{display:flex;gap:10px;flex-wrap:wrap}
 .mf-cta .btn{height:46px;border-radius:999px;padding:0 22px;font-size:15px;display:inline-flex;align-items:center;gap:9px}
 .mf-call{background:var(--soft)!important;color:var(--ink)!important}
+
+.all .card .ph{aspect-ratio:4/3!important}
+@media (max-width:900px){.nav-r .wa-btn{display:none!important}.nav .logo img{height:30px!important}}
 </style>
 </head>
 <body class="lock">
@@ -1248,7 +1251,7 @@ function filtered(){
 }
 function render(reset){
   if (reset) state.shown = 6;
-  const r = filtered().filter(o => !featSet.has(o.i));
+  const r = filtered().filter(o => !featSet.has(o.i) && o.cover && o.durum !== 'Satıldı');
   $('#grid').innerHTML = r.slice(0, state.shown).map(o => card(o, 'card g')).join('');
   $('#resCount').textContent = r.length + ' ilan bulundu' + (state.mah !== 'Tümü' ? ' · ' + state.mah : '') + (state.sea ? ' · deniz / sahil' : '');
   $('#seaChip').setAttribute('aria-pressed', state.sea);
