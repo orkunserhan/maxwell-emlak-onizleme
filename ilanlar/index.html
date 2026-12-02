@@ -439,6 +439,7 @@ h1,h2,.h1,.h2{letter-spacing:-.035em}
 .ab-g{display:grid;grid-template-columns:7fr 5fr;gap:clamp(32px,6vw,88px)}
 .ab-t p{font-size:18px;line-height:1.7;color:var(--ink-2);max-width:60ch}
 .ab-t p+p{margin-top:18px}
+.ab-l{margin:12px 0 18px;padding-left:20px;font-size:18px;line-height:1.7;color:var(--ink-2);max-width:60ch}.ab-l li{margin:4px 0}.ab-l li::marker{color:var(--red,#E62236)}
 .ab-n{margin:0;display:grid;gap:0}
 .ab-n div{display:flex;align-items:baseline;gap:12px;padding:18px 0;border-top:1px solid var(--line)}
 .ab-n dt{font:300 44px/1 var(--display);letter-spacing:-.03em;font-feature-settings:'tnum'}
@@ -886,7 +887,7 @@ function viewMahalleler(){
     const s = ls.filter(o => o.durum === 'Satılık').length, k = ls.filter(o => o.durum === 'Kiralık').length;
     return `<a class="mh rv" href="#ilanlar" data-q="m=${encodeURIComponent(m)}"><div class="mh-ph">${c ? `<img loading="lazy" src="${src(c.cover)}" alt="${esc(m)}">` : ''}</div>
       <div class="mh-b"><h2>${esc(m)}</h2><p>${esc(ILCE(m))}</p><p class="mh-c">${ls.length ? `${s ? s + ' satılık' : ''}${s && k ? ' · ' : ''}${k ? k + ' kiralık' : ''}` : 'Şu an aktif ilan yok'}</p></div></a>`; }).join('');
-  return `<div class="wrap">${pageHead('Mahalleler', 'Bir semti tanımak, doğru evi bulmanın ilk adımıdır.', 'Caddebostan merkezli ofisimizle Bağdat Caddesi çevresindeki semtlerde çalışıyoruz. Bir semt seçin, güncel ilanları görün.')}
+  return `<div class="wrap">${pageHead('Mahalleler', 'Semtler')}
     <div class="mhs">${rows}</div><div style="height:96px"></div></div>`;
 }
 function viewSell(){
@@ -909,10 +910,14 @@ function viewContact(){
 }
 function viewAbout(){
   const ags = Object.values(agents).length;
-  return `<div class="wrap">${pageHead('Hakkımızda', 'Biz sadece evleri değil, yaşadığınız çevreyi de tanıyoruz.')}
-    <div class="ab-g"><div class="ab-t"><p>Maxwell Emlak, Caddebostan'da Bağdat Caddesi ile sahil arasındaki sokaklarda satılık ve kiralık konut ile işyeri portföyüyle çalışan bir emlak ofisidir. Suadiye, Erenköy, Göztepe, Fenerbahçe ve Bostancı'da da ilanlarımız var.</p>
-      <p>Bir evi yalnızca metrekaresiyle değil; cephesi, katı, manzarası ve denize mesafesiyle birlikte değerlendiriyoruz. Alım, satım ve kiralamada süreci tek bir danışmanla, baştan sona birlikte yürütüyoruz.</p></div>
-      <dl class="ab-n"><div><dt>${LA.length}</dt><dd>güncel ilan</dd></div><div><dt>${MAHLIST.length}</dt><dd>semtte portföy</dd></div><div><dt>${ags}</dt><dd>danışman</dd></div></dl></div>
+  return `<div class="wrap">${pageHead('Hakkımızda', 'Hakkımızda')}
+    <div class="ab-g"><div class="ab-t"><p>Gayrimenkul sektöründeki 10 yıllık deneyimimizi, 2021 senesinden beri, Caddebostan’da kendi ofis çatımız altında profesyonel hizmet anlayışıyla birleştiriyoruz. Özellikle Bağdat Caddesi ve çevresinde edindiğimiz güçlü saha tecrübesiyle, müşterilerimize güvenilir ve sonuç odaklı çözümler sunuyoruz.</p>
+      <p>Aynı zamanda geçmişten gelen 35 yıllık inşaat tecrübemiz sayesinde, gayrimenkulü sadece alım-satım olarak değil; yapı kalitesi, proje süreçleri ve yatırım değeri açısından da değerlendiriyoruz. Bu birikim, müşterilerimize daha bilinçli ve kazançlı yatırım fırsatları sunmamızı sağlıyor.</p>
+      <p>Ekibimizle sunduğumuz hizmetler:</p>
+      <ul class="ab-l"><li>Satılık ve kiralık gayrimenkul danışmanlığı</li><li>Kentsel dönüşüm süreç yönetimi</li><li>Yatırım danışmanlığı</li><li>Tamamlanmış, yapım aşamasında ve yeni başlayacak projelerde daire satışı</li></ul>
+      <p>Ofisimiz, Ticaret Bakanlığı onaylı yetki belgesine (No: 3410330) sahiptir ve Emlakçılar Odası’na kayıtlıdır. Ayrıca Seviye 5 Emlak Danışmanlığı Yetki Belgesi ile sektördeki profesyonelliğimizi ve yetkinliğimizi resmi olarak belgelendirmiş bulunmaktayız.</p>
+      <p>Amacımız; müşterilerimize sadece bir gayrimenkul değil, doğru yatırım ve güvenli bir gelecek imkânı sunabilmektir.</p></div>
+      <dl class="ab-n"><div><dt>${LA.length}</dt><dd>güncel ilan</dd></div><div><dt>${ags}</dt><dd>danışman</dd></div></dl></div>
     <div class="ab-c"><a class="btn btn-red" href="#danismanlar">Danışmanlarımız</a><a class="btn btn-line" href="#iletisim">Ofisimiz</a></div>
     <div style="height:96px"></div></div>`;
 }
