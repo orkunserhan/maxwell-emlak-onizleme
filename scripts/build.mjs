@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261207a';
+const ASSET_VER = '20261207b';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -997,10 +997,11 @@ for (const o of ilanlar) {
 </div>`;
 
   const descClean = (o.aciklama || '').replace(/\s+/g, ' ').trim();
-  const metaDesc = `${o.semt}, ${o.ilce} — ${priceStr}. ${descClean.slice(0, 135)}${descClean.length > 135 ? '…' : ''}`;
+  const seoTitle = (o.seoBaslik || '').trim() || `${o.baslik} | ${priceStr} | Maxwell Emlak`;
+  const metaDesc = (o.seoAciklama || '').trim() || `${o.semt}, ${o.ilce} — ${priceStr}. ${descClean.slice(0, 135)}${descClean.length > 135 ? '…' : ''}`;
 
   writeOut(`ilan/${o.slug}/index.html`, layout({
-    title: `${o.baslik} | ${priceStr} | Maxwell Emlak`,
+    title: seoTitle,
     description: metaDesc,
     relCanonical: relCanon,
     ogImage: o.kapak || 'medya/hero/salon-adalar-1600.webp',
@@ -1011,6 +1012,20 @@ for (const o of ilanlar) {
     bodyContent,
     extraScripts: imgs.length ? `<script>window.GALLERY_IMGS=${JSON.stringify(fullGalleryUrls)};</script>` : ''
   }));
+}
+
+// Generate SEO-safe automatic redirect pages for any renamed slugs (o.eskiSluglar)
+const activeSlugSet = new Set(ilanlar.filter(o => o.durum !== 'Taslak').map(o => o.slug));
+for (const o of ilanlar) {
+  if (o.durum === 'Taslak' || !Array.isArray(o.eskiSluglar)) continue;
+  const targetRel = `ilan/${o.slug}/`;
+  const targetAbs = fullUrl(targetRel);
+  const targetHref = `${BASE}${targetRel}`;
+  for (const oldSlug of o.eskiSluglar) {
+    if (!oldSlug || activeSlugSet.has(oldSlug)) continue;
+    activeSlugSet.add(oldSlug);
+    writeOut(`ilan/${oldSlug}/index.html`, `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow"><link rel="canonical" href="${esc(targetAbs)}"><meta http-equiv="refresh" content="0; url=${esc(targetHref)}"><script>location.replace(${JSON.stringify(targetHref)} + location.search + location.hash);</script><title>Yönlendiriliyor — ${esc(o.baslik)}</title></head><body><p><a href="${esc(targetHref)}">Yeni ilan adresine gitmek için tıklayın.</a></p></body></html>`);
+  }
 }
 
 /* ==================== 4. BUILD SEMTLER PAGE (semtler/index.html + mahalleler/index.html) ==================== */
@@ -1323,7 +1338,7 @@ const robotsTxt = isProd
   : `User-agent: *\nDisallow: /\n`;
 writeOut('robots.txt', robotsTxt);
 writeOut('.nojekyll', '');
-writeOut('yonetim/index.html', buildYonetimHtml({ BASE, ASSET_VER, site }));
+writeOut('yonetim/index.html', buildYonetimHtml({ BASE, ORIGIN, ASSET_VER, site, ilanlar, mediaMeta }));
 
 if (OUT_DIR !== ROOT) {
   for (const dir of ['assets', 'medya', 'data']) {

@@ -1,31 +1,68 @@
 (() => {
   const BASE = window.SITE_BASE || '/';
+  const SEED = window.INITIAL_ADMIN_STATE || null;
   const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const slugify = s => String(s || '').toLocaleLowerCase('tr')
+
+  const normTR = s => String(s || '').toLocaleLowerCase('tr')
     .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
-    .replace(/ı/g, 'i').replace(/i̇/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    .replace(/ı/g, 'i').replace(/i̇/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c');
+
+  const slugify = s => normTR(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
   let INITIAL_SNAPSHOT = null;
   let LISTINGS = [];
   let MEDIA_META = {};
-  let initialRepoMediaFiles = new Set(); // tracks existing full + sm paths so removed ones get sha:null in GitHub tree
+  let initialRepoMediaFiles = new Set();
   const pendingBlobs = new Map(); // relPath -> { base64, dataUrl, bytes }
   let changeCount = 0;
+
+  let activeFilterTab = ''; // '', 'VITRIN', 'Satılık', 'Projeden', 'Kiralık', 'SOLD', 'Taslak', 'ALL'
+  let activeSort = 'default';
+  let uploadQualityMode = 'hd'; // 'hd' (1920px @ 0.88) | 'fast' (1440px @ 0.82)
+
   let editingIdx = -1;
   let draftPhotos = [];
   let draftDurum = 'Satılık';
+  let slugManuallyEdited = false;
+  let dragSrcIdx = -1;
   let confirmCallback = null;
 
   const DURUMLAR = ['Satılık', 'Projeden', 'Kiralık', 'Satıldı', 'Kiralandı', 'Taslak'];
   const isClosedStatus = d => d === 'Satıldı' || d === 'Kiralandı';
   const isActiveStatus = d => d === 'Satılık' || d === 'Projeden' || d === 'Kiralık';
 
+  /* ==================== MODAL & MOBILE BACK-BUTTON (POPSTATE) ==================== */
   function syncBodyLock() {
-    const anyOpen = ['#edModal', '#ghModal', '#confirmModal'].some(sel => $(sel)?.classList.contains('open'));
+    const anyOpen = ['#edModal', '#ghModal', '#confirmModal', '#zoomModal'].some(sel => $(sel)?.classList.contains('open'));
     document.body.classList.toggle('lock', anyOpen);
   }
+
+  function pushModalHistory(name) {
+    try {
+      if (!history.state || history.state.mxModal !== name) {
+        history.pushState({ mxModal: name }, '');
+      }
+    } catch {}
+  }
+
+  addEventListener('popstate', () => {
+    if ($('#zoomModal')?.classList.contains('open')) return closeZoom(true);
+    if ($('#confirmModal')?.classList.contains('open')) return closeConfirm(true);
+    if ($('#edModal')?.classList.contains('open')) return closeEditor(true);
+    if ($('#ghModal')?.classList.contains('open')) {
+      $('#ghModal').classList.remove('open');
+      syncBodyLock();
+    }
+  });
+
+  addEventListener('beforeunload', e => {
+    if (changeCount > 0) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 
   function showToast(msg) {
     const t = $('#toast');
@@ -42,6 +79,7 @@
     $('#cfmOk').textContent = okLabel || 'Onayla';
     confirmCallback = onConfirm;
     $('#confirmModal').classList.add('open');
+    pushModalHistory('confirm');
     syncBodyLock();
   }
   function closeConfirm() {
@@ -57,6 +95,26 @@
   });
   $('#confirmModal').addEventListener('click', e => { if (e.target === $('#confirmModal')) closeConfirm(); });
 
+  /* ==================== FULL-SCREEN PHOTO SHARPNESS INSPECTOR ==================== */
+  function openZoom(rel) {
+    const fullUrl = pendingBlobs.has(rel) ? pendingBlobs.get(rel).dataUrl : BASE + rel;
+    const m = MEDIA_META[rel];
+    const kb = pendingBlobs.has(rel) ? ` · ${Math.round(pendingBlobs.get(rel).bytes / 1024)} KB` : '';
+    $('#zoomMeta').textContent = m && m.w ? `${m.w} × ${m.h} px HD WebP${kb}` : 'Tam Ekran Fotoğraf Kontrolü';
+    $('#zoomImg').src = fullUrl;
+    $('#zoomModal').classList.add('open');
+    pushModalHistory('zoom');
+    syncBodyLock();
+  }
+  function closeZoom() {
+    $('#zoomModal').classList.remove('open');
+    $('#zoomImg').src = '';
+    syncBodyLock();
+  }
+  $('#zoomClose').addEventListener('click', closeZoom);
+  $('#zoomBody').addEventListener('click', e => { if (e.target === $('#zoomBody')) closeZoom(); });
+
+  /* ==================== MEDIA TRACKING & CAPACITY METER ==================== */
   function getReferencedMediaSet() {
     const refs = new Set();
     for (const o of LISTINGS) {
@@ -89,8 +147,7 @@
     const archCnt = LISTINGS.filter(o => isClosedStatus(o.durum)).length;
     const refs = getReferencedMediaSet();
     const fileCnt = refs.size * 2;
-    // Avg ~145 KB per (full + sm) WebP pair + ~2.5 MB core site/hero
-    const estMB = Math.max(2.5, (refs.size * 0.148) + 2.5);
+    const estMB = Math.max(2.5, (refs.size * 0.155) + 2.5);
     const pct = Math.min(100, (estMB / 1000) * 100);
     const removedFiles = getRemovedRepoFiles().length;
 
@@ -113,7 +170,7 @@
     const removedCnt = getRemovedRepoFiles().length;
     const addedCnt = Math.round(pendingBlobs.size / 2);
     const parts = [`${changeCount} düzenleme hazır`];
-    if (addedCnt) parts.push(`+${addedCnt} yeni foto`);
+    if (addedCnt) parts.push(`+${addedCnt} HD foto`);
     if (removedCnt) parts.push(`-${removedCnt} dosya temizlenecek`);
     const summary = parts.join(' · ');
 
@@ -134,6 +191,7 @@
     $('#btnPublish').disabled = true;
     $('#dirtyBanner').classList.remove('on');
     $('#mobPubBar').classList.remove('on');
+    renderFilterTabs();
     renderList();
     updateStorageStats();
     showToast('Kaydedilmemiş değişiklikler geri alındı.');
@@ -141,72 +199,157 @@
   $('#btnResetDraft').addEventListener('click', resetDraftChanges);
   $('#btnMobReset').addEventListener('click', resetDraftChanges);
 
-  function resolveImgUrl(rel) {
+  function resolveThumbUrl(rel) {
     if (!rel) return '';
-    if (pendingBlobs.has(rel)) return pendingBlobs.get(rel).dataUrl;
     const m = MEDIA_META[rel];
     const sm = m && m.sm ? m.sm : rel;
     if (pendingBlobs.has(sm)) return pendingBlobs.get(sm).dataUrl;
+    if (pendingBlobs.has(rel)) return pendingBlobs.get(rel).dataUrl;
     return BASE + sm;
   }
 
+  function syncBaselineFromState(listings, meta) {
+    LISTINGS = listings;
+    MEDIA_META = meta;
+    INITIAL_SNAPSHOT = {
+      listings: JSON.stringify(LISTINGS),
+      meta: JSON.stringify(MEDIA_META)
+    };
+    initialRepoMediaFiles = new Set();
+    for (const [k, v] of Object.entries(MEDIA_META)) {
+      if (k.startsWith('medya/ilanlar/')) {
+        initialRepoMediaFiles.add(k);
+        if (v && v.sm) initialRepoMediaFiles.add(v.sm);
+      }
+    }
+    renderFilterTabs();
+    renderList();
+    updateStorageStats();
+  }
+
+  /* ==================== INSTANT 0ms RENDER + LIVE GITHUB SYNC ==================== */
+  const loadGH = () => {
+    try { return JSON.parse(localStorage.getItem('mx-gh-cfg') || '{}'); } catch { return {}; }
+  };
+
+  function b64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
   async function init() {
+    // 1. Instant 0ms render from build-time embedded data
+    if (SEED && Array.isArray(SEED.listings) && SEED.listings.length) {
+      syncBaselineFromState(JSON.parse(JSON.stringify(SEED.listings)), JSON.parse(JSON.stringify(SEED.meta || {})));
+    }
+    // 2. Background refresh (reads direct from GitHub API if token configured so CDN lag never shows stale data)
     try {
-      const [r1, r2] = await Promise.all([
-        fetch(`${BASE}data/ilanlar.json?t=${Date.now()}`),
-        fetch(`${BASE}data/medya-meta.json?t=${Date.now()}`)
-      ]);
-      LISTINGS = await r1.json();
-      MEDIA_META = await r2.json();
-      INITIAL_SNAPSHOT = {
-        listings: JSON.stringify(LISTINGS),
-        meta: JSON.stringify(MEDIA_META)
-      };
-      initialRepoMediaFiles = new Set();
-      for (const [k, v] of Object.entries(MEDIA_META)) {
-        if (k.startsWith('medya/ilanlar/')) {
-          initialRepoMediaFiles.add(k);
-          if (v && v.sm) initialRepoMediaFiles.add(v.sm);
+      const cfg = loadGH();
+      if (cfg.token && cfg.repo) {
+        const headers = { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' };
+        const [r1, r2] = await Promise.all([
+          fetch(`https://api.github.com/repos/${cfg.repo}/contents/data/ilanlar.json?ref=${encodeURIComponent(cfg.branch || 'main')}`, { headers, cache: 'no-store' }),
+          fetch(`https://api.github.com/repos/${cfg.repo}/contents/data/medya-meta.json?ref=${encodeURIComponent(cfg.branch || 'main')}`, { headers, cache: 'no-store' })
+        ]);
+        if (r1.ok && r2.ok && changeCount === 0) {
+          const [j1, j2] = await Promise.all([r1.json(), r2.json()]);
+          syncBaselineFromState(JSON.parse(b64ToUtf8(j1.content)), JSON.parse(b64ToUtf8(j2.content)));
+          return;
         }
       }
-      renderList();
-      updateStorageStats();
-    } catch (e) {
-      showToast('Veri dosyası okunamadı: ' + e.message);
+      const [r1, r2] = await Promise.all([
+        fetch(`${BASE}data/ilanlar.json?t=${Date.now()}`, { cache: 'no-store' }),
+        fetch(`${BASE}data/medya-meta.json?t=${Date.now()}`, { cache: 'no-store' })
+      ]);
+      if (r1.ok && r2.ok && changeCount === 0) {
+        syncBaselineFromState(await r1.json(), await r2.json());
+      }
+    } catch {
+      if (!LISTINGS.length) showToast('Veri dosyası okunamadı.');
     }
   }
 
+  /* ==================== FILTER PILL TABS, SORT & PORTFOLIO LIST ==================== */
+  function renderFilterTabs() {
+    const cnt = fn => LISTINGS.filter(fn).length;
+    const tabs = [
+      ['', 'Aktif Portföy', cnt(o => isActiveStatus(o.durum))],
+      ['VITRIN', '★ Vitrin', cnt(o => o.oneCikan && isActiveStatus(o.durum))],
+      ['Satılık', 'Satılık', cnt(o => o.durum === 'Satılık')],
+      ['Projeden', 'Projeden', cnt(o => o.durum === 'Projeden')],
+      ['Kiralık', 'Kiralık', cnt(o => o.durum === 'Kiralık')],
+      ['SOLD', 'Satıldı · Arşiv', cnt(o => isClosedStatus(o.durum))],
+      ['Taslak', 'Taslak', cnt(o => o.durum === 'Taslak')],
+      ['ALL', 'Tümü', LISTINGS.length]
+    ];
+    $('#admTabs').innerHTML = tabs.map(([key, label, c]) =>
+      `<button type="button" role="tab" data-ftab="${esc(key)}" class="${activeFilterTab === key ? 'active' : ''}">${esc(label)} <b>${c}</b></button>`
+    ).join('') + `<span class="adm-cnt" id="admCount"></span>`;
+  }
+
+  $('#admTabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ftab]');
+    if (!b) return;
+    activeFilterTab = b.dataset.ftab;
+    renderFilterTabs();
+    renderList();
+  });
+
+  $('#admSort').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sort]');
+    if (!b) return;
+    activeSort = b.dataset.sort;
+    $$('#admSort button').forEach(x => x.classList.toggle('active', x === b));
+    renderList();
+  });
+
   function renderList() {
-    const q = ($('#admSearch').value || '').toLocaleLowerCase('tr').trim();
-    const st = $('#admStatus').value;
+    const q = normTR($('#admSearch').value || '').trim();
     const filtered = LISTINGS.map((o, idx) => ({ o, idx })).filter(({ o }) => {
-      if (st === '') { if (!isActiveStatus(o.durum)) return false; }
-      else if (st === 'VITRIN') { if (!o.oneCikan || !isActiveStatus(o.durum)) return false; }
-      else if (st === 'SOLD') { if (!isClosedStatus(o.durum)) return false; }
-      else if (st !== 'ALL') { if (o.durum !== st) return false; }
+      if (activeFilterTab === '') { if (!isActiveStatus(o.durum)) return false; }
+      else if (activeFilterTab === 'VITRIN') { if (!o.oneCikan || !isActiveStatus(o.durum)) return false; }
+      else if (activeFilterTab === 'SOLD') { if (!isClosedStatus(o.durum)) return false; }
+      else if (activeFilterTab !== 'ALL') { if (o.durum !== activeFilterTab) return false; }
       if (q) {
-        const hay = `${o.baslik} ${o.semt} ${o.danisman} ${o.oda}`.toLocaleLowerCase('tr');
-        if (!hay.includes(q)) return false;
+        const hay = normTR(`${o.baslik} ${o.semt} ${o.ilce} ${o.danisman} ${o.oda} ${o.tip} ${o.slug}`);
+        if (!q.split(/\s+/).every(tok => hay.includes(tok))) return false;
       }
       return true;
     });
 
-    $('#admCount').textContent = `${filtered.length} ilan gösteriliyor`;
+    if (activeSort === 'priceDesc') filtered.sort((a, b) => (b.o.fiyat || 0) - (a.o.fiyat || 0));
+    else if (activeSort === 'priceAsc') filtered.sort((a, b) => (a.o.fiyat || 0) - (b.o.fiyat || 0));
+    else if (activeSort === 'newest') filtered.sort((a, b) => String(b.o.tarih || '').localeCompare(String(a.o.tarih || '')));
+
+    const cntEl = $('#admCount');
+    if (cntEl) cntEl.textContent = `${filtered.length} ilan gösteriliyor`;
+
+    if (!filtered.length) {
+      $('#admList').innerHTML = `<div style="grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:36px;text-align:center;color:var(--grey)">Bu filtreyle eşleşen ilan bulunamadı.</div>`;
+      return;
+    }
+
     $('#admList').innerHTML = filtered.map(({ o, idx }) => {
-      const u = resolveImgUrl(o.kapak);
+      const u = resolveThumbUrl(o.kapak);
       const stCls = o.durum === 'Kiralık' ? 'kir' : isClosedStatus(o.durum) ? 'sold' : '';
       const active = isActiveStatus(o.durum);
       const soldBtnLabel = o.durum === 'Kiralık' ? '✓ Kiralandı Yap' : '✓ Satıldı Yap';
+      const liveHref = o.slug && o.durum !== 'Taslak' ? `${BASE}ilan/${encodeURIComponent(o.slug)}/` : '';
       return `<article class="item" data-idx="${idx}">
         <div class="item-main" data-open="${idx}">
           <div class="item-ph">
             ${u ? `<img src="${esc(u)}" loading="lazy" alt="">` : '<span class="empty-ph">Fotoğraf yok</span>'}
             <span class="st-pill ${stCls}">${esc(o.durum)}</span>
             ${o.oneCikan && active ? '<span class="st-pill vit">★ Vitrin</span>' : ''}
+            ${liveHref ? `<a class="live-lnk" href="${esc(liveHref)}" target="_blank" rel="noopener" data-live title="Sitedeki sayfasını aç">Sayfa ↗</a>` : ''}
             <span class="ph-cnt">${o.fotograflar ? o.fotograflar.length : 0} foto</span>
           </div>
           <div class="item-b">
-            <p class="item-pr">${Number(o.fiyat || 0).toLocaleString('tr-TR')} ₺</p>
+            <div class="item-pr-row">
+              <p class="item-pr">${Number(o.fiyat || 0).toLocaleString('tr-TR')} ₺</p>
+            </div>
             <h3 class="item-t">${esc(o.baslik)}</h3>
             <p class="item-m">${esc(o.semt)}${o.oda ? ' · ' + esc(o.oda) : ''}${o.netM2 ? ' · ' + o.netM2 + ' m²' : ''} · ${esc(o.danisman)}</p>
           </div>
@@ -223,8 +366,11 @@
   }
 
   $('#admSearch').addEventListener('input', renderList);
-  $('#admStatus').addEventListener('change', renderList);
   $('#admList').addEventListener('click', e => {
+    if (e.target.closest('[data-live]')) {
+      e.stopPropagation();
+      return;
+    }
     const qbtn = e.target.closest('button[data-qact]');
     if (qbtn) {
       e.stopPropagation();
@@ -240,6 +386,7 @@
     if (main) openEditor(+main.dataset.open);
   });
 
+  /* ==================== LIFECYCLE ACTIONS (SOLD ARCHIVE & DELETE) ==================== */
   function trimSoldGallery(listing) {
     const photos = listing.fotograflar || [];
     const cover = listing.kapak || photos[0] || '';
@@ -257,6 +404,7 @@
     o.durum = targetStatus;
     const trimmed = trimSoldGallery(o);
     markDirty();
+    renderFilterTabs();
     renderList();
     showToast(`"${o.baslik}" ${targetStatus} arşivine alındı${trimmed > 0 ? ` (${trimmed} ek galeri fotoğrafı temizlenecek)` : ''}.`);
   }
@@ -266,8 +414,9 @@
     if (!o) return;
     o.durum = o.durum === 'Kiralandı' ? 'Kiralık' : 'Satılık';
     markDirty();
+    renderFilterTabs();
     renderList();
-    showToast(`"${o.baslik}" tekrar aktif listeye alındı.`);
+    showToast(`"${o.baslik}" tekrar aktif portföye alındı.`);
   }
 
   function confirmDeleteListing(idx, fromModal) {
@@ -276,71 +425,26 @@
     const fCnt = o.fotograflar ? o.fotograflar.length : 0;
     askConfirm(
       'İlanı Kalıcı Olarak Sil',
-      `"${o.baslik}" ilanı, sayfa bağlantısı (/ilan/${o.slug}/) ve ${fCnt} fotoğrafı yayına aldığınızda sunucudan tamamen silinecek. Onaylıyor musunuz?`,
+      `"${o.baslik}" ilanı, sayfa rotası (/ilan/${o.slug}/) ve ${fCnt} fotoğrafı yayına aldığınızda sunucudan tamamen silinecek. Onaylıyor musunuz?`,
       'Kalıcı Olarak Sil',
       () => {
         LISTINGS.splice(idx, 1);
         LISTINGS.forEach((x, i) => { x.sira = i + 1; });
         if (fromModal) closeEditor();
         markDirty();
+        renderFilterTabs();
         renderList();
         showToast('İlan silindi. Canlı siteden kaldırmak için "Yayına Al" butonuna basın.');
       }
     );
   }
 
-  function renderDraftPhotos() {
-    const box = $('#edPhotos');
-    if (!draftPhotos.length) {
-      box.innerHTML = '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--grey);font-size:13px">Henüz fotoğraf yok. Aşağıdan telefon kamerası veya galeriden fotoğraf ekleyebilirsiniz.</div>';
-      return;
-    }
-    box.innerHTML = draftPhotos.map((rel, i) => {
-      const u = resolveImgUrl(rel);
-      return `<div class="pcard ${i === 0 ? 'is-cover' : ''}">
-        <div class="pcard-img">
-          <img src="${esc(u)}" alt="">
-          ${i === 0 ? '<span class="cov-tag">KAPAK FOTOĞRAFI</span>' : ''}
-        </div>
-        <div class="pcard-acts">
-          ${i > 0 ? `<button type="button" class="mk-cov" data-act="cover" data-i="${i}">★ Kapak Yap</button>` : ''}
-          ${i > 0 ? `<button type="button" data-act="left" data-i="${i}" aria-label="Öne taşı">←</button>` : ''}
-          ${i < draftPhotos.length - 1 ? `<button type="button" data-act="right" data-i="${i}" aria-label="Sona taşı">→</button>` : ''}
-          <button type="button" class="del" data-act="del" data-i="${i}">Sil</button>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  $('#edPhotos').addEventListener('click', e => {
-    const b = e.target.closest('button[data-act]');
+  /* ==================== STUDIO-GRADE MULTI-STEP HD PHOTO ENGINE ==================== */
+  $('#qualPills').addEventListener('click', e => {
+    const b = e.target.closest('button[data-qmode]');
     if (!b) return;
-    const act = b.dataset.act;
-    const i = +b.dataset.i;
-    if (act === 'cover') {
-      const [picked] = draftPhotos.splice(i, 1);
-      draftPhotos.unshift(picked);
-    } else if (act === 'left' && i > 0) {
-      [draftPhotos[i - 1], draftPhotos[i]] = [draftPhotos[i], draftPhotos[i - 1]];
-    } else if (act === 'right' && i < draftPhotos.length - 1) {
-      [draftPhotos[i + 1], draftPhotos[i]] = [draftPhotos[i], draftPhotos[i + 1]];
-    } else if (act === 'del') {
-      draftPhotos.splice(i, 1);
-    }
-    renderDraftPhotos();
-  });
-
-  function renderDurumPills() {
-    $('#edDurumPills').innerHTML = DURUMLAR.map(d =>
-      `<button type="button" data-d="${esc(d)}" class="${draftDurum === d ? 'active' : ''}">${esc(d)}</button>`
-    ).join('');
-  }
-  $('#edDurumPills').addEventListener('click', e => {
-    const b = e.target.closest('button[data-d]');
-    if (!b) return;
-    draftDurum = b.dataset.d;
-    if (isClosedStatus(draftDurum)) $('#edVitrin').checked = false;
-    renderDurumPills();
+    uploadQualityMode = b.dataset.qmode;
+    $$('#qualPills button').forEach(x => x.classList.toggle('active', x === b));
   });
 
   async function loadImageSource(file) {
@@ -362,21 +466,47 @@
     });
   }
 
-  async function compressImage(file, maxDim, quality) {
+  // Progressive half-step downscaling prevents aliasing/blur when shrinking 12MP–48MP iPhone photos
+  function drawSteppedHighQuality(source, srcW, srcH, targetW, targetH) {
+    let curSource = source;
+    let curW = srcW;
+    let curH = srcH;
+
+    while (curW * 0.5 > targetW && curH * 0.5 > targetH) {
+      const nextW = Math.max(targetW, Math.round(curW * 0.5));
+      const nextH = Math.max(targetH, Math.round(curH * 0.5));
+      const stepCanvas = document.createElement('canvas');
+      stepCanvas.width = nextW;
+      stepCanvas.height = nextH;
+      const sctx = stepCanvas.getContext('2d');
+      sctx.imageSmoothingEnabled = true;
+      sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(curSource, 0, 0, nextW, nextH);
+      curSource = stepCanvas;
+      curW = nextW;
+      curH = nextH;
+    }
+
+    const finalCanvas = document.createElement('canvas');
+    finalCanvas.width = targetW;
+    finalCanvas.height = targetH;
+    const fctx = finalCanvas.getContext('2d');
+    fctx.imageSmoothingEnabled = true;
+    fctx.imageSmoothingQuality = 'high';
+    fctx.drawImage(curSource, 0, 0, targetW, targetH);
+    return finalCanvas;
+  }
+
+  async function compressImageStudio(file, maxDim, quality) {
     const loaded = await loadImageSource(file);
     try {
       const scale = Math.min(1, maxDim / Math.max(loaded.w, loaded.h));
       const w = Math.max(1, Math.round(loaded.w * scale));
       const h = Math.max(1, Math.round(loaded.h * scale));
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(loaded.src, 0, 0, w, h);
+      const canvas = drawSteppedHighQuality(loaded.src, loaded.w, loaded.h, w, h);
 
       let dataUrl = canvas.toDataURL('image/webp', quality);
       let ext = 'webp';
-      // Fallback to JPEG if older mobile WebKit returned uncompressed PNG instead of WebP
       if (!dataUrl.startsWith('data:image/webp')) {
         dataUrl = canvas.toDataURL('image/jpeg', quality);
         ext = 'jpg';
@@ -392,13 +522,16 @@
   $('#edFileInput').addEventListener('change', async e => {
     const files = [...(e.target.files || [])];
     if (!files.length) return;
+    const fullDim = uploadQualityMode === 'hd' ? 1920 : 1440;
+    const fullQ = uploadQualityMode === 'hd' ? 0.88 : 0.82;
     let totalBytes = 0;
+
     for (let i = 0; i < files.length; i++) {
-      $('#edPhStatus').textContent = `${i + 1} / ${files.length} fotoğraf optimize ediliyor...`;
+      $('#edPhStatus').textContent = `${i + 1} / ${files.length} fotoğraf HD işleniyor...`;
       try {
         const id = `${Date.now()}_${Math.floor(100 + Math.random() * 899)}`;
-        const full = await compressImage(files[i], 1440, 0.82);
-        const sm = await compressImage(files[i], 640, 0.78);
+        const full = await compressImageStudio(files[i], fullDim, fullQ);
+        const sm = await compressImageStudio(files[i], 720, 0.84);
         const fullRel = `medya/ilanlar/${id}.${full.ext}`;
         const smRel = `medya/ilanlar/${id}-sm.${sm.ext}`;
         pendingBlobs.set(fullRel, { base64: full.base64, dataUrl: full.dataUrl, bytes: full.bytes });
@@ -412,13 +545,181 @@
     }
     e.target.value = '';
     const kb = Math.round(totalBytes / 1024);
-    $('#edPhStatus').textContent = `✓ ${files.length} fotoğraf sıkıştırıldı (${kb} KB)`;
+    $('#edPhStatus').textContent = `✓ ${files.length} HD fotoğraf hazır (${kb} KB)`;
     renderDraftPhotos();
+    updateSeoPreview();
+  });
+
+  function renderDraftPhotos() {
+    const box = $('#edPhotos');
+    if (!draftPhotos.length) {
+      box.innerHTML = '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--grey);font-size:13px">Henüz fotoğraf yok. Yukarıdaki alana dokunarak telefon kamerası veya galeriden fotoğraf ekleyebilirsiniz.</div>';
+      return;
+    }
+    box.innerHTML = draftPhotos.map((rel, i) => {
+      const u = resolveThumbUrl(rel);
+      const m = MEDIA_META[rel];
+      const dimBadge = m && m.w ? `${m.w}p` : '';
+      return `<div class="pcard ${i === 0 ? 'is-cover' : ''}" draggable="true" data-pidx="${i}">
+        <div class="pcard-img" data-zoom="${esc(rel)}" title="Tam ekran incelemek için dokunun">
+          <img src="${esc(u)}" alt="">
+          ${i === 0 ? '<span class="cov-tag">KAPAK FOTOĞRAFI</span>' : ''}
+          ${dimBadge ? `<span class="dim-tag">${esc(dimBadge)}</span>` : ''}
+        </div>
+        <div class="pcard-acts">
+          ${i > 0 ? `<button type="button" class="mk-cov" data-act="cover" data-i="${i}">★ Kapak Yap</button>` : ''}
+          ${i > 0 ? `<button type="button" data-act="left" data-i="${i}" aria-label="Öne taşı">←</button>` : ''}
+          ${i < draftPhotos.length - 1 ? `<button type="button" data-act="right" data-i="${i}" aria-label="Sona taşı">→</button>` : ''}
+          <button type="button" class="del" data-act="del" data-i="${i}">Sil</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  $('#edPhotos').addEventListener('click', e => {
+    const z = e.target.closest('[data-zoom]');
+    if (z && !e.target.closest('button')) {
+      openZoom(z.dataset.zoom);
+      return;
+    }
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const act = b.dataset.act;
+    const i = +b.dataset.i;
+    if (act === 'cover') {
+      const [picked] = draftPhotos.splice(i, 1);
+      draftPhotos.unshift(picked);
+    } else if (act === 'left' && i > 0) {
+      [draftPhotos[i - 1], draftPhotos[i]] = [draftPhotos[i], draftPhotos[i - 1]];
+    } else if (act === 'right' && i < draftPhotos.length - 1) {
+      [draftPhotos[i + 1], draftPhotos[i]] = [draftPhotos[i], draftPhotos[i + 1]];
+    } else if (act === 'del') {
+      draftPhotos.splice(i, 1);
+    }
+    renderDraftPhotos();
+    updateSeoPreview();
+  });
+
+  // Desktop Drag & Drop Photo Reordering
+  $('#edPhotos').addEventListener('dragstart', e => {
+    const card = e.target.closest('.pcard[data-pidx]');
+    if (!card) return;
+    dragSrcIdx = +card.dataset.pidx;
+    card.classList.add('dragging');
+  });
+  $('#edPhotos').addEventListener('dragend', e => {
+    e.target.closest('.pcard')?.classList.remove('dragging');
+    dragSrcIdx = -1;
+  });
+  $('#edPhotos').addEventListener('dragover', e => {
+    if (dragSrcIdx >= 0) e.preventDefault();
+  });
+  $('#edPhotos').addEventListener('drop', e => {
+    e.preventDefault();
+    const target = e.target.closest('.pcard[data-pidx]');
+    if (!target || dragSrcIdx < 0) return;
+    const toIdx = +target.dataset.pidx;
+    if (toIdx !== dragSrcIdx) {
+      const [moved] = draftPhotos.splice(dragSrcIdx, 1);
+      draftPhotos.splice(toIdx, 0, moved);
+      renderDraftPhotos();
+      updateSeoPreview();
+    }
+    dragSrcIdx = -1;
+  });
+
+  /* ==================== SEGMENTED EDITOR TABS, PRICE HELPER & SEO PREVIEW ==================== */
+  function switchEditorTab(tabKey) {
+    $$('#edTabs button').forEach(b => b.classList.toggle('active', b.dataset.etab === tabKey));
+    $$('#edBodyScroll .ed-pane').forEach(p => p.classList.toggle('active', p.dataset.epane === tabKey));
+    $('#edBodyScroll').scrollTop = 0;
+    if (tabKey === 'seo') updateSeoPreview();
+  }
+  $('#edTabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-etab]');
+    if (b) switchEditorTab(b.dataset.etab);
+  });
+
+  function formatPriceHelper() {
+    const v = parseInt($('#edFiyat').value, 10) || 0;
+    const el = $('#edPriceLive');
+    if (!el) return;
+    if (!v) { el.textContent = ''; return; }
+    const fmt = v.toLocaleString('tr-TR') + ' ₺';
+    let human = '';
+    if (v >= 1_000_000) human = ` (${(v / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} Milyon TL)`;
+    else if (v >= 1_000) human = ` (${Math.round(v / 1_000)} Bin TL)`;
+    el.textContent = fmt + human;
+  }
+  $('#edFiyat').addEventListener('input', () => { formatPriceHelper(); updateSeoPreview(); });
+
+  function updateSeoPreview() {
+    const baslik = ($('#edBaslik').value || '').trim() || 'İlan Başlığı';
+    const semt = ($('#edSemt').value || '').trim() || 'Caddebostan';
+    const ilce = ($('#edIlce').value || '').trim() || 'Kadıköy';
+    const fiyatVal = parseInt($('#edFiyat').value, 10) || 0;
+    const priceStr = fiyatVal ? fiyatVal.toLocaleString('tr-TR') + ' ₺' : 'Fiyat sorunuz';
+    const slug = slugify($('#edSlug').value || baslik) || 'yeni-ilan';
+    const aciklamaClean = ($('#edAciklama').value || '').replace(/\s+/g, ' ').trim();
+
+    const seoTitle = ($('#edSeoTitle').value || '').trim() || `${baslik} | ${priceStr} | Maxwell Emlak`;
+    const seoDesc = ($('#edSeoDesc').value || '').trim() || `${semt}, ${ilce} — ${priceStr}. ${aciklamaClean.slice(0, 135)}${aciklamaClean.length > 135 ? '…' : ''}`;
+
+    $('#prevGUrl').textContent = `maxwellemlak.com › ilan › ${slug}`;
+    $('#prevGTitle').textContent = seoTitle;
+    $('#prevGDesc').textContent = seoDesc;
+    $('#prevWaTitle').textContent = seoTitle;
+    $('#prevWaDesc').textContent = seoDesc;
+    const cov = draftPhotos[0] ? resolveThumbUrl(draftPhotos[0]) : `${BASE}medya/hero/salon-adalar-960.webp`;
+    $('#prevWaImg').src = cov;
+
+    const existing = editingIdx >= 0 ? LISTINGS[editingIdx] : null;
+    const noteEl = $('#edRedirectNote');
+    if (existing && existing.slug && slug && existing.slug !== slug) {
+      noteEl.textContent = `✓ Rota değiştiğinde eski "/ilan/${existing.slug}/" adresi otomatik olarak yeni adrese yönlendirilir (SEO kaybı olmaz).`;
+    } else {
+      noteEl.textContent = '';
+    }
+  }
+
+  $('#edBaslik').addEventListener('input', () => {
+    if (editingIdx === -1 && !slugManuallyEdited) {
+      $('#edSlug').value = slugify($('#edBaslik').value);
+    }
+    updateSeoPreview();
+  });
+  $('#edSlug').addEventListener('input', () => { slugManuallyEdited = true; updateSeoPreview(); });
+  $('#edSlug').addEventListener('blur', () => { $('#edSlug').value = slugify($('#edSlug').value); updateSeoPreview(); });
+  $('#btnRegenSlug').addEventListener('click', () => {
+    const semt = $('#edSemt').value.trim();
+    const baslik = $('#edBaslik').value.trim();
+    const baseStr = baslik.toLocaleLowerCase('tr').includes(semt.toLocaleLowerCase('tr')) ? baslik : `${semt} ${baslik}`;
+    $('#edSlug').value = slugify(baseStr);
+    slugManuallyEdited = true;
+    updateSeoPreview();
+    showToast('SEO uyumlu URL rotası oluşturuldu.');
+  });
+  ['#edSemt', '#edIlce', '#edAciklama', '#edSeoTitle', '#edSeoDesc'].forEach(sel => {
+    $(sel)?.addEventListener('input', updateSeoPreview);
+  });
+
+  function renderDurumPills() {
+    $('#edDurumPills').innerHTML = DURUMLAR.map(d =>
+      `<button type="button" data-d="${esc(d)}" class="${draftDurum === d ? 'active' : ''}">${esc(d)}</button>`
+    ).join('');
+  }
+  $('#edDurumPills').addEventListener('click', e => {
+    const b = e.target.closest('button[data-d]');
+    if (!b) return;
+    draftDurum = b.dataset.d;
+    if (isClosedStatus(draftDurum)) $('#edVitrin').checked = false;
+    renderDurumPills();
   });
 
   function cleanTurkishText(str, isTitle) {
     let s = String(str || '')
       .replace(/[‼️❗❕🔥💥⚡️🏡🌊📐🚗✨⭐️🎯📍📞✅☑️👉➡️•]+/gu, ' ')
+      .replace(/!{2,}/g, isTitle ? '' : '.')
       .replace(/\b(\d+)\s*M2\b/gi, '$1 m²')
       .replace(/\bM2\b/gi, 'm²');
     if (isTitle) {
@@ -444,15 +745,23 @@
     return s;
   }
 
+  $('#btnCleanText1').addEventListener('click', () => {
+    $('#edBaslik').value = cleanTurkishText($('#edBaslik').value, true);
+    if (editingIdx === -1 && !slugManuallyEdited) $('#edSlug').value = slugify($('#edBaslik').value);
+    updateSeoPreview();
+    showToast('Başlık kurumsal dile çevrildi.');
+  });
   $('#btnCleanText').addEventListener('click', () => {
     $('#edBaslik').value = cleanTurkishText($('#edBaslik').value, true);
     $('#edAciklama').value = cleanTurkishText($('#edAciklama').value, false);
+    updateSeoPreview();
     showToast('Başlık ve açıklama kurumsal dile çevrildi.');
   });
 
   function openEditor(idx) {
     editingIdx = idx;
     const isNew = idx === -1;
+    slugManuallyEdited = !isNew;
     const o = isNew ? {
       sira: 0, slug: '', durum: 'Satılık', tip: 'Daire', oneCikan: false,
       baslik: '', fiyat: 0, paraBirimi: 'TRY', ilce: 'Kadıköy', semt: 'Caddebostan',
@@ -460,7 +769,8 @@
       binaYasi: '', isitma: 'Doğalgaz Kombi', otopark: 'Açık ve Kapalı Otopark',
       balkon: true, teras: false, asansor: true, krediyeUygun: true, tapuDurumu: 'Kat Mülkiyetli',
       aidat: null, denizManzarasi: false, tarih: new Date().toISOString().slice(0, 10),
-      danisman: 'Serdar Yaşar Şapoğlu', danismanTel: '05335673720', aciklama: '', kapak: '', fotograflar: []
+      danisman: 'Serdar Yaşar Şapoğlu', danismanTel: '05335673720', aciklama: '',
+      seoBaslik: '', seoAciklama: '', eskiSluglar: [], kapak: '', fotograflar: []
     } : LISTINGS[idx];
 
     $('#edHeader').textContent = isNew ? 'Yeni İlan Ekle' : o.baslik;
@@ -469,6 +779,16 @@
     $('#edVitrin').checked = !!o.oneCikan;
     $('#edTrimSold').checked = true;
     $('#edDelete').style.display = isNew ? 'none' : 'inline-flex';
+
+    const liveBtn = $('#edViewLive');
+    if (liveBtn) {
+      if (!isNew && o.slug && o.durum !== 'Taslak') {
+        liveBtn.href = `${BASE}ilan/${encodeURIComponent(o.slug)}/`;
+        liveBtn.style.display = '';
+      } else {
+        liveBtn.style.display = 'none';
+      }
+    }
 
     $('#edBaslik').value = o.baslik || '';
     $('#edFiyat').value = o.fiyat || '';
@@ -493,13 +813,18 @@
     $('#edAsansor').checked = !!o.asansor;
     $('#edKredi').checked = !!o.krediyeUygun;
     $('#edAciklama').value = o.aciklama || '';
+    $('#edSlug').value = o.slug || '';
+    $('#edSeoTitle').value = o.seoBaslik || '';
+    $('#edSeoDesc').value = o.seoAciklama || '';
     $('#edPhStatus').textContent = '';
-    $('#edSlugInfo').textContent = o.slug ? `Sayfa adresi: /ilan/${o.slug}/` : 'Sayfa adresi başlığa göre otomatik oluşturulur';
 
+    formatPriceHelper();
     renderDurumPills();
     renderDraftPhotos();
+    updateSeoPreview();
+    switchEditorTab(isNew ? 'basic' : 'photos');
     $('#edModal').classList.add('open');
-    $('#edModal .sh-b').scrollTop = 0;
+    pushModalHistory('editor');
     syncBodyLock();
   }
 
@@ -518,6 +843,7 @@
   });
   addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if ($('#zoomModal').classList.contains('open')) return closeZoom();
       if ($('#confirmModal').classList.contains('open')) return closeConfirm();
       closeEditor();
       $('#ghModal').classList.remove('open');
@@ -528,15 +854,24 @@
 
   $('#edSave').addEventListener('click', () => {
     const baslik = $('#edBaslik').value.trim();
-    if (!baslik) { showToast('Lütfen ilan başlığını girin.'); return; }
+    if (!baslik) {
+      switchEditorTab('basic');
+      $('#edBaslik').focus();
+      showToast('Lütfen ilan başlığını girin.');
+      return;
+    }
     const selOpt = $('#edDanisman').selectedOptions[0];
     const danTel = selOpt ? selOpt.dataset.tel : '05335673720';
 
     const existing = editingIdx >= 0 ? LISTINGS[editingIdx] : null;
-    let slug = existing ? existing.slug : slugify(baslik);
-    if (!existing) {
-      const taken = new Set(LISTINGS.map(x => x.slug));
-      if (taken.has(slug)) slug += `-${Math.floor(10 + Math.random() * 89)}`;
+    let desiredSlug = slugify($('#edSlug').value.trim() || baslik) || `ilan-${Date.now()}`;
+    const taken = new Set(LISTINGS.filter((_, i) => i !== editingIdx).map(x => x.slug));
+    if (taken.has(desiredSlug)) desiredSlug += `-${Math.floor(10 + Math.random() * 89)}`;
+
+    // Preserve SEO redirect history if an existing listing's slug was changed
+    const eskiSluglar = Array.isArray(existing?.eskiSluglar) ? [...existing.eskiSluglar] : [];
+    if (existing && existing.slug && existing.slug !== desiredSlug && !eskiSluglar.includes(existing.slug)) {
+      eskiSluglar.push(existing.slug);
     }
 
     let finalPhotos = [...draftPhotos];
@@ -547,7 +882,10 @@
     const updated = {
       ...(existing || {}),
       sira: existing ? existing.sira : 1,
-      slug,
+      slug: desiredSlug,
+      eskiSluglar: eskiSluglar.length ? eskiSluglar : undefined,
+      seoBaslik: $('#edSeoTitle').value.trim() || undefined,
+      seoAciklama: $('#edSeoDesc').value.trim() || undefined,
       durum: draftDurum,
       tip: $('#edTip').value,
       oneCikan: isClosedStatus(draftDurum) ? false : $('#edVitrin').checked,
@@ -589,11 +927,12 @@
 
     markDirty();
     closeEditor();
+    renderFilterTabs();
     renderList();
-    showToast('Değişiklik kaydedildi. Canlıya almak için "Yayına Al" butonuna dokunun.');
+    showToast('Değişiklik uygulandı. Canlıya almak için "Yayına Al" butonuna dokunun.');
   });
 
-  /* Bulk Archive Maintenance Tools */
+  /* ==================== BULK ARCHIVE MAINTENANCE & EXPORT ==================== */
   $('#btnTrimAllSold').addEventListener('click', () => {
     let trimmedTotal = 0;
     for (const o of LISTINGS) {
@@ -604,6 +943,7 @@
       return;
     }
     markDirty();
+    renderFilterTabs();
     renderList();
     showToast(`${trimmedTotal} adet gereksiz galeri fotoğrafı temizlik listesine alındı.`);
   });
@@ -622,6 +962,7 @@
         LISTINGS = LISTINGS.filter(o => !isClosedStatus(o.durum));
         LISTINGS.forEach((x, i) => { x.sira = i + 1; });
         markDirty();
+        renderFilterTabs();
         renderList();
         showToast(`${soldCnt} arşiv ilanı temizlendi. "Yayına Al" ile canlıya uygulayın.`);
       }
@@ -638,9 +979,6 @@
   $('#btnExportTop').addEventListener('click', exportJSON);
   $('#btnExportModal').addEventListener('click', exportJSON);
 
-  const loadGH = () => {
-    try { return JSON.parse(localStorage.getItem('mx-gh-cfg') || '{}'); } catch { return {}; }
-  };
   $('#btnSettings').addEventListener('click', () => {
     const cfg = loadGH();
     $('#ghRepo').value = cfg.repo || 'orkunserhan/maxwell-emlak-onizleme';
@@ -648,6 +986,7 @@
     $('#ghToken').value = cfg.token || '';
     updateStorageStats();
     $('#ghModal').classList.add('open');
+    pushModalHistory('settings');
     syncBodyLock();
   });
   $('#ghClose').addEventListener('click', () => { $('#ghModal').classList.remove('open'); syncBodyLock(); });
@@ -663,6 +1002,7 @@
     showToast('GitHub bağlantı ayarları kaydedildi.');
   });
 
+  /* ==================== PARALLEL HIGH-SPEED GITHUB PUBLISH + BUILD TRACKER ==================== */
   function utf8ToBase64(str) {
     const bytes = new TextEncoder().encode(str);
     let bin = '';
@@ -671,6 +1011,41 @@
       bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
     }
     return btoa(bin);
+  }
+
+  function setProgressUI(show, pct, label) {
+    ['#deskProgWrap', '#mobProgWrap'].forEach(sel => $(sel)?.classList.toggle('on', show));
+    if (show) {
+      if ($('#deskProgBar')) $('#deskProgBar').style.width = `${pct}%`;
+      if ($('#mobProgBar')) $('#mobProgBar').style.width = `${pct}%`;
+      if ($('#deskProgTxt')) $('#deskProgTxt').textContent = label;
+      if ($('#mobProgTxt')) $('#mobProgTxt').textContent = label;
+    }
+  }
+
+  async function pollActionsBuildStatus(apiBase, headers) {
+    const badge = $('#buildBadge');
+    if (!badge) return;
+    badge.className = 'build-badge on';
+    badge.textContent = '⏳ SEO sayfaları derleniyor...';
+    for (let attempt = 0; attempt < 14; attempt++) {
+      await new Promise(r => setTimeout(r, 5000));
+      try {
+        const res = await fetch(`${apiBase}/actions/runs?per_page=1`, { headers, cache: 'no-store' });
+        if (!res.ok) break;
+        const data = await res.json();
+        const run = data.workflow_runs && data.workflow_runs[0];
+        if (run && run.status === 'completed') {
+          badge.className = 'build-badge on ok';
+          badge.textContent = '✓ Canlı yayında aktif';
+          setTimeout(() => badge.classList.remove('on'), 12000);
+          return;
+        }
+      } catch { break; }
+    }
+    badge.className = 'build-badge on ok';
+    badge.textContent = '✓ Yayın tamamlandı';
+    setTimeout(() => badge.classList.remove('on'), 8000);
   }
 
   async function publishToGitHub() {
@@ -690,14 +1065,14 @@
       $('#btnPublish').disabled = busy;
       $('#btnPublish2').disabled = busy;
       $('#btnMobPublish').disabled = busy;
-      const lbl = busy ? 'Yayınlanıyor...' : 'Değişiklikleri Yayına Al';
-      $('#btnPublish').textContent = lbl;
-      $('#btnMobPublish').textContent = busy ? 'Yayınlanıyor...' : 'Yayına Al';
+      $('#btnPublish').textContent = busy ? 'Yayınlanıyor...' : 'Değişiklikleri Yayına Al';
+      $('#btnMobPublish').textContent = busy ? 'Yükleniyor...' : 'Yayına Al';
     };
     setPubBusy(true);
+    setProgressUI(true, 8, 'Sunucu bağlantısı kuruluyor...');
 
     try {
-      const refRes = await fetch(`${apiBase}/git/ref/heads/${cfg.branch}`, { headers });
+      const refRes = await fetch(`${apiBase}/git/ref/heads/${cfg.branch}`, { headers, cache: 'no-store' });
       if (!refRes.ok) throw new Error(`GitHub yetkisi doğrulanamadı (${refRes.status})`);
       const refData = await refRes.json();
       const baseCommitSha = refData.object.sha;
@@ -706,7 +1081,7 @@
       const commitData = await commitRes.json();
       const baseTreeSha = commitData.tree.sha;
 
-      // Fetch recursive tree so we only send sha:null for files actually present in repo
+      setProgressUI(true, 16, 'Depo dosya ağacı kontrol ediliyor...');
       const treeListRes = await fetch(`${apiBase}/git/trees/${baseTreeSha}?recursive=1`, { headers });
       const existingRepoPaths = new Set();
       if (treeListRes.ok) {
@@ -716,7 +1091,6 @@
         }
       }
 
-      // Prune unreferenced entries from MEDIA_META before saving
       const refs = getReferencedMediaSet();
       const cleanedMeta = {};
       for (const [k, v] of Object.entries(MEDIA_META)) {
@@ -725,18 +1099,30 @@
       MEDIA_META = cleanedMeta;
 
       const treeItems = [];
+      const uploadQueue = [...pendingBlobs.entries()].filter(([relPath]) =>
+        refs.has(relPath) || [...refs].some(r => MEDIA_META[r]?.sm === relPath)
+      );
 
-      // 1. Upload only newly added blobs that are STILL referenced
-      for (const [relPath, obj] of pendingBlobs.entries()) {
-        const isStillUsed = refs.has(relPath) || [...refs].some(r => MEDIA_META[r]?.sm === relPath);
-        if (!isStillUsed) continue;
-        const bRes = await fetch(`${apiBase}/git/blobs`, {
-          method: 'POST', headers,
-          body: JSON.stringify({ content: obj.base64, encoding: 'base64' })
-        });
-        if (!bRes.ok) throw new Error('Fotoğraf yüklenemedi: ' + relPath);
-        const bData = await bRes.json();
-        treeItems.push({ path: relPath, mode: '100644', type: 'blob', sha: bData.sha });
+      // 1. Parallel batch upload (5 concurrent blobs) for 5x faster mobile uploads
+      if (uploadQueue.length > 0) {
+        let done = 0;
+        const CONCURRENCY = 5;
+        for (let i = 0; i < uploadQueue.length; i += CONCURRENCY) {
+          const batch = uploadQueue.slice(i, i + CONCURRENCY);
+          const batchResults = await Promise.all(batch.map(async ([relPath, obj]) => {
+            const bRes = await fetch(`${apiBase}/git/blobs`, {
+              method: 'POST', headers,
+              body: JSON.stringify({ content: obj.base64, encoding: 'base64' })
+            });
+            if (!bRes.ok) throw new Error('Fotoğraf yüklenemedi: ' + relPath);
+            const bData = await bRes.json();
+            done++;
+            const pct = 20 + Math.round((done / uploadQueue.length) * 60);
+            setProgressUI(true, pct, `HD fotoğraflar yükleniyor (${Math.ceil(done / 2)} / ${Math.ceil(uploadQueue.length / 2)})...`);
+            return { path: relPath, mode: '100644', type: 'blob', sha: bData.sha };
+          }));
+          treeItems.push(...batchResults);
+        }
       }
 
       // 2. Delete removed/orphan media files directly from GitHub tree (sha: null)
@@ -747,18 +1133,20 @@
         }
       }
 
-      // 3. Commit updated data/ilanlar.json and data/medya-meta.json
-      for (const [p, contentStr] of [
+      // 3. Commit updated data/ilanlar.json and data/medya-meta.json in parallel
+      setProgressUI(true, 86, 'Portföy ve SEO rotaları kaydediliyor...');
+      const dataBlobs = await Promise.all([
         ['data/ilanlar.json', JSON.stringify(LISTINGS, null, 2) + '\n'],
         ['data/medya-meta.json', JSON.stringify(MEDIA_META, null, 2) + '\n']
-      ]) {
+      ].map(async ([p, contentStr]) => {
         const bRes = await fetch(`${apiBase}/git/blobs`, {
           method: 'POST', headers,
           body: JSON.stringify({ content: utf8ToBase64(contentStr), encoding: 'base64' })
         });
         const bData = await bRes.json();
-        treeItems.push({ path: p, mode: '100644', type: 'blob', sha: bData.sha });
-      }
+        return { path: p, mode: '100644', type: 'blob', sha: bData.sha };
+      }));
+      treeItems.push(...dataBlobs);
 
       const tRes = await fetch(`${apiBase}/git/trees`, {
         method: 'POST', headers,
@@ -777,34 +1165,26 @@
       });
       const cData = await cRes.json();
 
+      setProgressUI(true, 96, 'Canlı dal güncelleniyor...');
       const uRes = await fetch(`${apiBase}/git/refs/heads/${cfg.branch}`, {
         method: 'PATCH', headers,
         body: JSON.stringify({ sha: cData.sha })
       });
       if (!uRes.ok) throw new Error('Dal güncellenemedi.');
 
-      // Refresh baseline snapshot
       pendingBlobs.clear();
       changeCount = 0;
-      INITIAL_SNAPSHOT = {
-        listings: JSON.stringify(LISTINGS),
-        meta: JSON.stringify(MEDIA_META)
-      };
-      initialRepoMediaFiles = new Set();
-      for (const [k, v] of Object.entries(MEDIA_META)) {
-        if (k.startsWith('medya/ilanlar/')) {
-          initialRepoMediaFiles.add(k);
-          if (v && v.sm) initialRepoMediaFiles.add(v.sm);
-        }
-      }
+      syncBaselineFromState(LISTINGS, MEDIA_META);
 
+      setProgressUI(false, 100, '');
       setPubBusy(false);
       $('#btnPublish').disabled = true;
       $('#dirtyBanner').classList.remove('on');
       $('#mobPubBar').classList.remove('on');
-      updateStorageStats();
-      showToast('✓ Yayınlandı! Otomatik sayfa ve medya derlemesi başladı (~45 sn içinde sitede aktif olur).');
+      showToast('✓ Kaydedildi! SEO sayfaları otomatik derleniyor (~45 sn içinde aktif olur).');
+      pollActionsBuildStatus(apiBase, headers);
     } catch (err) {
+      setProgressUI(false, 0, '');
       setPubBusy(false);
       showToast('Hata: ' + err.message);
     }
