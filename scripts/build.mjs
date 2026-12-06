@@ -14,11 +14,56 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261206e';
+const ASSET_VER = '20261207a';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
-const mediaMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'medya-meta.json'), 'utf8'));
+const mediaMetaPath = path.join(ROOT, 'data', 'medya-meta.json');
+const mediaMeta = JSON.parse(fs.readFileSync(mediaMetaPath, 'utf8'));
+
+/* ==================== 0. ORPHAN MEDIA GARBAGE COLLECTION ==================== */
+if (OUT_DIR === ROOT) {
+  const referencedMedia = new Set();
+  for (const o of ilanlar) {
+    if (o.kapak) referencedMedia.add(o.kapak);
+    for (const p of (o.fotograflar || [])) {
+      if (p) referencedMedia.add(p);
+    }
+  }
+  const keepFiles = new Set();
+  for (const rel of referencedMedia) {
+    keepFiles.add(rel);
+    const m = mediaMeta[rel];
+    if (m && m.sm) keepFiles.add(m.sm);
+    else keepFiles.add(rel.replace(/\.(webp|jpe?g|png)$/i, '-sm.$1'));
+  }
+
+  let metaPruned = 0;
+  for (const key of Object.keys(mediaMeta)) {
+    if (key.startsWith('medya/ilanlar/') && !referencedMedia.has(key)) {
+      delete mediaMeta[key];
+      metaPruned++;
+    }
+  }
+  if (metaPruned > 0) {
+    fs.writeFileSync(mediaMetaPath, JSON.stringify(mediaMeta, null, 2) + '\n', 'utf8');
+  }
+
+  const ilanMediaDir = path.join(ROOT, 'medya', 'ilanlar');
+  let filesRemoved = 0;
+  if (fs.existsSync(ilanMediaDir)) {
+    for (const fname of fs.readdirSync(ilanMediaDir)) {
+      const rel = `medya/ilanlar/${fname}`;
+      if (!keepFiles.has(rel)) {
+        fs.unlinkSync(path.join(ilanMediaDir, fname));
+        filesRemoved++;
+      }
+    }
+  }
+  if (filesRemoved > 0 || metaPruned > 0) {
+    console.log(`Garbage collection: removed ${filesRemoved} unreferenced media files and ${metaPruned} stale metadata entries.`);
+  }
+}
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtPrice = n => n ? Number(n).toLocaleString('tr-TR') + ' ₺' : 'Fiyat sorunuz';
@@ -704,6 +749,7 @@ function writeOut(relPath, html) {
 }
 
 /* ==================== 3. BUILD INDIVIDUAL LISTING PAGES (ilan/<slug>/index.html) ==================== */
+fs.rmSync(path.join(OUT_DIR, 'ilan'), { recursive: true, force: true });
 for (const o of ilanlar) {
   if (o.durum === 'Taslak') continue;
   const relCanon = `ilan/${o.slug}/`;
