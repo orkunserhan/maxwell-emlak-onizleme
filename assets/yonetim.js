@@ -27,6 +27,7 @@
   let draftDurum = 'Satılık';
   let slugManuallyEdited = false;
   let dragSrcIdx = -1;
+  let replacingPhotoIdx = -1;
   let confirmCallback = null;
 
   const DURUMLAR = ['Satılık', 'Projeden', 'Kiralık', 'Satıldı', 'Kiralandı', 'Taslak'];
@@ -274,9 +275,11 @@
   /* ==================== FILTER PILL TABS, SORT & PORTFOLIO LIST ==================== */
   function renderFilterTabs() {
     const cnt = fn => LISTINGS.filter(fn).length;
+    const missingPhCnt = cnt(o => isActiveStatus(o.durum) && (!o.fotograflar || o.fotograflar.length < 4));
     const tabs = [
       ['', 'Aktif Portföy', cnt(o => isActiveStatus(o.durum))],
       ['VITRIN', '★ Vitrin', cnt(o => o.oneCikan && isActiveStatus(o.durum))],
+      ['MISSING_PH', '📷 Fotoğraf Eksiği', missingPhCnt],
       ['Satılık', 'Satılık', cnt(o => o.durum === 'Satılık')],
       ['Projeden', 'Projeden', cnt(o => o.durum === 'Projeden')],
       ['Kiralık', 'Kiralık', cnt(o => o.durum === 'Kiralık')],
@@ -310,6 +313,7 @@
     const filtered = LISTINGS.map((o, idx) => ({ o, idx })).filter(({ o }) => {
       if (activeFilterTab === '') { if (!isActiveStatus(o.durum)) return false; }
       else if (activeFilterTab === 'VITRIN') { if (!o.oneCikan || !isActiveStatus(o.durum)) return false; }
+      else if (activeFilterTab === 'MISSING_PH') { if (!isActiveStatus(o.durum) || (o.fotograflar && o.fotograflar.length >= 4)) return false; }
       else if (activeFilterTab === 'SOLD') { if (!isClosedStatus(o.durum)) return false; }
       else if (activeFilterTab !== 'ALL') { if (o.durum !== activeFilterTab) return false; }
       if (q) {
@@ -359,6 +363,7 @@
           ${active
             ? `<button type="button" class="qa-sold" data-qact="sold" data-idx="${idx}">${soldBtnLabel}</button>`
             : `<button type="button" class="qa-reopen" data-qact="reopen" data-idx="${idx}">↺ Yayına Al</button>`}
+          <button type="button" class="qa-pdf" data-qact="pdf" data-idx="${idx}" title="Kurumsal A4 PDF Broşür İndir">PDF</button>
           <button type="button" class="qa-del" data-qact="del" data-idx="${idx}" aria-label="İlanı sil">Sil</button>
         </div>
       </article>`;
@@ -379,12 +384,79 @@
       if (act === 'edit') return openEditor(idx);
       if (act === 'sold') return quickMarkSold(idx);
       if (act === 'reopen') return quickReopen(idx);
+      if (act === 'pdf') return triggerListingBrochure(LISTINGS[idx], qbtn);
       if (act === 'del') return confirmDeleteListing(idx);
       return;
     }
     const main = e.target.closest('[data-open]');
     if (main) openEditor(+main.dataset.open);
   });
+
+  // Drag-and-Drop external image files directly onto any Listing Card on Dashboard!
+  $('#admList').addEventListener('dragover', e => {
+    if (!e.dataTransfer || !e.dataTransfer.types.includes('Files')) return;
+    const card = e.target.closest('.item[data-idx]');
+    if (!card) return;
+    e.preventDefault();
+    card.classList.add('drop-active');
+  });
+  $('#admList').addEventListener('dragleave', e => {
+    const card = e.target.closest('.item[data-idx]');
+    if (card && !card.contains(e.relatedTarget)) card.classList.remove('drop-active');
+  });
+  $('#admList').addEventListener('drop', async e => {
+    const card = e.target.closest('.item[data-idx]');
+    if (!card) return;
+    card.classList.remove('drop-active');
+    const files = [...(e.dataTransfer?.files || [])].filter(f => f.type.startsWith('image/'));
+    if (!files.length) return;
+    e.preventDefault();
+    const idx = +card.dataset.idx;
+    const o = LISTINGS[idx];
+    if (!o) return;
+    showToast(`"${o.baslik}" için ${files.length} fotoğraf HD işleniyor...`);
+    const added = await processAndStoreFiles(files);
+    if (added.length) {
+      o.fotograflar = [...(o.fotograflar || []), ...added];
+      if (!o.kapak) o.kapak = o.fotograflar[0];
+      markDirty();
+      renderFilterTabs();
+      renderList();
+      showToast(`✓ ${added.length} HD fotoğraf "${o.baslik}" ilanına eklendi!`);
+    }
+  });
+
+  function resolveFullImgUrl(rel) {
+    if (!rel) return '';
+    if (pendingBlobs.has(rel)) return pendingBlobs.get(rel).dataUrl;
+    return BASE + rel;
+  }
+
+  function triggerListingBrochure(o, btnEl) {
+    if (!o || !window.MaxwellBrochure) {
+      showToast('PDF modülü yüklenemedi.');
+      return;
+    }
+    const siteMeta = (SEED && SEED.siteMeta) || {};
+    const ag = (siteMeta.danismanlar || []).find(d => d.ad === o.danisman) || null;
+    const itemPayload = {
+      ...o,
+      danismanUnvan: ag ? ag.unvan : 'Gayrimenkul Danışmanı',
+      danismanTel: o.danismanTel || siteMeta.telefon || '05335673720',
+      danismanGorsel: ag && ag.gorsel ? BASE + ag.gorsel : '',
+      photoUrls: (o.fotograflar || []).map(resolveFullImgUrl)
+    };
+    const opts = {
+      base: BASE,
+      logoUrl: `${BASE}maxwell-logo.svg`,
+      yetkiBelgeNo: siteMeta.yetkiBelgeNo || '3410330',
+      telefon: siteMeta.telefon || '05335673720',
+      adres: siteMeta.adres || 'Ressam Vecihi Bereketoğlu Sok. Fardan Apt. No:7 Caddebostan, Kadıköy / İstanbul'
+    };
+    window.MaxwellBrochure.downloadBrochure(itemPayload, opts, btnEl)
+      .then(res => showToast(`✓ Kurumsal PDF broşür indirildi (${res.fileName})`))
+      .catch(err => showToast('PDF oluşturulamadı: ' + err.message));
+  }
 
   /* ==================== LIFECYCLE ACTIONS (SOLD ARCHIVE & DELETE) ==================== */
   function trimSoldGallery(listing) {
@@ -519,15 +591,14 @@
     }
   }
 
-  $('#edFileInput').addEventListener('change', async e => {
-    const files = [...(e.target.files || [])];
-    if (!files.length) return;
+  async function processAndStoreFiles(files, onStep) {
     const fullDim = uploadQualityMode === 'hd' ? 1920 : 1440;
     const fullQ = uploadQualityMode === 'hd' ? 0.88 : 0.82;
+    const outPaths = [];
     let totalBytes = 0;
 
     for (let i = 0; i < files.length; i++) {
-      $('#edPhStatus').textContent = `${i + 1} / ${files.length} fotoğraf HD işleniyor...`;
+      if (onStep) onStep(i + 1, files.length);
       try {
         const id = `${Date.now()}_${Math.floor(100 + Math.random() * 899)}`;
         const full = await compressImageStudio(files[i], fullDim, fullQ);
@@ -537,23 +608,75 @@
         pendingBlobs.set(fullRel, { base64: full.base64, dataUrl: full.dataUrl, bytes: full.bytes });
         pendingBlobs.set(smRel, { base64: sm.base64, dataUrl: sm.dataUrl, bytes: sm.bytes });
         MEDIA_META[fullRel] = { w: full.w, h: full.h, sm: smRel, smW: sm.w, smH: sm.h };
-        draftPhotos.push(fullRel);
+        outPaths.push(fullRel);
         totalBytes += full.bytes + sm.bytes;
       } catch (err) {
         showToast('Fotoğraf işlenemedi: ' + err.message);
       }
     }
+    outPaths.totalBytes = totalBytes;
+    return outPaths;
+  }
+
+  async function appendFilesToDraft(files) {
+    const imgFiles = [...files].filter(f => !f.type || f.type.startsWith('image/'));
+    if (!imgFiles.length) return;
+    const added = await processAndStoreFiles(imgFiles, (cur, tot) => {
+      $('#edPhStatus').textContent = `${cur} / ${tot} fotoğraf HD işleniyor...`;
+    });
+    if (added.length) {
+      draftPhotos.push(...added);
+      const kb = Math.round((added.totalBytes || 0) / 1024);
+      $('#edPhStatus').textContent = `✓ ${added.length} HD fotoğraf hazır (${kb} KB)`;
+      renderDraftPhotos();
+      updateSeoPreview();
+    }
+  }
+
+  async function replaceSingleDraftPhoto(slotIdx, file) {
+    if (slotIdx < 0 || slotIdx >= draftPhotos.length || !file) return;
+    $('#edPhStatus').textContent = `${slotIdx + 1}. fotoğraf yenisiyle değiştiriliyor...`;
+    const added = await processAndStoreFiles([file]);
+    if (added.length) {
+      draftPhotos[slotIdx] = added[0];
+      const kb = Math.round((added.totalBytes || 0) / 1024);
+      $('#edPhStatus').textContent = `✓ ${slotIdx + 1}. fotoğraf HD yenilendi (${kb} KB)`;
+      renderDraftPhotos();
+      updateSeoPreview();
+      showToast('Fotoğraf bulunduğu sırada birebir yenisiyle değiştirildi.');
+    }
+  }
+
+  $('#edFileInput').addEventListener('change', async e => {
+    const files = [...(e.target.files || [])];
     e.target.value = '';
-    const kb = Math.round(totalBytes / 1024);
-    $('#edPhStatus').textContent = `✓ ${files.length} HD fotoğraf hazır (${kb} KB)`;
-    renderDraftPhotos();
-    updateSeoPreview();
+    await appendFilesToDraft(files);
   });
+
+  $('#edReplaceInput').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    const idx = replacingPhotoIdx;
+    replacingPhotoIdx = -1;
+    if (f && idx >= 0) await replaceSingleDraftPhoto(idx, f);
+  });
+
+  // Drag-and-Drop files onto #uploadZone inside Editor Modal
+  const upZone = $('#uploadZone');
+  if (upZone) {
+    upZone.addEventListener('dragover', e => { e.preventDefault(); upZone.classList.add('drop-active'); });
+    upZone.addEventListener('dragleave', e => { if (!upZone.contains(e.relatedTarget)) upZone.classList.remove('drop-active'); });
+    upZone.addEventListener('drop', async e => {
+      e.preventDefault();
+      upZone.classList.remove('drop-active');
+      if (e.dataTransfer?.files?.length) await appendFilesToDraft(e.dataTransfer.files);
+    });
+  }
 
   function renderDraftPhotos() {
     const box = $('#edPhotos');
     if (!draftPhotos.length) {
-      box.innerHTML = '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--grey);font-size:13px">Henüz fotoğraf yok. Yukarıdaki alana dokunarak telefon kamerası veya galeriden fotoğraf ekleyebilirsiniz.</div>';
+      box.innerHTML = '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--grey);font-size:13px">Henüz fotoğraf yok. Yukarıdaki alana sürükleyerek veya dokunarak telefon/bilgisayardan fotoğraf ekleyebilirsiniz.</div>';
       return;
     }
     box.innerHTML = draftPhotos.map((rel, i) => {
@@ -561,13 +684,14 @@
       const m = MEDIA_META[rel];
       const dimBadge = m && m.w ? `${m.w}p` : '';
       return `<div class="pcard ${i === 0 ? 'is-cover' : ''}" draggable="true" data-pidx="${i}">
-        <div class="pcard-img" data-zoom="${esc(rel)}" title="Tam ekran incelemek için dokunun">
+        <div class="pcard-img" data-zoom="${esc(rel)}" title="Tam ekran incelemek için dokunun (veya yeni fotoğrafı üstüne sürükleyin)">
           <img src="${esc(u)}" alt="">
           ${i === 0 ? '<span class="cov-tag">KAPAK FOTOĞRAFI</span>' : ''}
           ${dimBadge ? `<span class="dim-tag">${esc(dimBadge)}</span>` : ''}
         </div>
         <div class="pcard-acts">
           ${i > 0 ? `<button type="button" class="mk-cov" data-act="cover" data-i="${i}">★ Kapak Yap</button>` : ''}
+          <button type="button" class="rep" data-act="replace" data-i="${i}" title="Bu fotoğrafı yenisiyle değiştir">Değiştir ↻</button>
           ${i > 0 ? `<button type="button" data-act="left" data-i="${i}" aria-label="Öne taşı">←</button>` : ''}
           ${i < draftPhotos.length - 1 ? `<button type="button" data-act="right" data-i="${i}" aria-label="Sona taşı">→</button>` : ''}
           <button type="button" class="del" data-act="del" data-i="${i}">Sil</button>
@@ -589,6 +713,10 @@
     if (act === 'cover') {
       const [picked] = draftPhotos.splice(i, 1);
       draftPhotos.unshift(picked);
+    } else if (act === 'replace') {
+      replacingPhotoIdx = i;
+      $('#edReplaceInput').click();
+      return;
     } else if (act === 'left' && i > 0) {
       [draftPhotos[i - 1], draftPhotos[i]] = [draftPhotos[i], draftPhotos[i - 1]];
     } else if (act === 'right' && i < draftPhotos.length - 1) {
@@ -600,7 +728,7 @@
     updateSeoPreview();
   });
 
-  // Desktop Drag & Drop Photo Reordering
+  // Desktop Drag & Drop Photo Reordering + External File Drop onto Specific Photo Card (In-Place Replace!)
   $('#edPhotos').addEventListener('dragstart', e => {
     const card = e.target.closest('.pcard[data-pidx]');
     if (!card) return;
@@ -612,11 +740,33 @@
     dragSrcIdx = -1;
   });
   $('#edPhotos').addEventListener('dragover', e => {
-    if (dragSrcIdx >= 0) e.preventDefault();
+    const card = e.target.closest('.pcard[data-pidx]');
+    if (dragSrcIdx >= 0 || (e.dataTransfer && e.dataTransfer.types.includes('Files'))) {
+      e.preventDefault();
+      if (card && dragSrcIdx < 0) card.classList.add('drop-active');
+    }
   });
-  $('#edPhotos').addEventListener('drop', e => {
+  $('#edPhotos').addEventListener('dragleave', e => {
+    const card = e.target.closest('.pcard[data-pidx]');
+    if (card && !card.contains(e.relatedTarget)) card.classList.remove('drop-active');
+  });
+  $('#edPhotos').addEventListener('drop', async e => {
     e.preventDefault();
     const target = e.target.closest('.pcard[data-pidx]');
+    if (target) target.classList.remove('drop-active');
+
+    // External image file dropped onto a specific photo card -> replace in-place!
+    if (dragSrcIdx < 0 && e.dataTransfer?.files?.length) {
+      const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      if (target && files.length === 1) {
+        await replaceSingleDraftPhoto(+target.dataset.pidx, files[0]);
+      } else {
+        await appendFilesToDraft(files);
+      }
+      return;
+    }
+
     if (!target || dragSrcIdx < 0) return;
     const toIdx = +target.dataset.pidx;
     if (toIdx !== dragSrcIdx) {
@@ -756,6 +906,40 @@
     $('#edAciklama').value = cleanTurkishText($('#edAciklama').value, false);
     updateSeoPreview();
     showToast('Başlık ve açıklama kurumsal dile çevrildi.');
+  });
+
+  $('#edPdfBtn')?.addEventListener('click', () => {
+    const selOpt = $('#edDanisman').selectedOptions[0];
+    const draftObj = {
+      slug: slugify($('#edSlug').value.trim() || $('#edBaslik').value.trim()) || 'portfoy',
+      durum: draftDurum,
+      tip: $('#edTip').value,
+      baslik: $('#edBaslik').value.trim() || 'Gayrimenkul Portföyü',
+      fiyat: parseInt($('#edFiyat').value, 10) || 0,
+      semt: $('#edSemt').value.trim() || 'Caddebostan',
+      ilce: $('#edIlce').value.trim() || 'Kadıköy',
+      oda: $('#edOda').value.trim(),
+      netM2: parseInt($('#edNet').value, 10) || null,
+      brutM2: parseInt($('#edBrut').value, 10) || null,
+      bulunduguKat: $('#edKat').value.trim(),
+      katSayisi: $('#edKatSayisi').value.trim(),
+      binaYasi: $('#edYas').value.trim(),
+      banyo: parseInt($('#edBanyo').value, 10) || null,
+      isitma: $('#edIsitma').value.trim(),
+      otopark: $('#edOtopark').value.trim(),
+      tapuDurumu: $('#edTapu').value.trim(),
+      krediyeUygun: $('#edKredi').checked,
+      aidat: parseInt($('#edAidat').value, 10) || null,
+      denizManzarasi: $('#edDeniz').checked,
+      teras: $('#edTeras').checked,
+      balkon: $('#edBalkon').checked,
+      asansor: $('#edAsansor').checked,
+      aciklama: $('#edAciklama').value.trim(),
+      danisman: $('#edDanisman').value,
+      danismanTel: selOpt ? selOpt.dataset.tel : '05335673720',
+      fotograflar: [...draftPhotos]
+    };
+    triggerListingBrochure(draftObj, $('#edPdfBtn'));
   });
 
   function openEditor(idx) {

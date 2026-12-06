@@ -586,13 +586,15 @@ select::-ms-expand { display: none; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #F4F4F6, #EAEBEF);
-  color: var(--grey);
+  background: radial-gradient(circle at 50% 35%, #262930 0%, #17191D 100%);
+  color: rgba(255, 255, 255, .82);
   font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .01em;
   text-align: center;
   padding: 20px;
 }
-.noimg svg { width: 28px; height: 28px; opacity: .45; }
+.noimg svg { width: 28px; height: 28px; color: var(--red); opacity: .9; }
 
 .card-tags { position: absolute; top: 12px; left: 12px; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; }
 .tag {
@@ -1429,4 +1431,18 @@ select::-ms-expand { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ==================== PRINT / BROCHURE SHEET (@media print) ==================== */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body { padding: 0 !important; color: #16181C; background: #fff; font-size: 12pt; }
+  .hdr, .drawer, .ft, .tabbar, .stick, .lb, .crumbs, .gal-btn, .gal-m,
+  .side .btn, .side hr, .side .share, .side > p:nth-last-of-type(2), #copyNote,
+  main .sec { display: none !important; }
+  .wrap { max-width: 100% !important; padding: 0 !important; }
+  .gal { display: grid !important; grid-template-columns: 2fr 1fr 1fr !important; height: 240px !important; margin-top: 8px !important; break-inside: avoid; }
+  .dt-g { grid-template-columns: 1fr 240px !important; gap: 20px !important; margin-top: 16px !important; }
+  .side { position: static !important; padding: 16px !important; break-inside: avoid; }
+  .dsec { padding: 14px 0 !important; break-inside: avoid; }
 }

@@ -1,7 +1,17 @@
 export function buildYonetimHtml({ BASE, ORIGIN, ASSET_VER, site, ilanlar, mediaMeta }) {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeJson = obj => JSON.stringify(obj).replace(/</g, '\\u003c');
-  const initialPayload = safeJson({ listings: ilanlar || [], meta: mediaMeta || {}, origin: ORIGIN || 'https://maxwellemlak.com' });
+  const initialPayload = safeJson({
+    listings: ilanlar || [],
+    meta: mediaMeta || {},
+    origin: ORIGIN || 'https://maxwellemlak.com',
+    siteMeta: {
+      danismanlar: site.danismanlar || [],
+      yetkiBelgeNo: site.yetkiBelgeNo || '3410330',
+      telefon: site.telefon || '05335673720',
+      adres: site.adres ? `${site.adres.sokak} ${site.adres.mahalle}, ${site.adres.ilce} / ${site.adres.il}` : ''
+    }
+  });
 
   return `<!DOCTYPE html>
 <html lang="tr">
@@ -110,8 +120,14 @@ select {
 /* Portfolio Grid */
 .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 14px; }
 .item {
-  background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; position: relative;
   display: flex; flex-direction: column; transition: box-shadow .2s ease, border-color .2s ease;
+}
+.item.drop-active { border: 2px dashed var(--ok); box-shadow: 0 0 0 4px rgba(24,134,84,.14); }
+.item.drop-active::after {
+  content: "+ Yeni fotoğrafları bu ilana bırakın"; position: absolute; inset: 0; z-index: 20;
+  background: rgba(24,134,84,.9); color: #fff; font-weight: 600; font-size: 15px;
+  display: grid; place-items: center; text-align: center; padding: 16px; pointer-events: none;
 }
 @media (hover: hover) { .item:hover { border-color: #B9BBC0; box-shadow: 0 12px 28px rgba(22,24,28,.07); } }
 .item-main { display: flex; flex-direction: column; flex: 1; cursor: pointer; }
@@ -140,17 +156,18 @@ select {
 .item-m { font-size: 12px; color: var(--grey); margin-top: auto; padding-top: 6px; }
 
 .item-acts {
-  display: grid; grid-template-columns: 1.1fr 1.25fr auto; gap: 6px;
+  display: grid; grid-template-columns: 1fr 1.2fr auto auto; gap: 5px;
   padding: 8px 10px 10px; border-top: 1px solid var(--soft); background: #FAFAFB;
 }
 .item-acts button {
-  min-height: 38px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  min-height: 38px; padding: 0 9px; border-radius: 8px; font-size: 12px; font-weight: 600;
   border: 1px solid var(--line); background: #fff; color: var(--ink);
   display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
 }
 .item-acts button.qa-sold { background: #ECFDF5; border-color: #BCEAD5; color: #146C43; }
 .item-acts button.qa-reopen { background: #F1F2F5; color: var(--ink-2); }
-.item-acts button.qa-del { color: var(--red); border-color: #F4D0D4; padding: 0 12px; }
+.item-acts button.qa-pdf { background: #F5F6F9; color: var(--ink-2); }
+.item-acts button.qa-del { color: var(--red); border-color: #F4D0D4; padding: 0 10px; }
 
 /* Mobile Sticky Bottom Publish Bar */
 .mob-pub {
@@ -206,8 +223,10 @@ select {
   margin-bottom: 14px; border: 1.5px dashed #B5B8C2; border-radius: 12px; padding: 18px 16px;
   text-align: center; background: #FAFBFD; cursor: pointer; display: block; transition: border-color .15s ease, background-color .15s ease;
 }
-.upload-zone:hover { border-color: var(--ink); background: #F2F4F8; }
+.upload-zone:hover, .upload-zone.drop-active { border-color: var(--ok); background: #ECFDF5; }
 .upload-zone input { display: none; }
+.pcard.drop-active { border-color: var(--ok) !important; box-shadow: 0 0 0 3px rgba(24,134,84,.2); }
+.pcard-acts button.rep { background: #EEF2FF; color: #1E40AF; }
 .qual-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: 12px; color: var(--grey); }
 .qual-pills { display: inline-flex; background: var(--soft); padding: 3px; border-radius: 8px; gap: 3px; }
 .qual-pills button { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--grey); }
@@ -234,6 +253,7 @@ select {
   background: var(--soft); padding: 0 6px;
 }
 .pcard-acts button.mk-cov { background: var(--ink); color: #fff; flex: 1 1 100%; }
+.pcard-acts button.rep { background: #EEF2FF; color: #1E40AF; flex: 1 1 100%; }
 .pcard-acts button.del { color: var(--red); background: #FDF2F3; }
 
 /* Form Grid & Live Price Helper */
@@ -415,6 +435,7 @@ select {
     <div class="sh-h">
       <h2 id="edHeader">İlan Düzenle</h2>
       <div style="display:flex;gap:6px;align-items:center;flex:none">
+        <button type="button" class="btn btn-line" id="edPdfBtn" style="min-height:36px;padding:0 12px;font-size:12px">📄 PDF Broşür</button>
         <a href="#" target="_blank" rel="noopener" class="btn btn-line hide-mob" id="edViewLive" style="min-height:36px;padding:0 12px;font-size:12px">Sitede Gör ↗</a>
         <button type="button" class="btn btn-line" id="edClose" style="min-height:36px;padding:0 12px">Kapat ✕</button>
       </div>
@@ -452,11 +473,12 @@ select {
               <button type="button" data-qmode="fast">⚡ Hızlı (1440p)</button>
             </div>
           </div>
-          <label class="upload-zone">
+          <label class="upload-zone" id="uploadZone">
             <input type="file" id="edFileInput" accept="image/*" multiple>
-            <b style="font-size:15px">+ Telefon Galerisinden veya Kameradan Fotoğraf Ekle</b>
-            <div style="font-size:12px;color:var(--grey);margin-top:4px">Çoklu seçim desteklenir · Görüntü kalitesini bozmadan kademeli HD WebP optimizasyonu yapılır</div>
+            <b style="font-size:15px">+ Fotoğrafları Buraya Sürükleyin veya Seçmek İçin Dokunun</b>
+            <div style="font-size:12px;color:var(--grey);margin-top:4px">Tekil bir eski/filigranlı fotoğrafı değiştirmek için fotoğrafın üstüne yeni dosyayı sürükleyebilir veya "Değiştir ↻" butonuna dokunabilirsiniz.</div>
           </label>
+          <input type="file" id="edReplaceInput" accept="image/*" style="display:none">
           <div class="pgrid" id="edPhotos"></div>
         </div>
       </div>
@@ -659,6 +681,7 @@ select {
 <div class="toast" id="toast"></div>
 
 <script>window.SITE_BASE=${JSON.stringify(BASE)};window.INITIAL_ADMIN_STATE=${initialPayload};</script>
+<script src="${BASE}assets/brochure.js?v=${ASSET_VER}" defer></script>
 <script src="${BASE}assets/yonetim.js?v=${ASSET_VER}" defer></script>
 </body>
 </html>`;

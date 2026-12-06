@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261207b';
+const ASSET_VER = '20261207d';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -135,6 +135,8 @@ const SVG_SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hid
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.6.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.9c.2-.2.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></symbol>
 </svg>`;
 
@@ -963,11 +965,13 @@ for (const o of ilanlar) {
       <a class="btn btn-wa" href="${esc(waLink(msgInfo, agTel))}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp'tan Bilgi Al</a>
       <a class="btn btn-dark" href="tel:+${esc(agTel)}"><svg class="i"><use href="#i-phone"/></svg>${esc(fmtTelPretty(agTel))}</a>
       <a class="btn btn-line" href="${esc(waLink(msgVisit, agTel))}" target="_blank" rel="noopener"><svg class="i"><use href="#i-cal"/></svg>Gösterim Randevusu İste</a>
+      <button type="button" class="btn btn-soft" id="btnPdfBrochure"><svg class="i"><use href="#i-doc"/></svg>PDF İlan Broşürü İndir</button>
       <hr>
-      <p style="font-size:13px;color:var(--grey)">İlanı paylaş</p>
+      <p style="font-size:13px;color:var(--grey)">İlanı paylaş ve yazdır</p>
       <div class="share">
         <a href="${esc(shareWa)}" target="_blank" rel="noopener">WhatsApp</a>
         <button type="button" id="copyLink" data-url="${esc(pageUrl)}">Linki Kopyala</button>
+        <button type="button" id="btnPrintBrochure">Yazdır</button>
       </div>
       <p class="note" id="copyNote" aria-live="polite"></p>
     </aside>
@@ -1000,6 +1004,47 @@ for (const o of ilanlar) {
   const seoTitle = (o.seoBaslik || '').trim() || `${o.baslik} | ${priceStr} | Maxwell Emlak`;
   const metaDesc = (o.seoAciklama || '').trim() || `${o.semt}, ${o.ilce} — ${priceStr}. ${descClean.slice(0, 135)}${descClean.length > 135 ? '…' : ''}`;
 
+  const brochurePayload = JSON.stringify({
+    item: {
+      slug: o.slug,
+      durum: o.durum,
+      tip: o.tip,
+      baslik: o.baslik,
+      fiyat: o.fiyat,
+      semt: o.semt,
+      ilce: o.ilce,
+      oda: o.oda,
+      netM2: o.netM2,
+      brutM2: o.brutM2,
+      bulunduguKat: o.bulunduguKat,
+      katSayisi: o.katSayisi,
+      binaYasi: o.binaYasi,
+      banyo: o.banyo,
+      isitma: o.isitma,
+      otopark: o.otopark,
+      tapuDurumu: o.tapuDurumu,
+      krediyeUygun: o.krediyeUygun,
+      aidat: o.aidat,
+      denizManzarasi: o.denizManzarasi,
+      teras: o.teras,
+      balkon: o.balkon,
+      asansor: o.asansor,
+      aciklama: o.aciklama,
+      danisman: o.danisman,
+      danismanUnvan: ag ? ag.unvan : 'Gayrimenkul Danışmanı',
+      danismanTel: o.danismanTel || site.telefon,
+      danismanGorsel: ag && ag.gorsel ? BASE + ag.gorsel : '',
+      photoUrls: fullGalleryUrls
+    },
+    opts: {
+      base: BASE,
+      logoUrl: `${BASE}maxwell-logo.svg`,
+      yetkiBelgeNo: site.yetkiBelgeNo,
+      telefon: site.telefon,
+      adres: `${site.adres.sokak} ${site.adres.mahalle}, ${site.adres.ilce} / ${site.adres.il}`
+    }
+  }).replace(/</g, '\\u003c');
+
   writeOut(`ilan/${o.slug}/index.html`, layout({
     title: seoTitle,
     description: metaDesc,
@@ -1010,7 +1055,7 @@ for (const o of ilanlar) {
     bodyClass: 'has-stick',
     jsonLd: listingJsonLd,
     bodyContent,
-    extraScripts: imgs.length ? `<script>window.GALLERY_IMGS=${JSON.stringify(fullGalleryUrls)};</script>` : ''
+    extraScripts: `${imgs.length ? `<script>window.GALLERY_IMGS=${JSON.stringify(fullGalleryUrls)};</script>` : ''}<script>window.LISTING_BROCHURE_DATA=${brochurePayload};</script><script src="${BASE}assets/brochure.js?v=${ASSET_VER}" defer></script>`
   }));
 }
 
