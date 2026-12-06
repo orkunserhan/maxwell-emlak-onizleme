@@ -1,0 +1,14 @@
+{
+  "name": "maxwell-emlak",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Maxwell Emlak Ofisi — Statik Portföy ve Yönetim Sistemi",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:prod": "node scripts/build.mjs --prod --out dist-yayin"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5"
+  }
+}

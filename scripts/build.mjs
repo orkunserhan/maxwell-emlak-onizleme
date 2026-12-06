@@ -1,0 +1,1290 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { buildYonetimHtml } from './yonetim-template.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+const args = process.argv.slice(2);
+const isProd = process.env.SITE_MODE === 'production' || args.includes('--prod');
+const outIdx = args.indexOf('--out');
+const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outIdx + 1]) : ROOT;
+
+const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
+const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
+const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
+const ASSET_VER = '20261206e';
+
+const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
+const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
+const mediaMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'medya-meta.json'), 'utf8'));
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtPrice = n => n ? Number(n).toLocaleString('tr-TR') + ' ₺' : 'Fiyat sorunuz';
+const fmtTelClean = t => String(t || '').replace(/\D/g, '').replace(/^0/, '90');
+const fmtTelPretty = t => {
+  const c = fmtTelClean(t);
+  return c.length === 12 ? `+${c.slice(0, 2)} ${c.slice(2, 5)} ${c.slice(5, 8)} ${c.slice(8, 10)} ${c.slice(10, 12)}` : t;
+};
+const waLink = (text, phone = site.whatsapp) => `https://wa.me/${fmtTelClean(phone)}?text=${encodeURIComponent(text)}`;
+const fullUrl = relPath => `${ORIGIN}${BASE}${relPath.replace(/^\/+/, '')}`;
+
+const CLOSED_SET = new Set(['Satıldı', 'Kiralandı']);
+const isActive = o => !CLOSED_SET.has(o.durum) && o.durum !== 'Taslak';
+const isClosed = o => CLOSED_SET.has(o.durum);
+
+const activeListings = ilanlar.filter(isActive);
+const forSaleListings = activeListings.filter(o => o.durum === 'Satılık' || o.durum === 'Projeden');
+const forRentListings = activeListings.filter(o => o.durum === 'Kiralık');
+const closedListings = ilanlar.filter(isClosed);
+
+// Compute consultant counts dynamically from active listings
+const agentCountMap = {};
+activeListings.forEach(o => { agentCountMap[o.danisman] = (agentCountMap[o.danisman] || 0) + 1; });
+const agentMap = new Map(site.danismanlar.map(d => [d.ad, d]));
+
+// Compute semt counts dynamically
+const semtStats = site.semtler.map(s => {
+  const ls = activeListings.filter(o => o.semt === s.ad);
+  const satCnt = ls.filter(o => o.durum === 'Satılık' || o.durum === 'Projeden').length;
+  const kirCnt = ls.filter(o => o.durum === 'Kiralık').length;
+  return { ...s, total: ls.length, satCnt, kirCnt };
+}).sort((a, b) => b.total - a.total || a.ad.localeCompare(b.ad, 'tr'));
+
+function getThumb(rel) {
+  if (!rel) return { src: '', full: '', w: 640, h: 480, fullW: 1440, fullH: 1080 };
+  const m = mediaMeta[rel];
+  if (!m) return { src: rel, full: rel, w: 640, h: 480, fullW: 1440, fullH: 1080 };
+  return {
+    src: m.sm || rel,
+    full: rel,
+    w: m.smW || m.w || 640,
+    h: m.smH || m.h || 480,
+    fullW: m.w || 1440,
+    fullH: m.h || 1080
+  };
+}
+
+const SVG_SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3h-7v3"/><circle cx="7" cy="10.5" r="1.6"/></symbol>
+  <symbol id="i-bath" viewBox="0 0 24 24"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2"/></symbol>
+  <symbol id="i-area" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-floor" viewBox="0 0 24 24"><path d="M4 20h16M6 20V8l6-4 6 4v12M10 20v-5h4v5"/></symbol>
+  <symbol id="i-age" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.6.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.9c.2-.2.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></symbol>
+</svg>`;
+
+function renderCardStatic(o) {
+  const th = getThumb(o.kapak);
+  const altTh = o.fotograflar[1] ? getThumb(o.fotograflar[1]) : null;
+  const tagCls = o.durum === 'Kiralık' ? 'kir' : o.durum === 'Projeden' ? 'proj' : isClosed(o) ? 'sold' : '';
+  const metaParts = [
+    o.semt,
+    o.oda,
+    o.netM2 ? `${o.netM2} m² net` : (o.brutM2 ? `${o.brutM2} m²` : ''),
+    o.banyo ? `${o.banyo} banyo` : ''
+  ].filter(Boolean);
+  const ozet = (o.aciklama || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  return `<article class="card">
+    <div class="card-ph">
+      ${th.src
+        ? `<img loading="lazy" decoding="async" src="${BASE + esc(th.src)}" srcset="${BASE + esc(th.src)} 640w, ${BASE + esc(th.full)} 1440w" sizes="(max-width:640px) 92vw, (max-width:1023px) 46vw, 31vw" width="${th.w}" height="${th.h}" alt="${esc(o.baslik)}">${altTh && altTh.src ? `<img class="alt" loading="lazy" decoding="async" src="${BASE + esc(altTh.src)}" width="${altTh.w}" height="${altTh.h}" alt="">` : ''}`
+        : `<span class="noimg"><svg class="i"><use href="#i-area"/></svg>Fotoğraf hazırlanıyor</span>`}
+      <div class="card-tags">
+        <span class="tag ${tagCls}">${esc(o.durum)}</span>
+        ${o.denizManzarasi ? '<span class="tag sea">Deniz manzaralı</span>' : ''}
+      </div>
+      <button class="fav" type="button" data-s="${esc(o.slug)}" aria-pressed="false" aria-label="Favorilere ekle"><svg class="i"><use href="#i-heart"/></svg></button>
+    </div>
+    <div class="card-b">
+      <div>
+        <p class="card-pr">${isClosed(o) ? esc(o.durum) : esc(fmtPrice(o.fiyat)) + (o.durum === 'Kiralık' ? ' <small>/ ay</small>' : '')}</p>
+        <h3 class="card-t">${esc(o.baslik)}</h3>
+        <p class="card-m">${metaParts.map(p => esc(p)).join('<i></i>')}</p>
+      </div>
+      ${ozet ? `<p class="card-excerpt">${esc(ozet)}</p>` : ''}
+      <div class="card-foot"><span>${esc(o.danisman)}</span><strong>İlanı incele <svg class="i"><use href="#i-arrow"/></svg></strong></div>
+    </div>
+    <a class="card-a" href="${BASE}ilan/${esc(o.slug)}/" aria-label="${esc(o.baslik)}"></a>
+  </article>`;
+}
+
+function renderConsultantCard(d) {
+  const n = agentCountMap[d.ad] || 0;
+  const m = mediaMeta[d.gorsel] || { w: 640, h: 800 };
+  const waHref = waLink(`Merhaba ${d.ad.split(' ')[0]} Hanım/Bey, Maxwell Emlak web sitesinden ulaşıyorum. Bilgi almak istiyorum.`, d.whatsapp);
+  return `<article class="ag-card">
+    <a class="ag-ph" href="${BASE}ilanlar/?ag=${encodeURIComponent(d.ad)}" aria-label="${esc(d.ad)} — ${n} aktif ilan">
+      <img loading="lazy" decoding="async" src="${BASE + esc(d.gorsel)}" width="${m.w}" height="${m.h}" alt="${esc(d.ad)} — Maxwell Emlak Gayrimenkul Danışmanı">
+      <span class="ag-count">${n} ilan</span>
+      <div class="ag-info"><b>${esc(d.ad)}</b><small>${esc(d.unvan)}</small></div>
+    </a>
+    <div class="ag-acts">
+      <a class="btn btn-wa" href="${esc(waHref)}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp</a>
+      <a class="btn btn-soft" href="tel:${esc(d.telefon)}"><svg class="i"><use href="#i-phone"/></svg>Ara</a>
+    </div>
+  </article>`;
+}
+
+function layout({
+  title,
+  description,
+  relCanonical = '',
+  ogImage = 'medya/hero/salon-adalar-1600.webp',
+  ogType = 'website',
+  robots = ROBOTS_DEFAULT,
+  activeNav = '',
+  bodyClass = '',
+  preloadHero = false,
+  jsonLd = null,
+  bodyContent = '',
+  extraScripts = ''
+}) {
+  const canonUrl = fullUrl(relCanonical);
+  const ogImgUrl = ogImage.startsWith('http') ? ogImage : fullUrl(ogImage);
+  const waGenel = waLink('Merhaba Maxwell Emlak, web sitenizden ulaşıyorum. Bilgi almak istiyorum.');
+
+  const navItems = [
+    ['ilanlar', 'İlanlar', `${BASE}ilanlar/`],
+    ['semtler', 'Semtler', `${BASE}semtler/`],
+    ['danismanlar', 'Danışmanlarımız', `${BASE}danismanlar/`],
+    ['hakkimizda', 'Hakkımızda', `${BASE}hakkimizda/`],
+    ['evimi-sat', 'Evimi Sat', `${BASE}evimi-sat/`],
+    ['iletisim', 'İletişim', `${BASE}iletisim/`]
+  ];
+
+  return `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="robots" content="${esc(robots)}">
+<link rel="canonical" href="${esc(canonUrl)}">
+<link rel="alternate" hreflang="tr-TR" href="${esc(canonUrl)}">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="geo.region" content="TR-34">
+<meta name="geo.placename" content="Kadıköy, İstanbul">
+<meta property="og:type" content="${esc(ogType)}">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Maxwell Emlak">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(canonUrl)}">
+<meta property="og:image" content="${esc(ogImgUrl)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(ogImgUrl)}">
+<link rel="icon" type="image/svg+xml" href="${BASE}medya/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${preloadHero ? `<link rel="preload" as="image" href="${BASE}medya/hero/salon-adalar-1600.webp" imagesrcset="${BASE}medya/hero/salon-adalar-960.webp 960w, ${BASE}medya/hero/salon-adalar-1600.webp 1600w, ${BASE}medya/hero/salon-adalar-2560.webp 2560w" imagesizes="100vw" fetchpriority="high">` : ''}
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${BASE}assets/style.css?v=${ASSET_VER}">
+${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
+</head>
+<body${bodyClass ? ` class="${esc(bodyClass)}"` : ''}>
+${SVG_SPRITE}
+
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a href="${BASE}" class="logo" aria-label="Maxwell Emlak Ana Sayfa">
+      <img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak Ofisi" width="198" height="38">
+    </a>
+    <nav class="nav" aria-label="Ana menü">
+      ${navItems.map(([key, label, href]) => `<a href="${href}"${activeNav === key ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+    </nav>
+    <div class="hdr-r">
+      <a class="hdr-search" href="${BASE}ilanlar/#catKw" aria-label="Kelime ile ilan ara">
+        <svg class="i"><use href="#i-search"/></svg><span>Kelime ile ara</span>
+      </a>
+      <a class="hdr-ig" href="${esc(site.sosyal.instagram)}" target="_blank" rel="noopener" aria-label="Instagram ${esc(site.sosyal.instagramKullanici)}">
+        <svg class="i"><use href="#i-ig"/></svg>
+      </a>
+      <a class="btn btn-wa hdr-wa" href="${esc(waGenel)}" target="_blank" rel="noopener">
+        <svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp
+      </a>
+    </div>
+    <button class="burger" id="burger" type="button" aria-label="Menüyü aç" aria-expanded="false">
+      <svg class="i" style="width:24px;height:24px"><use href="#i-menu"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Mobil menü">
+  <div class="drawer-top">
+    <a href="${BASE}" aria-label="Maxwell Emlak Ana Sayfa"><img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak Ofisi" width="166" height="32"></a>
+    <button class="xbtn" id="drawerClose" type="button" aria-label="Menüyü kapat"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <form class="drawer-search" action="${BASE}ilanlar/" method="get" role="search">
+    <input type="search" name="q" placeholder="Kelime ara: deniz manzaralı, dubleks..." aria-label="Kelime ile ilan ara">
+    <button class="btn btn-red" type="submit" style="padding:0 18px">Ara</button>
+  </form>
+  <nav class="drawer-links" aria-label="Mobil gezinti">
+    <a href="${BASE}"${activeNav === 'home' ? ' aria-current="page"' : ''}>Ana Sayfa <svg class="i"><use href="#i-right"/></svg></a>
+    ${navItems.map(([key, label, href]) => `<a href="${href}"${activeNav === key ? ' aria-current="page"' : ''}>${label} <svg class="i"><use href="#i-right"/></svg></a>`).join('')}
+  </nav>
+  <div class="drawer-foot">
+    <a class="btn btn-wa" href="${esc(waGenel)}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp</a>
+    <a class="btn btn-dark" href="tel:${esc(site.telefon)}"><svg class="i"><use href="#i-phone"/></svg>Hemen Ara</a>
+  </div>
+</div>
+
+<main>
+${bodyContent}
+</main>
+
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-cta">
+      <p>Gayrimenkul danışmanlığı için bizimle iletişime geçin.</p>
+      <div>
+        <a class="btn btn-wa" href="${esc(waGenel)}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp</a>
+        <a class="btn btn-soft" href="tel:${esc(site.telefon)}"><svg class="i"><use href="#i-phone"/></svg>${esc(site.telefonGosterim)}</a>
+      </div>
+    </div>
+    <div class="ft-g">
+      <div class="ft-b">
+        <a href="${BASE}" aria-label="Maxwell Emlak Ana Sayfa"><img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak Ofisi" width="176" height="34"></a>
+        <p>${esc(site.kurumsalAciklama)}</p>
+        <small>Taşınmaz Ticareti Yetki Belgesi No: ${esc(site.yetkiBelgeNo)}</small>
+      </div>
+      <nav aria-label="Portföy">
+        <h3>Portföy</h3>
+        <a href="${BASE}ilanlar/">Tüm İlanlar</a>
+        <a href="${BASE}ilanlar/?d=Sat%C4%B1l%C4%B1k">Satılık Daireler</a>
+        <a href="${BASE}ilanlar/?d=Projeden">Projeden Portföyler</a>
+        <a href="${BASE}semtler/">Semtler</a>
+      </nav>
+      <nav aria-label="Kurumsal">
+        <h3>Kurumsal</h3>
+        <a href="${BASE}hakkimizda/">Hakkımızda</a>
+        <a href="${BASE}danismanlar/">Danışmanlarımız</a>
+        <a href="${BASE}evimi-sat/">Evimi Sat / Kiraya Ver</a>
+        <a href="${BASE}iletisim/">İletişim</a>
+      </nav>
+      <div>
+        <h3>İletişim</h3>
+        <a href="tel:${esc(site.telefon)}">${esc(site.telefonGosterim)}</a>
+        <a href="mailto:${esc(site.eposta)}">${esc(site.eposta)}</a>
+        <a href="${esc(site.adres.yolTarifiUrl)}" target="_blank" rel="noopener">${esc(site.adres.sokak)}<br>${esc(site.adres.mahalle)}, ${esc(site.adres.ilce)} / ${esc(site.adres.il)}</a>
+      </div>
+    </div>
+    <div class="ft-l">
+      <span>© 2026 ${esc(site.tamAd)}</span>
+      <span class="ft-m"><a href="${BASE}gizlilik/" style="margin-right:14px">Gizlilik ve KVKK</a><a href="${BASE}cerez-politikasi/">Çerez Politikası</a></span>
+      <span class="ft-s">
+        <a href="${esc(site.sosyal.instagram)}" target="_blank" rel="noopener"><svg class="i" style="width:15px;height:15px"><use href="#i-ig"/></svg>Instagram</a>
+        <a href="${esc(site.sosyal.sahibinden)}" target="_blank" rel="noopener">sahibinden.com</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="Mobil hızlı menü">
+  <a href="${BASE}ilanlar/"${activeNav === 'ilanlar' ? ' aria-current="page"' : ''}><svg class="i"><use href="#i-home"/></svg><span>İlanlar</span></a>
+  <a href="${BASE}semtler/"${activeNav === 'semtler' ? ' aria-current="page"' : ''}><svg class="i"><use href="#i-map"/></svg><span>Semtler</span></a>
+  <a href="${esc(waGenel)}" target="_blank" rel="noopener" class="tb-wa"><svg class="i-fill"><use href="#i-wa"/></svg><span>WhatsApp</span></a>
+  <a href="${BASE}iletisim/"${activeNav === 'iletisim' ? ' aria-current="page"' : ''}><svg class="i"><use href="#i-pin"/></svg><span>İletişim</span></a>
+  <a href="tel:${esc(site.telefon)}"><svg class="i"><use href="#i-phone"/></svg><span>Ara</span></a>
+</nav>
+
+<script>window.SITE_BASE=${JSON.stringify(BASE)};</script>
+${extraScripts}
+<script src="${BASE}assets/app.js?v=${ASSET_VER}" defer></script>
+</body>
+</html>`;
+}
+
+function writeOut(relPath, html) {
+  const full = path.join(OUT_DIR, relPath);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, html, 'utf8');
+}
+
+/* ==================== 1. BUILD HOME PAGE (index.html) ==================== */
+{
+  const featured = activeListings.filter(o => o.oneCikan).slice(0, 6);
+  const topSemts = semtStats.filter(s => s.total > 0).slice(0, 4);
+  const semtNames = semtStats.filter(s => s.total > 0).map(s => s.ad);
+
+  // Compact search index for instant autocomplete in Hero keyword box
+  const searchIndex = activeListings.map(o => ({
+    slug: o.slug,
+    t: o.baslik,
+    m: o.semt,
+    o: o.oda,
+    n: o.netM2 || o.brutM2 || '',
+    p: fmtPrice(o.fiyat) + (o.durum === 'Kiralık' ? ' / ay' : ''),
+    img: getThumb(o.kapak).src,
+    s: [
+      o.baslik, o.semt, o.ilce, o.tip, o.durum, o.oda, o.danisman, o.aciklama,
+      o.denizManzarasi ? 'deniz manzaralı adalar sahil' : '',
+      o.teras ? 'teras teraslı' : '',
+      o.balkon ? 'balkon balkonlu' : '',
+      o.otopark || '',
+      o.isitma || '',
+      o.binaYasi === '0' ? 'sıfır yeni bina' : ''
+    ].join(' ')
+  }));
+
+  const quickKeywords = [
+    ['Deniz manzaralı', 'deniz manzaralı'],
+    ['Dubleks', 'dubleks'],
+    ['Teraslı', 'teras'],
+    ['Sıfır bina', 'sıfır'],
+    ['Katta tek', 'katta tek'],
+    ['Havuzlu', 'havuz'],
+    ['Bahçeli', 'bahçe']
+  ];
+
+  const homeJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'RealEstateAgent',
+      '@id': fullUrl('#ofis'),
+      name: site.tamAd,
+      url: fullUrl(''),
+      logo: fullUrl('maxwell-logo.svg'),
+      image: fullUrl('medya/hero/salon-adalar-1600.webp'),
+      telephone: site.telefon,
+      email: site.eposta,
+      priceRange: '₺₺₺',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: site.adres.sokak,
+        addressLocality: site.adres.ilce,
+        addressRegion: site.adres.il,
+        postalCode: site.adres.postaKodu,
+        addressCountry: 'TR'
+      },
+      geo: { '@type': 'GeoCoordinates', latitude: site.adres.lat, longitude: site.adres.lng },
+      sameAs: [site.sosyal.instagram, site.sosyal.sahibinden]
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: site.sss.map(f => ({
+        '@type': 'Question',
+        name: f.soru,
+        acceptedAnswer: { '@type': 'Answer', text: f.cevap }
+      }))
+    }
+  ];
+
+  const waKiralik = waLink('Merhaba, kiraya vermek istediğim gayrimenkulüm için danışmanlık almak istiyorum.');
+
+  const bodyContent = `
+<section class="hero" aria-label="Tanıtım">
+  <div class="hero-slides">
+    ${site.heroSlaytlar.map((h, i) => `
+    <div class="hero-slide${i === 0 ? ' on' : ''}" data-cap="${esc(h.etiket)}">
+      <img
+        src="${BASE}medya/hero/${esc(h.id)}-1600.webp"
+        srcset="${BASE}medya/hero/${esc(h.id)}-960.webp 960w, ${BASE}medya/hero/${esc(h.id)}-1600.webp 1600w, ${BASE}medya/hero/${esc(h.id)}-2560.webp 2560w"
+        sizes="100vw"
+        width="1600" height="900"
+        style="object-position:${esc(h.pos)}"
+        alt="${esc(h.alt)}"
+        ${i === 0 ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'}>
+    </div>`).join('')}
+  </div>
+  <div class="wrap hero-in">
+    <p class="hero-kw"><i aria-hidden="true"></i><span>${esc(site.tamAd)}</span></p>
+    <h1 class="hero-title">${esc(site.sloganUst)}</h1>
+    <div class="hero-bar">
+      <p class="hero-cap" id="heroCap"><svg class="i" style="width:14px;height:14px"><use href="#i-pin"/></svg><span>${esc(site.heroSlaytlar[0].etiket)}</span></p>
+      <div class="hero-ui">
+        <span class="hero-no" id="heroNo">01 / 0${site.heroSlaytlar.length}</span>
+        <div class="hero-dots" id="heroDots"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sbar-wrap" aria-label="Anahtar kelime ve filtre ile ilan arama">
+  <div class="wrap">
+    <div class="sbox">
+      <form class="sbar" id="quickSearch" data-target="${BASE}ilanlar/" role="search">
+        <div class="sbar-kw">
+          <svg class="i"><use href="#i-search"/></svg>
+          <div>
+            <span>Anahtar kelime</span>
+            <input type="search" id="qKw" name="q" autocomplete="off" placeholder="Deniz manzaralı, dubleks, teraslı, Suadiye..." aria-label="Anahtar kelime ile ara">
+          </div>
+          <div class="kw-drop hidden" id="kwDrop"></div>
+        </div>
+        <label>Durum
+          <select id="qDurum" name="d">
+            <option value="">Tümü</option>
+            <option value="Satılık">Satılık</option>
+            <option value="Kiralık">Kiralık</option>
+            <option value="Projeden">Projeden</option>
+          </select>
+        </label>
+        <label>Semt
+          <select id="qSemt" name="m">
+            <option value="">Tüm semtler</option>
+            ${semtNames.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}
+          </select>
+        </label>
+        <label>Oda
+          <select id="qOda" name="o">
+            <option value="">Tümü</option>
+            <option value="1+1">1+1</option>
+            <option value="2+1">2+1</option>
+            <option value="3+1">3+1</option>
+            <option value="4+1">4+1</option>
+            <option value="5">5+1 ve üzeri</option>
+          </select>
+        </label>
+        <button class="btn btn-red" type="submit">İlanları Göster</button>
+      </form>
+      <div class="quick-tags" aria-label="Popüler aramalar">
+        <small>Hızlı arama:</small>
+        ${quickKeywords.map(([lbl, q]) => `<a href="${BASE}ilanlar/?q=${encodeURIComponent(q)}">${esc(lbl)}</a>`).join('')}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats-wrap" aria-label="Portföy rakamları">
+  <div class="wrap">
+    <div class="stats">
+      <div><b>${forSaleListings.length}</b><span>satılık ilan</span></div>
+      <div><b>${forRentListings.length}</b><span>kiralık ilan</span></div>
+      <div><b>${site.danismanlar.length}</b><span>danışman</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="vitrinH">
+  <div class="wrap">
+    <div class="sec-h">
+      <div>
+        <p class="eyebrow">Seçkin Portföy</p>
+        <h2 class="h2" id="vitrinH">Öne çıkan ilanlar</h2>
+      </div>
+      <a class="link-u" href="${BASE}ilanlar/">Tüm ilanları görüntüle (${activeListings.length}) <svg class="i"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="grid">
+      ${featured.map(renderCardStatic).join('')}
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="semtlerH">
+  <div class="wrap">
+    <div class="sec-h">
+      <div>
+        <p class="eyebrow">Bölgeler</p>
+        <h2 class="h2" id="semtlerH">Semtler</h2>
+      </div>
+      <a class="link-u" href="${BASE}semtler/">Tüm semtler <svg class="i"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="hood-strip">
+      ${topSemts.map(s => {
+        const th = getThumb(s.gorsel);
+        return `<a class="hood-card" href="${BASE}ilanlar/?m=${encodeURIComponent(s.ad)}">
+          <img loading="lazy" decoding="async" src="${BASE + esc(th.src)}" srcset="${BASE + esc(th.src)} 640w, ${BASE + esc(th.full)} 1440w" sizes="(max-width:960px) 72vw, 24vw" width="${th.w}" height="${th.h}" alt="${esc(s.ad)} ilanları">
+          <div class="t"><div class="n">${s.total}</div><h3>${esc(s.ad)}</h3><p>${s.total} güncel ilan</p></div>
+        </a>`;
+      }).join('')}
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-label="Hizmetlerimiz">
+  <div class="wrap">
+    <div class="svc">
+      <a class="svc-i" href="${BASE}ilanlar/">
+        <svg class="i"><use href="#i-home"/></svg>
+        <h3>Satın alın veya kiralayın</h3>
+        <p>Bağdat Caddesi'nden Boğaz'a seçkin konut ve ticari portföyler.</p>
+      </a>
+      <a class="svc-i" href="${BASE}evimi-sat/">
+        <svg class="i"><use href="#i-area"/></svg>
+        <h3>Mülkünüzü satın</h3>
+        <p>Karşılaştırmalı değerleme raporu, profesyonel çekim ve doğru alıcı yönetimi.</p>
+      </a>
+      <a class="svc-i" href="${esc(waKiralik)}" target="_blank" rel="noopener">
+        <svg class="i"><use href="#i-key"/></svg>
+        <h3>Mülkünüzü kiraya verin</h3>
+        <p>Güvenilir kiracı seçimi ve sözleşme sürecinde uçtan uca danışmanlık.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="ekipH">
+  <div class="wrap">
+    <div class="sec-h">
+      <div>
+        <p class="eyebrow">Ekibimiz</p>
+        <h2 class="h2" id="ekipH">Danışmanlarımız</h2>
+      </div>
+      <a class="link-u" href="${BASE}danismanlar/">Tüm danışmanlar <svg class="i"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="ag-grid">
+      ${site.danismanlar.map(renderConsultantCard).join('')}
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-pb" aria-labelledby="sssH">
+  <div class="wrap faq-g">
+    <div class="faq-sticky">
+      <p class="eyebrow">Merak Edilenler</p>
+      <h2 class="h2" id="sssH">Sık sorulanlar</h2>
+      <p>Maxwell Emlak, Caddebostan merkezli bir gayrimenkul danışmanlık ofisidir. Bağdat Caddesi çevresinden Boğaz hattına kadar İstanbul'un seçkin semtlerinde satılık ve kiralık konut ile ticari portföylerle hizmet veriyoruz.</p>
+    </div>
+    <div class="faq-l">
+      ${site.sss.map(f => `<details><summary>${esc(f.soru)}</summary><p>${esc(f.cevap)}</p></details>`).join('')}
+    </div>
+  </div>
+</section>`;
+
+  writeOut('index.html', layout({
+    title: 'Maxwell Emlak | Caddebostan\'dan Boğaz\'a Satılık ve Kiralık Daireler',
+    description: 'Caddebostan merkezli ofisimizle Bağdat Caddesi\'nden Boğaz\'a satılık ve kiralık daire ilanları. 10 yıllık gayrimenkul deneyimi, 35 yıllık inşaat tecrübesi.',
+    relCanonical: '',
+    activeNav: 'home',
+    preloadHero: true,
+    jsonLd: homeJsonLd,
+    bodyContent,
+    extraScripts: `<script>window.SEARCH_INDEX=${JSON.stringify(searchIndex)};</script>`
+  }));
+}
+
+/* ==================== 2. BUILD CATALOG PAGE (ilanlar/index.html) ==================== */
+{
+  const catalogPayload = ilanlar.filter(o => o.durum !== 'Taslak').map(o => {
+    const th = getThumb(o.kapak);
+    const altTh = o.fotograflar[1] ? getThumb(o.fotograflar[1]) : null;
+    return {
+      sira: o.sira,
+      slug: o.slug,
+      durum: o.durum,
+      tip: o.tip,
+      baslik: o.baslik,
+      fiyat: o.fiyat,
+      ilce: o.ilce,
+      semt: o.semt,
+      oda: o.oda,
+      netM2: o.netM2,
+      brutM2: o.brutM2,
+      banyo: o.banyo,
+      binaYasi: o.binaYasi,
+      isitma: o.isitma,
+      otopark: o.otopark,
+      balkon: o.balkon,
+      teras: o.teras,
+      denizManzarasi: o.denizManzarasi,
+      tarih: o.tarih,
+      danisman: o.danisman,
+      ozet: (o.aciklama || '').replace(/\s+/g, ' ').trim().slice(0, 175),
+      fullText: (o.aciklama || '').replace(/\s+/g, ' ').trim(),
+      kapak: th.full,
+      kapakSm: th.src,
+      altSm: altTh ? altTh.src : '',
+      w: th.w,
+      h: th.h
+    };
+  });
+
+  const ticariCnt = activeListings.filter(o => o.tip === 'İşyeri' || o.tip === 'Bina').length;
+  const projCnt = activeListings.filter(o => o.durum === 'Projeden').length;
+  const qTags = ['Deniz manzaralı', 'Dubleks', 'Teraslı', 'Sıfır bina', 'Katta tek', 'Havuzlu', 'Çift tapulu', 'Bahçeli'];
+
+  const bodyContent = `
+<div class="wrap sec-pb" id="catalogApp">
+  <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>İlanlar</b></nav>
+  <header class="pg-h" style="margin-bottom:18px">
+    <h1 class="h1">İlanlar</h1>
+    <p class="lead">Bağdat Caddesi'nden Boğaz'a seçkin satılık ve kiralık konut ile ticari gayrimenkul portföyü.</p>
+  </header>
+
+  <form class="cat-search-bar" id="catSearchForm" role="search" aria-label="Anahtar kelime ile ilan ara">
+    <svg class="i"><use href="#i-search"/></svg>
+    <input type="search" id="catKw" name="q" autocomplete="off" placeholder="Kelime ile ara: deniz manzaralı, dubleks, teraslı, Suadiye, 4+1...">
+    <button type="button" class="kw-clear hidden" id="catKwClear" aria-label="Aramayı temizle"><svg class="i" style="width:14px;height:14px"><use href="#i-x"/></svg></button>
+    <button type="submit" class="btn btn-red">Ara</button>
+  </form>
+  <div class="cat-qtags" id="catQTags" aria-label="Hızlı anahtar kelimeler">
+    ${qTags.map(t => `<button type="button" data-qtag="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}
+  </div>
+
+  <div class="tabs-wrap">
+    <div class="tabs" id="catTabs" role="tablist" aria-label="İlan kategorisi">
+      <button type="button" role="tab" data-tab="" aria-selected="true">Tümü <span class="c">(${activeListings.length})</span></button>
+      <button type="button" role="tab" data-tab="Satılık" aria-selected="false">Satılık <span class="c">(${forSaleListings.length})</span></button>
+      <button type="button" role="tab" data-tab="Kiralık" aria-selected="false">Kiralık <span class="c">(${forRentListings.length})</span></button>
+      <button type="button" role="tab" data-tab="Ticari" aria-selected="false">Ticari <span class="c">(${ticariCnt})</span></button>
+      <button type="button" role="tab" data-tab="Projeden" aria-selected="false">Projeden <span class="c">(${projCnt})</span></button>
+      <button type="button" role="tab" data-tab="Satıldı" aria-selected="false">Satıldı · Kiralandı <span class="c">(${closedListings.length})</span></button>
+    </div>
+  </div>
+
+  <div class="tb">
+    <div class="vt" role="group" aria-label="Görünüm düzeni">
+      <button type="button" data-view="grid" aria-pressed="true" aria-label="Izgara görünümü"><svg class="i"><use href="#i-grid"/></svg></button>
+      <button type="button" data-view="list" aria-pressed="false" aria-label="Liste görünümü"><svg class="i"><use href="#i-list"/></svg></button>
+    </div>
+    <span class="count" id="cnt" aria-live="polite">${Math.min(12, activeListings.length)} / ${activeListings.length} ilan gösteriliyor</span>
+    <div class="tb-r">
+      <select id="sort" aria-label="Sıralama">
+        <option value="new">En yeni</option>
+        <option value="asc">Fiyat: düşükten yükseğe</option>
+        <option value="desc">Fiyat: yüksekten düşüğe</option>
+        <option value="m2">Metrekare: en geniş</option>
+      </select>
+      <button type="button" class="btn btn-line" id="fOpen"><svg class="i"><use href="#i-filter"/></svg>Filtreler</button>
+      <button type="button" class="btn btn-line" id="fAll">Tümünü temizle</button>
+    </div>
+  </div>
+
+  <div class="fbar" id="fbar" role="group" aria-label="Detaylı filtreler"></div>
+  <div class="chips" id="chips"></div>
+
+  <div class="grid" id="grid">
+    ${activeListings.slice(0, 12).map(renderCardStatic).join('')}
+  </div>
+
+  <div class="empty hidden" id="empty">
+    <p>Aradığınız kriterlerle eşleşen ilan bulunamadı.</p>
+    <button type="button" class="btn btn-dark" id="eClear">Filtreleri ve aramayı temizle</button>
+  </div>
+
+  <div class="more-w" id="moreWrap">
+    <button type="button" class="btn btn-line" id="moreBtn">Daha fazla ilan göster</button>
+  </div>
+</div>
+
+<div class="fd" id="fd" role="dialog" aria-modal="true" aria-labelledby="fdT">
+  <div class="fd-bg" data-close></div>
+  <div class="fd-p">
+    <div class="fd-h"><b id="fdT" style="font:500 19px var(--font)">Filtreler</b><button type="button" class="xbtn" data-close aria-label="Filtreleri kapat"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="fd-b" id="fdB"></div>
+    <div class="fd-f">
+      <button type="button" class="btn btn-line" id="fClear">Temizle</button>
+      <button type="button" class="btn btn-red" id="fApply">Uygula</button>
+    </div>
+  </div>
+</div>`;
+
+  writeOut('ilanlar/index.html', layout({
+    title: 'İlanlar | Maxwell Emlak — Satılık ve Kiralık Gayrimenkul Portföyü',
+    description: 'Maxwell Emlak satılık daire, dubleks, projeden konut ve ticari gayrimenkul ilanları. Anahtar kelime, semt, oda ve bütçeye göre filtreleyin.',
+    relCanonical: 'ilanlar/',
+    activeNav: 'ilanlar',
+    bodyContent,
+    extraScripts: `<script>window.CATALOG_DATA=${JSON.stringify(catalogPayload)};</script>`
+  }));
+}
+
+/* ==================== 3. BUILD INDIVIDUAL LISTING PAGES (ilan/<slug>/index.html) ==================== */
+for (const o of ilanlar) {
+  if (o.durum === 'Taslak') continue;
+  const relCanon = `ilan/${o.slug}/`;
+  const pageUrl = fullUrl(relCanon);
+  const priceStr = fmtPrice(o.fiyat);
+
+  if (isClosed(o)) {
+    const sim = activeListings.filter(x => x.kapak && (x.semt === o.semt || x.oda === o.oda)).slice(0, 3);
+    const bodyContent = `
+<div class="wrap sec-pb">
+  <nav class="crumbs" aria-label="Sayfa yolu">
+    <a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg>
+    <a href="${BASE}ilanlar/">İlanlar</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg>
+    <b>${esc(o.durum)}</b>
+  </nav>
+  <div class="closed-h">
+    <span class="closed-k">Bu portföy ${esc(o.durum.toLocaleLowerCase('tr'))}</span>
+    <h1 class="h1">${esc(o.baslik)}</h1>
+    <p class="lead">Bu gayrimenkul için satış/kiralama süreci tamamlanmıştır. ${esc(o.semt)} ve çevresindeki güncel portföylerimizi aşağıda inceleyebilirsiniz.</p>
+    <a class="btn btn-red" href="${BASE}ilanlar/?m=${encodeURIComponent(o.semt)}">${esc(o.semt)} Güncel İlanları</a>
+  </div>
+  ${sim.length ? `<h2 class="h2" style="margin-bottom:24px">Benzer güncel ilanlar</h2><div class="grid">${sim.map(renderCardStatic).join('')}</div>` : ''}
+</div>`;
+
+    writeOut(`ilan/${o.slug}/index.html`, layout({
+      title: `${o.durum} · ${o.baslik} | Maxwell Emlak`,
+      description: `${o.semt}, ${o.ilce} bölgesindeki bu portföy ${o.durum.toLocaleLowerCase('tr')} durumundadır. Benzer güncel ilanlarımızı inceleyin.`,
+      relCanonical: relCanon,
+      ogImage: o.kapak || 'medya/hero/salon-adalar-1600.webp',
+      robots: 'noindex, follow',
+      activeNav: 'ilanlar',
+      bodyContent
+    }));
+    continue;
+  }
+
+  const ag = agentMap.get(o.danisman) || null;
+  const agTel = fmtTelClean(o.danismanTel || site.telefon);
+  const msgInfo = `Merhaba, "${o.baslik}" ilanınız hakkında bilgi almak istiyorum.\nFiyat: ${priceStr}\n${pageUrl}`;
+  const msgVisit = `Merhaba, "${o.baslik}" ilanını yerinde görmek için randevu rica ediyorum.\n${pageUrl}`;
+  const shareWa = `https://wa.me/?text=${encodeURIComponent(`${o.baslik} — ${priceStr}\nMaxwell Emlak\n${pageUrl}`)}`;
+
+  const imgs = o.fotograflar || [];
+  const fullGalleryUrls = imgs.map(rel => BASE + rel);
+
+  // Feature highlights
+  const feats = [];
+  if (o.denizManzarasi) feats.push('Deniz manzarası');
+  if (o.balkon) feats.push('Balkon');
+  if (o.teras) feats.push('Teras');
+  if (o.asansor) feats.push('Asansör');
+  if (o.otopark) feats.push(o.otopark);
+  if (o.isitma) feats.push(o.isitma);
+  if (o.krediyeUygun) feats.push('Krediye uygun');
+  if (o.kullanimDurumu) feats.push(`Kullanım: ${o.kullanimDurumu}`);
+
+  // Clean technical specs (never show 0 TL aidat or empty fields)
+  const techRows = [
+    ['İlan Durumu', o.durum],
+    ['Gayrimenkul Tipi', o.tip],
+    ['İlçe / Semt', `${o.ilce} / ${o.semt}`],
+    ['Oda Planı', o.oda],
+    ['Net Kullanım Alanı', o.netM2 ? `${o.netM2} m²` : ''],
+    ['Brüt Alan', o.brutM2 ? `${o.brutM2} m²` : ''],
+    ['Bulunduğu Kat', o.bulunduguKat],
+    ['Kat Sayısı', o.katSayisi],
+    ['Bina Yaşı', o.binaYasi === '0' ? 'Sıfır Bina' : o.binaYasi],
+    ['Banyo Sayısı', o.banyo ? String(o.banyo) : ''],
+    ['Isıtma Sistemi', o.isitma],
+    ['Otopark', o.otopark],
+    ['Tapu Durumu', o.tapuDurumu],
+    ['Krediye Uygunluk', o.krediyeUygun ? 'Evet' : ''],
+    ['Aidat', o.aidat ? `${o.aidat.toLocaleString('tr-TR')} ₺` : '']
+  ].filter(([, v]) => v);
+
+  const sim = activeListings
+    .filter(x => x.slug !== o.slug && x.kapak && x.semt === o.semt)
+    .concat(activeListings.filter(x => x.slug !== o.slug && x.kapak && x.semt !== o.semt && x.durum === o.durum))
+    .slice(0, 3);
+
+  const nGal = Math.min(Math.max(imgs.length, 1), 5);
+  const listingJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'RealEstateListing',
+      name: o.baslik,
+      url: pageUrl,
+      datePosted: o.tarih,
+      description: (o.aciklama || o.baslik).slice(0, 300),
+      image: imgs.length ? imgs.map(rel => fullUrl(rel)) : [fullUrl('medya/hero/salon-adalar-1600.webp')],
+      offers: {
+        '@type': 'Offer',
+        price: o.fiyat,
+        priceCurrency: 'TRY',
+        availability: 'https://schema.org/InStock'
+      }
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: fullUrl('') },
+        { '@type': 'ListItem', position: 2, name: 'İlanlar', item: fullUrl('ilanlar/') },
+        { '@type': 'ListItem', position: 3, name: o.semt, item: fullUrl(`ilanlar/?m=${encodeURIComponent(o.semt)}`) },
+        { '@type': 'ListItem', position: 4, name: o.baslik, item: pageUrl }
+      ]
+    }
+  ];
+
+  const bodyContent = `
+<div class="wrap sec-pb">
+  <nav class="crumbs" aria-label="Sayfa yolu">
+    <a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg>
+    <a href="${BASE}ilanlar/">İlanlar</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg>
+    <a href="${BASE}ilanlar/?m=${encodeURIComponent(o.semt)}">${esc(o.semt)}</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg>
+    <b>${esc(o.oda || o.tip)}</b>
+  </nav>
+
+  <div class="dt-h">
+    <div>
+      <p class="dt-loc"><svg class="i" style="width:16px;height:16px;color:var(--red)"><use href="#i-pin"/></svg>${esc(o.semt)}, ${esc(o.ilce)}, İstanbul</p>
+      <h1 class="dt-t">${esc(o.baslik)}</h1>
+    </div>
+    <button class="fav" type="button" style="position:static;box-shadow:inset 0 0 0 1px var(--line)" data-s="${esc(o.slug)}" aria-pressed="false" aria-label="Favorilere ekle">
+      <svg class="i"><use href="#i-heart"/></svg>
+    </button>
+  </div>
+
+  <div class="gal n${nGal}">
+    ${imgs.length
+      ? imgs.slice(0, 5).map((rel, idx, arr) => {
+          const th = getThumb(rel);
+          const extra = idx === arr.length - 1 && imgs.length > 1
+            ? `<span class="gal-all"><svg class="i"><use href="#i-grid"/></svg>Tüm fotoğraflar (${imgs.length})</span>`
+            : '';
+          return `<button type="button" data-gal-idx="${idx}" aria-label="Fotoğraf ${idx + 1} büyüt">
+            <img ${idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} src="${BASE + esc(idx === 0 ? th.full : th.src)}" width="${idx === 0 ? th.fullW : th.w}" height="${idx === 0 ? th.fullH : th.h}" alt="${esc(o.baslik)} — Fotoğraf ${idx + 1}">
+            ${extra}
+          </button>`;
+        }).join('')
+      : `<button type="button" aria-label="Fotoğraf hazırlanıyor"><span class="noimg"><svg class="i"><use href="#i-area"/></svg>Bu portföyün fotoğrafları hazırlanmaktadır. Detaylı bilgi için danışmanımızla iletişime geçebilirsiniz.</span></button>`}
+  </div>
+
+  <div class="gal-m n${imgs.length ? Math.min(imgs.length, 2) : 1}">
+    ${imgs.length
+      ? imgs.map((rel, idx) => {
+          const th = getThumb(rel);
+          return `<button type="button" data-gal-idx="${idx}" aria-label="Fotoğraf ${idx + 1} büyüt">
+            <img ${idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} src="${BASE + esc(th.full)}" width="${th.fullW}" height="${th.fullH}" alt="${esc(o.baslik)} — Fotoğraf ${idx + 1}">
+            <span class="n">${idx + 1} / ${imgs.length}</span>
+          </button>`;
+        }).join('')
+      : `<button type="button"><span class="noimg"><svg class="i"><use href="#i-area"/></svg>Fotoğraf hazırlanıyor</span></button>`}
+  </div>
+
+  <div class="dt-mob-price">
+    <strong>${esc(priceStr)}${o.durum === 'Kiralık' ? ' <span style="font-weight:400">/ ay</span>' : ''}</strong>
+    <span>${esc(o.durum)} ${esc(o.tip)}</span>
+  </div>
+
+  <div class="dt-g">
+    <div>
+      <div class="specbar">
+        ${o.oda ? `<div><svg class="i"><use href="#i-bed"/></svg><span><b>${esc(o.oda)}</b><small>oda planı</small></span></div>` : ''}
+        ${o.netM2 ? `<div><svg class="i"><use href="#i-area"/></svg><span><b>${o.netM2} m²</b><small>net alan</small></span></div>` : ''}
+        ${o.brutM2 ? `<div><svg class="i"><use href="#i-area"/></svg><span><b>${o.brutM2} m²</b><small>brüt alan</small></span></div>` : ''}
+        ${o.banyo ? `<div><svg class="i"><use href="#i-bath"/></svg><span><b>${o.banyo}</b><small>banyo</small></span></div>` : ''}
+        ${o.bulunduguKat ? `<div><svg class="i"><use href="#i-floor"/></svg><span><b>${esc(o.bulunduguKat)}${o.katSayisi ? ' / ' + esc(o.katSayisi) : ''}</b><small>kat</small></span></div>` : ''}
+        ${o.binaYasi !== '' ? `<div><svg class="i"><use href="#i-age"/></svg><span><b>${esc(o.binaYasi === '0' ? 'Sıfır' : o.binaYasi)}</b><small>bina yaşı</small></span></div>` : ''}
+      </div>
+
+      <section class="dsec">
+        <h2>İlan açıklaması</h2>
+        <p class="desc">${esc(o.aciklama || 'Detaylı bilgi ve yer gösterimi için danışmanımızla iletişime geçebilirsiniz.')}</p>
+      </section>
+
+      ${feats.length ? `
+      <section class="dsec">
+        <h2>Öne çıkan özellikler</h2>
+        <div class="feat">
+          ${feats.map(f => `<div><svg class="i"><use href="#i-check"/></svg><span>${esc(f)}</span></div>`).join('')}
+        </div>
+      </section>` : ''}
+
+      <section class="dsec">
+        <h2>Teknik bilgiler</h2>
+        <dl class="tech">
+          ${techRows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
+        </dl>
+      </section>
+
+      <section class="dsec">
+        <h2>Bölge bilgisi</h2>
+        <div class="locbox">
+          <svg class="i"><use href="#i-pin"/></svg>
+          <div>
+            <b>${esc(o.semt)}, ${esc(o.ilce)} / İstanbul</b>
+            <span>Portföy güvenliği ve mülk sahibi gizliliği gereği tam konum bilgisi randevulu yer gösteriminde danışmanımız tarafından paylaşılır.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="Danışman iletişim">
+      <p class="pr">${esc(priceStr)}${o.durum === 'Kiralık' ? ' <small>/ ay</small>' : ''}</p>
+      <p class="st">${esc(o.durum)} ${esc(o.tip)}</p>
+      <div class="agrow">
+        ${ag ? `<img src="${BASE + esc(ag.gorsel)}" width="52" height="52" alt="${esc(ag.ad)}">` : ''}
+        <div><b>${esc(o.danisman)}</b><small>${esc(ag ? ag.unvan : 'Gayrimenkul Danışmanı')}</small></div>
+      </div>
+      <a class="btn btn-wa" href="${esc(waLink(msgInfo, agTel))}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp'tan Bilgi Al</a>
+      <a class="btn btn-dark" href="tel:+${esc(agTel)}"><svg class="i"><use href="#i-phone"/></svg>${esc(fmtTelPretty(agTel))}</a>
+      <a class="btn btn-line" href="${esc(waLink(msgVisit, agTel))}" target="_blank" rel="noopener"><svg class="i"><use href="#i-cal"/></svg>Gösterim Randevusu İste</a>
+      <hr>
+      <p style="font-size:13px;color:var(--grey)">İlanı paylaş</p>
+      <div class="share">
+        <a href="${esc(shareWa)}" target="_blank" rel="noopener">WhatsApp</a>
+        <button type="button" id="copyLink" data-url="${esc(pageUrl)}">Linki Kopyala</button>
+      </div>
+      <p class="note" id="copyNote" aria-live="polite"></p>
+    </aside>
+  </div>
+
+  ${sim.length ? `
+  <section class="sec">
+    <div class="sec-h">
+      <h2 class="h2">Benzer ilanlar</h2>
+      <a class="link-u" href="${BASE}ilanlar/?m=${encodeURIComponent(o.semt)}">${esc(o.semt)} ilanları <svg class="i"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="grid">${sim.map(renderCardStatic).join('')}</div>
+  </section>` : ''}
+</div>
+
+<div class="stick">
+  <span class="pr">${esc(priceStr)}${o.durum === 'Kiralık' ? '<small>/ ay</small>' : `<small>${esc(o.semt)} · ${esc(o.oda || o.tip)}</small>`}</span>
+  <a class="btn btn-wa" href="${esc(waLink(msgInfo, agTel))}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp</a>
+  <a class="btn btn-dark" href="tel:+${esc(agTel)}"><svg class="i"><use href="#i-phone"/></svg>Ara</a>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Fotoğraf galerisi">
+  <div class="lb-h"><span id="lbN"></span><button type="button" class="xbtn" id="lbX" aria-label="Galeriyi kapat"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="lb-s" id="lbS"></div>
+  <button type="button" class="lb-nav p" id="lbP" aria-label="Önceki fotoğraf"><svg class="i" style="width:24px;height:24px"><use href="#i-left"/></svg></button>
+  <button type="button" class="lb-nav n" id="lbNx" aria-label="Sonraki fotoğraf"><svg class="i" style="width:24px;height:24px"><use href="#i-right"/></svg></button>
+</div>`;
+
+  const descClean = (o.aciklama || '').replace(/\s+/g, ' ').trim();
+  const metaDesc = `${o.semt}, ${o.ilce} — ${priceStr}. ${descClean.slice(0, 135)}${descClean.length > 135 ? '…' : ''}`;
+
+  writeOut(`ilan/${o.slug}/index.html`, layout({
+    title: `${o.baslik} | ${priceStr} | Maxwell Emlak`,
+    description: metaDesc,
+    relCanonical: relCanon,
+    ogImage: o.kapak || 'medya/hero/salon-adalar-1600.webp',
+    ogType: 'article',
+    activeNav: 'ilanlar',
+    bodyClass: 'has-stick',
+    jsonLd: listingJsonLd,
+    bodyContent,
+    extraScripts: imgs.length ? `<script>window.GALLERY_IMGS=${JSON.stringify(fullGalleryUrls)};</script>` : ''
+  }));
+}
+
+/* ==================== 4. BUILD SEMTLER PAGE (semtler/index.html + mahalleler/index.html) ==================== */
+{
+  const semtBody = `
+<div class="wrap sec-pb">
+  <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>Semtler</b></nav>
+  <header class="pg-h">
+    <h1 class="h1">Semtler</h1>
+  </header>
+  <div class="mhs">
+    ${semtStats.map(s => {
+      const th = getThumb(s.gorsel);
+      const countText = s.total
+        ? [s.satCnt ? `${s.satCnt} satılık` : '', s.kirCnt ? `${s.kirCnt} kiralık` : ''].filter(Boolean).join(' · ')
+        : 'Portföy güncelleniyor';
+      return `<a class="mh" href="${BASE}ilanlar/?m=${encodeURIComponent(s.ad)}">
+        <div class="mh-ph">
+          <img loading="lazy" decoding="async" src="${BASE + esc(th.src)}" srcset="${BASE + esc(th.src)} 640w, ${BASE + esc(th.full)} 1440w" sizes="(max-width:540px) 92vw, (max-width:960px) 46vw, 31vw" width="${th.w}" height="${th.h}" alt="${esc(s.ad)} satılık ve kiralık ilanlar">
+        </div>
+        <div class="mh-b">
+          <h2>${esc(s.ad)}</h2>
+          <span class="ilce">${esc(s.ilce)}</span>
+          <p class="cnt">${esc(countText)}</p>
+        </div>
+      </a>`;
+    }).join('')}
+  </div>
+</div>`;
+
+  const semtHtml = layout({
+    title: 'Semtler | Maxwell Emlak',
+    description: 'Caddebostan, Suadiye, Şaşkınbakkal, Erenköy, Göztepe, Fenerbahçe, Moda, Bostancı ve Büyükada portföylerimiz.',
+    relCanonical: 'semtler/',
+    activeNav: 'semtler',
+    bodyContent: semtBody
+  });
+  writeOut('semtler/index.html', semtHtml);
+
+  // Clean alias at /mahalleler/ so any legacy bookmarks return HTTP 200 and redirect cleanly
+  writeOut('mahalleler/index.html', `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=${BASE}semtler/"><link rel="canonical" href="${esc(fullUrl('semtler/'))}"><title>Semtler | Maxwell Emlak</title></head><body><script>location.replace(${JSON.stringify(BASE + 'semtler/')});</script></body></html>`);
+}
+
+/* ==================== 5. BUILD DANIŞMANLAR PAGE (danismanlar/index.html) ==================== */
+{
+  const bodyContent = `
+<div class="wrap sec-pb">
+  <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>Danışmanlarımız</b></nav>
+  <header class="pg-h">
+    <p class="eyebrow">Ekibimiz</p>
+    <h1 class="h1">Danışmanlarımız</h1>
+    <p class="lead">Bölgeyi yakından tanıyan, doğrudan ulaşabileceğiniz uzman danışman kadromuz.</p>
+  </header>
+  <div class="ag-grid">
+    ${site.danismanlar.map(renderConsultantCard).join('')}
+  </div>
+</div>`;
+
+  writeOut('danismanlar/index.html', layout({
+    title: 'Danışmanlarımız | Maxwell Emlak',
+    description: 'Maxwell Emlak Ofisi uzman gayrimenkul danışmanları ile doğrudan iletişime geçin.',
+    relCanonical: 'danismanlar/',
+    activeNav: 'danismanlar',
+    bodyContent
+  }));
+}
+
+/* ==================== 6. BUILD HAKKIMIZDA PAGE (hakkimizda/index.html) ==================== */
+{
+  const bodyContent = `
+<div class="wrap sec-pb">
+  <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>Hakkımızda</b></nav>
+  <header class="pg-h">
+    <h1 class="h1">Hakkımızda</h1>
+  </header>
+  <div class="ab-g">
+    <div class="ab-t">
+      ${site.hakkimizda.paragraflar1.map(p => `<p>${esc(p)}</p>`).join('')}
+      <p style="font-weight:500;color:var(--ink)">${esc(site.hakkimizda.hizmetBaslik)}</p>
+      <ul class="ab-l">
+        ${site.hakkimizda.hizmetler.map(h => `<li>${esc(h)}</li>`).join('')}
+      </ul>
+      ${site.hakkimizda.paragraflar2.map(p => `<p>${esc(p)}</p>`).join('')}
+      <div class="ab-c">
+        <a class="btn btn-red" href="${BASE}danismanlar/">Danışmanlarımız</a>
+        <a class="btn btn-line" href="${BASE}iletisim/">İletişim</a>
+      </div>
+    </div>
+    <div>
+      <dl class="ab-n">
+        <div><dt>${activeListings.length}</dt><dd>güncel ilan</dd></div>
+        <div><dt>${site.danismanlar.length}</dt><dd>danışman</dd></div>
+        <div><dt>35</dt><dd>yıllık inşaat tecrübesi</dd></div>
+      </dl>
+      <div class="ab-badge">
+        <strong>Resmi Yetki ve Yeterlilik</strong>
+        T.C. Ticaret Bakanlığı Taşınmaz Ticareti Yetki Belgesi No: <b>${esc(site.yetkiBelgeNo)}</b><br>
+        Seviye 5 Sorumlu Emlak Danışmanlığı Yetki Belgesi · İstanbul Emlakçılar Odası Üyesi
+      </div>
+    </div>
+  </div>
+</div>`;
+
+  writeOut('hakkimizda/index.html', layout({
+    title: 'Hakkımızda | Maxwell Emlak',
+    description: '10 yıllık gayrimenkul deneyimi ve 35 yıllık inşaat tecrübesiyle Caddebostan merkezli Maxwell Emlak Ofisi.',
+    relCanonical: 'hakkimizda/',
+    activeNav: 'hakkimizda',
+    bodyContent
+  }));
+}
+
+/* ==================== 7. BUILD EVİMİ SAT PAGE (evimi-sat/index.html) ==================== */
+{
+  const steps = [
+    ['Yerinde inceleme', 'Gayrimenkulünüzü yerinde inceler; cephe, kat, yapı kalitesi, manzara ve konum avantajlarını analiz ederiz.'],
+    ['Karşılaştırmalı değerleme', 'Bölgede gerçekleşmiş güncel satış ve kiralama verileriyle gerçekçi bir değerleme raporu hazırlarız.'],
+    ['Profesyonel çekim ve sunum', 'Mülkünüzü en doğru açılarla fotoğraflar, kurumsal ilan metniyle yayına hazırlarız.'],
+    ['Nitelikli alıcı ve süreç yönetimi', 'Web sitemizde ve kurumsal portallarda yayınlar; yer gösterimlerinden tapu/sözleşme aşamasına kadar tüm süreci yönetiriz.']
+  ];
+  const waSat = waLink('Merhaba, satmak istediğim gayrimenkulüm için değerleme ve satış süreci hakkında bilgi almak istiyorum.');
+  const waKir = waLink('Merhaba, kiraya vermek istediğim gayrimenkulüm için danışmanlık almak istiyorum.');
+
+  const bodyContent = `
+<div class="wrap sec-pb">
+  <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>Evimi Sat</b></nav>
+  <header class="pg-h">
+    <p class="eyebrow">Mülk Sahipleri İçin</p>
+    <h1 class="h1">Mülkünüzün gerçek değerini birlikte belirleyelim.</h1>
+    <p class="lead">Satmak veya kiraya vermek istediğiniz konut ya da ticari gayrimenkul için süreci şeffaf ve sonuç odaklı yürütüyoruz.</p>
+  </header>
+  <div class="sl-g">
+    <figure class="sl-ph">
+      <img src="${BASE}medya/hero/salon-adalar-1600.webp" width="1600" height="900" alt="Maxwell Emlak profesyonel portföy sunumu">
+    </figure>
+    <div>
+      <ol class="sl-s">
+        ${steps.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}
+      </ol>
+      <form class="sl-form" id="sellForm" data-wa="${esc(fmtTelClean(site.whatsapp || site.telefon))}">
+        <h2>Hızlı Değerleme ve Danışmanlık Formu</h2>
+        <p>Mülkünüzün temel bilgilerini seçin; WhatsApp üzerinden doğrudan uzman danışmanımıza iletin.</p>
+        <div class="sl-fg">
+          <label>İşlem Türü
+            <select name="islem">
+              <option value="Satılık">Satmak İstiyorum</option>
+              <option value="Kiralık">Kiraya Vermek İstiyorum</option>
+            </select>
+          </label>
+          <label>Semt / Bölge
+            <input type="text" name="semt" placeholder="Örn: Caddebostan, Suadiye, Etiler..." required>
+          </label>
+          <label>Mülk Tipi ve Oda Sayısı
+            <select name="oda">
+              <option value="3+1 Daire">3+1 Daire</option>
+              <option value="2+1 Daire">2+1 Daire</option>
+              <option value="4+1 Daire">4+1 Daire</option>
+              <option value="Dubleks Daire">Dubleks Daire</option>
+              <option value="1+1 Daire">1+1 Daire</option>
+              <option value="5+1 ve üzeri Konut">5+1 ve üzeri Konut</option>
+              <option value="Ticari Gayrimenkul / İşyeri">Ticari Gayrimenkul / İşyeri</option>
+            </select>
+          </label>
+          <label>Yaklaşık Brüt / Net m² (İsteğe bağlı)
+            <input type="text" name="m2" placeholder="Örn: 135 m² net, 4. kat">
+          </label>
+          <label class="full">Eklemek İstediğiniz Not (İsteğe bağlı)
+            <textarea name="not" rows="2" placeholder="Örn: Deniz manzaralı, kentsel dönüşüm, kiracılı veya boş..."></textarea>
+          </label>
+        </div>
+        <div class="sl-form-act">
+          <button type="submit" class="btn btn-wa"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp ile Değerleme İste</button>
+          <a class="btn btn-soft" href="tel:${esc(site.telefon)}"><svg class="i"><use href="#i-phone"/></svg>${esc(site.telefonGosterim)}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>`;
+
+  writeOut('evimi-sat/index.html', layout({
+    title: 'Evimi Sat / Kiraya Ver | Maxwell Emlak',
+    description: 'Gayrimenkulünüz için ücretsiz ekspertiz, karşılaştırmalı değerleme raporu ve profesyonel satış/kiralama yönetimi.',
+    relCanonical: 'evimi-sat/',
+    activeNav: 'evimi-sat',
+    bodyContent
+  }));
+}
+
+/* ==================== 8. BUILD İLETİŞİM PAGE (iletisim/index.html) ==================== */
+{
+  const waMsg = waLink('Merhaba Maxwell Emlak, iletişim sayfanızdan ulaşıyorum.');
+  const mapFallbackSvg = `<svg viewBox="0 0 600 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Caddebostan ofis konumu haritası">
+    <rect width="600" height="460" fill="#F2F3F5"/>
+    <path d="M0 360 C120 340 220 390 330 372 C440 354 520 400 600 384 L600 460 L0 460 Z" fill="#DDE4EC"/>
+    <g stroke="#FFFFFF" stroke-width="6" fill="none"><path d="M0 120 L600 96"/><path d="M110 0 L132 356"/><path d="M250 0 L268 364"/><path d="M390 0 L404 356"/></g>
+    <path d="M0 215 L600 185" stroke="#DFE1E6" stroke-width="14" fill="none"/>
+    <text x="28" y="202" fill="#55585E" font-size="13" font-weight="600" font-family="sans-serif">Bağdat Caddesi</text>
+    <circle cx="300" cy="276" r="13" fill="#E62236"/><circle cx="300" cy="276" r="5" fill="#fff"/>
+    <rect x="320" y="258" width="142" height="34" rx="17" fill="#1D1F23"/>
+    <text x="391" y="280" text-anchor="middle" fill="#fff" font-size="13" font-weight="600" font-family="sans-serif">Maxwell Emlak</text>
+  </svg>`;
+
+  const bodyContent = `
+<div class="wrap sec-pb">
+  <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>İletişim</b></nav>
+  <header class="pg-h">
+    <p class="eyebrow">Bize Ulaşın</p>
+    <h1 class="h1">İletişim</h1>
+  </header>
+  <div class="ct-g">
+    <div class="ct-i">
+      <address>${esc(site.adres.sokak)}<br>${esc(site.adres.mahalle)}, ${esc(site.adres.ilce)} / ${esc(site.adres.il)}</address>
+      <dl>
+        <div><dt>Telefon</dt><dd><a href="tel:${esc(site.telefon)}">${esc(site.telefonGosterim)}</a></dd></div>
+        <div><dt>E-posta</dt><dd><a href="mailto:${esc(site.eposta)}">${esc(site.eposta)}</a></dd></div>
+        <div><dt>Instagram</dt><dd><a href="${esc(site.sosyal.instagram)}" target="_blank" rel="noopener">${esc(site.sosyal.instagramKullanici)}</a></dd></div>
+        <div><dt>Kurumsal Mağaza</dt><dd><a href="${esc(site.sosyal.sahibinden)}" target="_blank" rel="noopener">sahibinden.com</a></dd></div>
+        <div><dt>Yetki Belgesi</dt><dd>No: ${esc(site.yetkiBelgeNo)}</dd></div>
+      </dl>
+      <div class="ct-b">
+        <a class="btn btn-wa" href="${esc(waMsg)}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp</a>
+        <a class="btn btn-dark" href="tel:${esc(site.telefon)}"><svg class="i"><use href="#i-phone"/></svg>Hemen Ara</a>
+        <a class="btn btn-line" href="${esc(site.adres.yolTarifiUrl)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-pin"/></svg>Yol Tarifi Al</a>
+      </div>
+    </div>
+    <div class="ct-m">
+      <div class="ct-m-fb">${mapFallbackSvg}</div>
+      <iframe title="Maxwell Emlak Ofisi Konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=40.9670975,29.0621515&amp;hl=tr&amp;z=16&amp;output=embed"></iframe>
+    </div>
+  </div>
+</div>`;
+
+  writeOut('iletisim/index.html', layout({
+    title: 'İletişim | Maxwell Emlak',
+    description: 'Maxwell Emlak Ofisi iletişim bilgileri ve adres: Ressam Vecihi Bereketoğlu Sok. Fardan Apt. No:7 Caddebostan, Kadıköy / İstanbul.',
+    relCanonical: 'iletisim/',
+    activeNav: 'iletisim',
+    bodyContent
+  }));
+}
+
+/* ==================== 9. LEGAL PAGES & REAL 404 PAGE ==================== */
+writeOut('gizlilik/index.html', layout({
+  title: 'Gizlilik ve KVKK Aydınlatma Metni | Maxwell Emlak',
+  description: 'Maxwell Emlak Ofisi 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aydınlatma ve gizlilik politikası.',
+  relCanonical: 'gizlilik/',
+  bodyContent: `
+<div class="wrap prose">
+  <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>Gizlilik ve KVKK</b></nav>
+  <header class="pg-h"><h1 class="h1">Gizlilik ve KVKK Aydınlatma Metni</h1></header>
+  <p>Maxwell Emlak Ofisi olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, müşterilerimizin ve web sitemizi ziyaret eden kullanıcılarımızın kişisel verilerinin güvenliğine azami özen göstermekteyiz.</p>
+  <h2>1. İşlenen Kişisel Veriler ve Amaç</h2>
+  <p>Telefon, e-posta veya WhatsApp üzerinden bizimle iletişime geçtiğinizde paylaştığınız iletişim bilgileriniz ve gayrimenkul talepleriniz; yalnızca gayrimenkul danışmanlığı hizmetlerimizin sunulması, randevu oluşturulması ve yasal yükümlülüklerin yerine getirilmesi amacıyla işlenmektedir.</p>
+  <h2>2. Üçüncü Taraflarla Paylaşım</h2>
+  <p>Kişisel verileriniz, açık rızanız olmaksızın veya kanuni zorunluluklar haricinde üçüncü kişilerle ticari amaçla paylaşılmaz.</p>
+  <h2>3. İletişim ve Haklarınız</h2>
+  <p>KVKK’nın 11. maddesi kapsamındaki talepleriniz için <a href="mailto:${esc(site.eposta)}" style="text-decoration:underline">${esc(site.eposta)}</a> adresinden bizimle iletişime geçebilirsiniz.</p>
+</div>`
+}));
+
+writeOut('cerez-politikasi/index.html', layout({
+  title: 'Çerez Politikası | Maxwell Emlak',
+  description: 'Maxwell Emlak web sitesi çerez ve yerel depolama kullanım politikası.',
+  relCanonical: 'cerez-politikasi/',
+  bodyContent: `
+<div class="wrap prose">
+  <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>Çerez Politikası</b></nav>
+  <header class="pg-h"><h1 class="h1">Çerez Politikası</h1></header>
+  <p>Web sitemizde reklam veya üçüncü taraf takip çerezi kullanılmamaktadır. Yalnızca favori ilanlarınızı ve liste/ızgara görünüm tercihinizi kendi tarayıcınızda hatırlamak amacıyla yerel tarayıcı belleği (localStorage) kullanılır.</p>
+  <h2>Tarayıcı Ayarları</h2>
+  <p>Tarayıcınızın ayarlarından dilediğiniz zaman site verilerini temizleyebilir veya engelleyebilirsiniz.</p>
+</div>`
+}));
+
+writeOut('404.html', layout({
+  title: 'Sayfa Bulunamadı | Maxwell Emlak',
+  description: 'Aradığınız sayfa taşınmış veya kaldırılmış olabilir.',
+  relCanonical: '',
+  robots: 'noindex, follow',
+  bodyContent: `
+<div class="wrap sec-pb">
+  <div class="closed-h" style="margin-top:64px">
+    <span class="closed-k">404</span>
+    <h1 class="h1">Aradığınız sayfa bulunamadı.</h1>
+    <p class="lead">Bağlantı adresi değişmiş veya ilan yayından kaldırılmış olabilir. Güncel portföyümüze aşağıdan ulaşabilirsiniz.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-red" href="${BASE}ilanlar/">Tüm İlanları Gör</a>
+      <a class="btn btn-line" href="${BASE}">Ana Sayfaya Dön</a>
+    </div>
+  </div>
+</div>`
+}));
+
+/* ==================== 10. SITEMAP.XML & ROBOTS.TXT ==================== */
+const staticRoutes = ['', 'ilanlar/', 'semtler/', 'danismanlar/', 'hakkimizda/', 'evimi-sat/', 'iletisim/'];
+const sitemapUrls = [
+  ...staticRoutes.map(r => ({ loc: fullUrl(r), prio: r === '' ? '1.0' : '0.8' })),
+  ...activeListings.map(o => ({ loc: fullUrl(`ilan/${o.slug}/`), lastmod: o.tarih, prio: '0.7' }))
+];
+
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls.map(u => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${esc(u.lastmod)}</lastmod>` : ''}<priority>${u.prio}</priority></url>`).join('\n')}
+</urlset>
+`;
+writeOut('sitemap.xml', sitemapXml);
+
+const robotsTxt = isProd
+  ? `User-agent: *\nAllow: /\nDisallow: /yonetim/\nSitemap: ${fullUrl('sitemap.xml')}\n`
+  : `User-agent: *\nDisallow: /\n`;
+writeOut('robots.txt', robotsTxt);
+writeOut('.nojekyll', '');
+writeOut('yonetim/index.html', buildYonetimHtml({ BASE, ASSET_VER, site }));
+
+if (OUT_DIR !== ROOT) {
+  for (const dir of ['assets', 'medya', 'data']) {
+    fs.cpSync(path.join(ROOT, dir), path.join(OUT_DIR, dir), { recursive: true });
+  }
+  fs.copyFileSync(path.join(ROOT, 'maxwell-logo.svg'), path.join(OUT_DIR, 'maxwell-logo.svg'));
+}
+
+console.log(`Build complete [${isProd ? 'PRODUCTION' : 'PREVIEW'}] -> ${OUT_DIR}`);
+console.log(`Generated: Home + Catalog + ${activeListings.length} active detail pages + ${closedListings.length} archive pages + 7 inner/legal pages + sitemap.xml + robots.txt`);

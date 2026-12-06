@@ -1,0 +1,39 @@
+name: Portföy Otomatik Derleme
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/**'
+      - 'scripts/**'
+      - 'assets/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Statik sayfaları yeniden üret
+        run: node scripts/build.mjs
+
+      - name: Üretilen HTML sayfalarını kaydet
+        run: |
+          git config user.name "Maxwell Otomatik Yayın"
+          git config user.email "actions@github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Otomatik sayfa derlemesi [skip ci]"
+            git push
+          fi
