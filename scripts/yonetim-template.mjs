@@ -328,13 +328,57 @@ select {
 }
 .toast.show { display: block; }
 
+/* ==================== AUTH LOGIN GATE & ROLE VISIBILITY ==================== */
+body:not(.authed) #appShell { display: none !important; }
+body.authed #loginGate { display: none !important; }
+body[data-role="editor"] .admin-only { display: none !important; }
+
+.masked-pass { -webkit-text-security: disc; }
+.masked-pass.unmasked { -webkit-text-security: none; }
+
+.login-gate {
+  min-height: 100dvh; display: grid; place-items: center; padding: 20px;
+  background: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #EEF0F4 100%);
+}
+.login-card {
+  width: min(410px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 20px;
+  padding: 30px 26px 26px; box-shadow: 0 20px 50px rgba(22,24,28,.09);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.login-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding-bottom: 6px; }
+.login-brand img { height: 36px; width: auto; }
+.login-brand span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--red); background: #FDF2F3; padding: 4px 10px; border-radius: 999px; }
+.login-brand p { font-size: 13px; color: var(--grey); }
+.pin-wrap { position: relative; display: flex; align-items: center; }
+.pin-wrap input { padding-right: 68px !important; }
+.pin-tog {
+  position: absolute; right: 8px; height: 30px; padding: 0 10px; border-radius: 6px;
+  font-size: 12px; font-weight: 600; color: var(--grey); background: var(--soft);
+}
+.login-err {
+  display: none; font-size: 13px; font-weight: 500; color: var(--red); background: #FDF2F3;
+  border: 1px solid #F6CFD4; border-radius: 9px; padding: 10px 12px; text-align: center;
+}
+.login-err.on { display: block; }
+.user-chip {
+  font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--soft);
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap;
+}
+.vault-note {
+  font-size: 12px; line-height: 1.45; padding: 10px 12px; border-radius: 9px;
+  background: #F4F6F9; color: var(--ink-2); border: 1px solid var(--line); margin-bottom: 10px;
+}
+.vault-note.ok { background: #ECFDF5; border-color: #BCEAD5; color: #146C43; }
+
 @media (max-width: 767px) {
   input, select, textarea { font-size: 16px !important; }
 }
 @media (max-width: 720px) {
-  .badge-adm, .hide-mob, #btnPublish, #btnExportTop { display: none !important; }
-  .top-l img { height: 27px; }
-  .top-r .btn { min-height: 38px; padding: 0 12px; font-size: 13px; }
+  .badge-adm, .hide-mob, #btnPublish { display: none !important; }
+  body[data-role="admin"] #btnExportTop { display: none !important; }
+  .top-l img { height: 26px; }
+  .top-r { gap: 6px; }
+  .top-r .btn { min-height: 36px; padding: 0 11px; font-size: 12px; }
   .dirty-banner.on { display: none; }
   .mob-pub.on { display: flex; flex-wrap: wrap; }
   .tb-top { flex-direction: column; align-items: stretch; }
@@ -366,6 +410,34 @@ select {
 </head>
 <body>
 
+<!-- Encrypted Role-Based Login Gate -->
+<div class="login-gate" id="loginGate">
+  <form class="login-card" id="mxLoginForm" autocomplete="off">
+    <div class="login-brand">
+      <a href="${BASE}" aria-label="Maxwell Emlak Ana Sayfa"><img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak Ofisi"></a>
+      <span>Portföy Yönetim Paneli</span>
+      <p>Devam etmek için yetkili kullanıcı bilgilerinizi girin.</p>
+    </div>
+    <div class="login-err" id="mxLoginErr" role="alert"></div>
+    <div class="fg">
+      <label for="mxUser">Kullanıcı Adı</label>
+      <input type="text" id="mxUser" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Kullanıcı adınız" required>
+    </div>
+    <div class="fg">
+      <label for="mxPin">Şifre</label>
+      <div class="pin-wrap">
+        <input type="text" id="mxPin" class="masked-pass" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="••••••" required>
+        <button type="button" class="pin-tog" id="mxTogglePin">Göster</button>
+      </div>
+    </div>
+    <div class="checks" style="padding-top:0">
+      <label style="font-size:13px;color:var(--grey)"><input type="checkbox" id="mxRemember" checked> Bu cihazda oturumu açık tut</label>
+    </div>
+    <button type="submit" class="btn btn-red" id="mxLoginBtn" style="min-height:46px;font-size:15px;width:100%">Giriş Yap</button>
+  </form>
+</div>
+
+<div id="appShell">
 <header class="top">
   <div class="top-l">
     <a href="${BASE}" aria-label="Siteye Dön"><img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak"></a>
@@ -373,10 +445,12 @@ select {
     <span class="build-badge" id="buildBadge"></span>
   </div>
   <div class="top-r">
-    <button type="button" class="btn btn-line" id="btnSettings">Sistem &amp; Depo <span class="cap-pill hide-mob" id="capPill">...</span></button>
-    <button type="button" class="btn btn-line" id="btnExportTop">Yedek İndir</button>
-    <button type="button" class="btn btn-dark" id="btnNew">+ Yeni İlan</button>
+    <span class="user-chip hide-mob" id="userChip"></span>
+    <button type="button" class="btn btn-line admin-only" id="btnSettings">Sistem<span class="hide-mob"> &amp; Depo</span> <span class="cap-pill hide-mob" id="capPill">...</span></button>
+    <button type="button" class="btn btn-line" id="btnExportTop">Yedek<span class="hide-mob"> İndir</span></button>
+    <button type="button" class="btn btn-dark" id="btnNew">+ Yeni<span class="hide-mob"> İlan</span></button>
     <button type="button" class="btn btn-ok" id="btnPublish" disabled>Değişiklikleri Yayına Al</button>
+    <button type="button" class="btn btn-line" id="btnLogout" title="Oturumu Kapat">Çıkış</button>
   </div>
 </header>
 
@@ -611,8 +685,8 @@ select {
   </div>
 </div>
 
-<!-- System, Storage Capacity & GitHub Modal -->
-<div class="modal" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghHeader">
+<!-- System, Storage Capacity & GitHub Modal (STRICTLY ADMIN ONLY) -->
+<div class="modal admin-only" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghHeader">
   <div class="sheet" style="max-width:560px">
     <div class="sh-h">
       <h2 id="ghHeader">Sistem, Depolama ve Yayın Ayarları</h2>
@@ -639,16 +713,17 @@ select {
 
       <div class="sec-box">
         <h3>GitHub Otomatik Yayın Bağlantısı</h3>
-        <p class="hint">Telefon veya bilgisayardan yaptığınız değişikliklerin tek dokunuşla yayınlanması için erişim anahtarını bir kez kaydetmeniz yeterlidir (yalnızca bu cihazda saklanır).</p>
+        <p class="hint">Erişim anahtarını kaydedip senkronladığınızda, uçtan uca RSA-2048 şifrelemeyle bulut kasasına yazılır; böylece <b>eakyurek</b> kullanıcısı kendi telefon veya bilgisayarından hiçbir teknik ekran görmeden doğrudan yayın yapabilir.</p>
+        <div class="vault-note" id="vaultStatus">Bulut yayın kasası kontrol ediliyor...</div>
         <div style="display:flex;flex-direction:column;gap:10px">
           <div class="fg"><label for="ghRepo">GitHub Depo (kullanıcı/depo)</label><input type="text" id="ghRepo" placeholder="orkunserhan/maxwell-emlak-onizleme"></div>
           <div class="fg"><label for="ghBranch">Dal (Branch)</label><input type="text" id="ghBranch" value="main"></div>
-          <div class="fg"><label for="ghToken">GitHub Erişim Anahtarı (Fine-grained Token)</label><input type="text" id="ghToken" autocomplete="off" spellcheck="false" style="-webkit-text-security:disc" placeholder="github_pat_..."></div>
+          <div class="fg"><label for="ghToken">GitHub Erişim Anahtarı (Fine-grained Token)</label><input type="text" id="ghToken" class="masked-pass" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></div>
         </div>
       </div>
     </div>
     <div class="sh-f">
-      <button type="button" class="btn btn-red" id="ghSave" style="margin-left:auto">Bağlantıyı Kaydet</button>
+      <button type="button" class="btn btn-red" id="ghSave" style="margin-left:auto">Bağlantıyı Kaydet ve Tüm Cihazlara Aktif Et</button>
     </div>
   </div>
 </div>
@@ -677,6 +752,7 @@ select {
 <datalist id="semtDatalist">
   ${site.semtler.map(s => `<option value="${esc(s.ad)}"></option>`).join('')}
 </datalist>
+</div><!-- /#appShell -->
 
 <div class="toast" id="toast"></div>
 

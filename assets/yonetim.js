@@ -30,6 +30,114 @@
   let replacingPhotoIdx = -1;
   let confirmCallback = null;
 
+  /* ==================== ZERO-PLAINTEXT CRYPTO AUTH & ROLE VAULT ==================== */
+  const AUTH_USERS = {"admin":{"role":"admin","displayName":"admin","salt":"ruhf9BYC3f/maLk+omT/JA==","iv":"OcomitUZplZIxaiB","pub":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAo4mem5ncuIqCtxOG2Lr8BQHqSCLfLzbd4dTh+2l5HQAh9Lh8TQBaBAyqTDABI2djtT89BlSW7/4qTvysB19uUwfmwM11kEG2X2ME3XhQNIEXZpYIhA3YlAIx9EzC7Wc3PpG0s4WmbpPEZFOLhYePO/XsKruDSNrn8dA7NDrzo2C5hVw3iBDsTSJVpbMgn9WEHa+JxuMBoV5czSWl4hsBvnbYpf7ABs/Rq93jGWQt5kKobK7lE2iD07nU94dllzsCIm34/E8ZI2+vWxm8CB8+HCu89i2jKgEuJYO8+14g52cEd8jgjX4oHpdmoOW+Tccvue6GXzXCIom+RltqU+8GEwIDAQAB","encPriv":"cMQcQKiRnptDrDTGJllUUBcjBJN7wbNxHvWpOYpMHwXn+7hHWKR5TIuXoWJkQ91H83lACkOgrOdZWqoGhGi1X5NtO8CdYvUwXGjdOxWZRl8+Em3ucfBCY+Y1iMp246US/uynvuNbqEvH38XEyzpA0URN//1PUI2wKOXw5l4Rni/obtUX5+PexIT5uP1V1zQsnmpYMIl7eJjFnm+DV2wIJOX7wCZ5vSP/ALhTWoZ28KMDrDDfvK9SfupmRTFzVqwXxEc2WK5qVOraIk3YYCGuoxGWc1H1U9WeMrv3+tPMyUKEbTicgxeCyHJK/LzgZyVbvSdtCfnED/79g/q4dWEUZxd9ftp+8//AZikU4lyyqkWSJvJUSXKRdxl5gc7Wnti5PXsoNctOJLJdBB+zu07Yhwz/nUbfLLWoSAMDRvR6lSUZthcqZE3Y2M7rxu7QndZTrpXdzdWPbQsbFlrIShcAwGNTSAxn0c7skRApUijzDUvawl3RFD6tZxNbk4+MlZUsiTLdRGiF0ygXSCZTnABWKdUmFwm1FJg+trU2DCrHDJcTlFDwEzJWb54pS5s4H9rm8Wq1S4teumvDtATv5vK5QP7NIevmStE+R0C79f5wnxZzckQKgU8GLFcBDBqV9eHToDOXNvs67tMKETRp2yJl2gRRjnuAV48zL17iwBPxinDA79siJWy0kH5ft/nw5B474qKLINV9F+uTCslqWz1h2X+RwRzjdetLndXdhzyOe6jszjyGzef05Ahmu9VsEJaTWbRIb3zcKyCV+OH5wdrzQbC+TLB4XyhOc5SKPsTtKjnVffan4u9Eb9DuXchl/QOXclhjXMfXvNaK8bukjsZGBgjKxIJ+GAMr+1Pv1j0Wv7sG2EfeUb7TYoNWyE4DmFKNQ4nRPhyb7d/eZcLRQhSlcGm4c2q+1AdGVyoWuUZKl4keQOwgduYM1EJd/cZMlM8Iux8nz1NZXCWWriHqeDNuJLiTzdlduesvqIaICaKSOjmhIDhHRLf+S0X2KEl+8n+uocYcarjRo+digPByauK7yLFrTumGoNuUif1mZTvA++L7z/lXQSfxuovNIEE8G9RHyloiYux4mwfGh1cLDjk7jQ26A9jEPuHtHqHIVrdnp2qhwLFvUEEnEIT7+5dLIRzINwJvJQ9EprUQih1/jJ0JKypRP2CVdZGx8ciWmP8T1Y4a6MP+OPDUCTqWrrclcCszHKXf4jRQUMqRP0txB2k3Ush8UEeQaPm1gdJhqsMC+cb/nuym7GKCBRlDvKxA69Bj+/f5G/pnI6E4Hq3PUc5c7/obyyu1mjg1Gljd6psd2DDhaiTV4mWSMlwEM2tEfT7OUT+bORemC2qxWka9sGj8YYNu5yDjTio8l7HynijNd31vMrhGVcuAenif7ULvYAvk1aVrc2AXeeBnfvxy+SGOeTdGaqtJj4gnZiVTiga+AAjdXkiC31A8157FYucCLkxJ4Y5AEKiRKTegxc0S4v9r+V5nvfy9pE/6Rv8z7N1FR+6QVaqLkW2Dko/PgGhGES87bc0Cxt2q0fvFwiQ9oUhzZr1lqA7+OajO/jcWcs6AVyMLcJYSmUjuf9vFonc3HI7tb0KFoFUdkCSLSf9ll0PEb3KfJcurEDXKu/4cY9eyJQ=="},"eakyurek":{"role":"editor","displayName":"eakyurek","salt":"mWTaWtQesGn/PAgRQ/yE1A==","iv":"nLdzw3bsOsioubk8","pub":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAshd9/NCiAdDrvPOE+Iswv/ZlJKToQjrwq0ZY6XWj532dmlva/CC1plElasK6R7qSiyyAcCzgByykETCOow4sGHAzE+m6SPcFXZxcu8PFepXpNQo+O6HWK+8wATS4BjuFMn9mGRQYYlmm4GKz2d2dpJXtyfgcWNHBsNgx2tn/mxWpWX5TYUsVPrvq1ymTr+9fniU2+XNSaOzCu641chAXGwvZZXlDgOBYpqVFdhYSkwxtl1PX1YR5LB7wankS0WXUW2s2XZ962sRfmOGRY68QxUCgcuZhOvUzTY6r9Hk12C6XcHeC9Lh+eNYSra4FeS8g5CUgibqt8zvOxWnFrWUDIwIDAQAB","encPriv":"Amjt/9F24C1e7vD71UoG10Um4ugUfMbu2z9b9t8+4JApC+v9M5wB2S4iS+iAzmIR1P67k+m5Wt6KF15Hg02m9cdOocNljR5bj/hXdnlZbHZWd0Nv/6LrQmrLj6+UNdjnhJA1CJ6T2NbgAO9aldglTyMZ9KHfSVT3ALwnJzOBb9CWsOuXU5j1WEPO0MnhQCf+N9Za3O4sL0OdmJjH6SZ1aumOzKCv8/DQGgJcUVCkEXGbdu4ij6JSlxtb3eaZtpQhxKaDSqL19tPC9TV/Gr6ocP8+MFMjTgWyeCcQLEIwQrlmwyu/EjESSHPY0C/vRyciLdYGAM384atlu3G+C2vAPz4SZdDV24Ac/Ule6mZU8DBMNVvWO6LXBI2C0u+oyrMICusQp8qbzRdCrZdwV+RLGsZnSE9oPsktU5hAbGyfJXa97OF2hPCcUdlfFVsDwpSgZ5x0R9bVancbeVEBbxNfmTVjsWEpFBJaozjkV/yS8gtOk4+hVuP7u+6EdPZhPciQeBZ0oDBR5h7mlFT0u+QRCqlbUOhCPbisWkrMIdszt0eNFqHSHPXOmkao6XTd6rNcHEjW7opcT5LYbKOMVVwQElj2JR0TiL0gQ6roAQW/2y57BkOQrPeO/boBT4R+0mQ4M9Ayevsv+zm60twq9/Cv7be72RWPKuPGvWlSLt6/V3uX88nZaveYrZcLS2OdYQMT2lJkiuTl0ywfp6QogoTDOf4d4a+bBZDeV2LiGciFU228sI7OOkYfu/Q/bdU/lfAr2XfBCZchtFjRVCjOEgD5zWJtmE0IQhW3USAaH5oT+GcYA/tTSj6Eqe2gMpWyEc0Z83SlLvvz/ulG9CvnBGiuCouc6QRSRItntpXX8n5zrjJ1zzdYldC3hoWR/7LAaZWn8mAxFh9AKg6vurdhSSZLtlVYTz+ld8vuuqUWDf/OVPxxZWQa06zHzr54gSDSJhyyIeZ7DOg2HbKrycvXgDwVymcpb1yoSg4QrSM0EePOmHNyVyCWeICUomILoJjs3ZSVBSBvfyiUaoqLNlTy3IW/wYbs9tR35HS++quGs2SM6siM/47PgX/XeeQ3TBQBbc/c133poBNv/aH2mS89K1kKnH80ZKmOX02asVQsRiNkBlhXuDlBN45K8veuLcA6n95+PggAtS2wSb3H4AVHyA1A/KOY9F7FA6HDW1G5Fwa+m8zrRKip3unxgob4j4BH7cpq3Bt6xPIOgWN50T4hMUV6DUMMeEtvxtS/i0wgw5db5rMdkpM1OsxQgy2+FcCR0qRI4WPrkGSuMe7Y4Kc9EOrh4WNmPhzfubZivFdmH3H7lxuqSpu7AuUyBDS9F1+pSUTDrL434ti0QV7oUX5ybjWLFT0ujLCPBWp/MxkpnJk0PgtelAmquHaSP+MCYv38jHjadxnQQePBki/K9LqogUkYQnVRXb6vqAf6JfeiHY3lRY6PS+EnESzq4jPq8hu7JqqdspDJL2eRtAhveJas9FmnK0qXkmFRbj8k9WCoIsAPEPaib8cCP2kTFkIP11Pte/6l2KOX09uTnQZ78/iwGSSf4PL1hfQ60NaZkjMQ9U3OGMSonibsanL/TVklWAltOyFHM3mxBXbyn7cJtahyCg/6igqlOp7Qup2sv4vyfHS5tmJU"}};
+  const AUTH_STORAGE_KEY = 'mx-auth-session-v1';
+
+  let currentUser = null; // { uname, role, displayName, privKey }
+  let unlockedVaultCfg = null; // { repo, branch, token }
+  let appInitialized = false;
+  let failedLoginCount = 0;
+  let lockoutUntil = 0;
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(buf) {
+    const arr = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+    return btoa(bin);
+  }
+
+  async function unlockUserPrivateKey(uname, password) {
+    const u = AUTH_USERS[uname];
+    if (!u) throw new Error('BAD_CREDENTIALS');
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(`${uname}:${password}`), 'PBKDF2', false, ['deriveKey']);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64ToBytes(u.salt), iterations: 120000, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    const privPkcs8 = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(u.iv) }, aesKey, b64ToBytes(u.encPriv));
+    const privKey = await crypto.subtle.importKey('pkcs8', privPkcs8, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+    return { privKey, privB64: bytesToB64(privPkcs8), role: u.role, displayName: u.displayName };
+  }
+
+  async function tryUnlockCloudVault() {
+    if (!currentUser || !currentUser.privKey) return null;
+    try {
+      const res = await fetch(`${BASE}data/yayin-kasasi.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return null;
+      const vault = await res.json();
+      const envB64 = vault?.envelopes?.[currentUser.uname];
+      if (!envB64) return null;
+      const plainBuf = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, currentUser.privKey, b64ToBytes(envB64));
+      const token = new TextDecoder().decode(plainBuf).trim();
+      if (!token) return null;
+      unlockedVaultCfg = {
+        repo: vault.repo || 'orkunserhan/maxwell-emlak-onizleme',
+        branch: vault.branch || 'main',
+        token
+      };
+      return unlockedVaultCfg;
+    } catch {
+      return null;
+    }
+  }
+
+  async function encryptTokenForAllUsers(token) {
+    const enc = new TextEncoder();
+    const envelopes = {};
+    for (const [uname, u] of Object.entries(AUTH_USERS)) {
+      const pubKey = await crypto.subtle.importKey('spki', b64ToBytes(u.pub), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+      const ct = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pubKey, enc.encode(token));
+      envelopes[uname] = bytesToB64(ct);
+    }
+    return envelopes;
+  }
+
+  function applyAuthenticatedUI(userObj) {
+    currentUser = userObj;
+    document.body.classList.add('authed');
+    document.body.dataset.role = userObj.role;
+    const chip = $('#userChip');
+    if (chip) {
+      chip.textContent = userObj.role === 'admin' ? `🛡️ ${userObj.displayName}` : `👤 ${userObj.displayName}`;
+    }
+    if (userObj.role !== 'admin') {
+      $('#ghModal')?.classList.remove('open');
+    }
+  }
+
+  async function restoreStoredSession() {
+    const raw = sessionStorage.getItem(AUTH_STORAGE_KEY) || localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!raw) return false;
+    try {
+      const parsed = JSON.parse(raw);
+      const u = AUTH_USERS[parsed.uname];
+      if (!u || !parsed.privB64) return false;
+      const privKey = await crypto.subtle.importKey('pkcs8', b64ToBytes(parsed.privB64), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+      applyAuthenticatedUI({ uname: parsed.uname, role: u.role, displayName: u.displayName, privKey });
+      await tryUnlockCloudVault();
+      if (!appInitialized) {
+        appInitialized = true;
+        await init();
+      }
+      return true;
+    } catch {
+      sessionStorage.removeItem(AUTH_STORAGE_KEY);
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      return false;
+    }
+  }
+
   const DURUMLAR = ['Satılık', 'Projeden', 'Kiralık', 'Satıldı', 'Kiralandı', 'Taslak'];
   const isClosedStatus = d => d === 'Satıldı' || d === 'Kiralandı';
   const isActiveStatus = d => d === 'Satılık' || d === 'Projeden' || d === 'Kiralık';
@@ -230,7 +338,14 @@
 
   /* ==================== INSTANT 0ms RENDER + LIVE GITHUB SYNC ==================== */
   const loadGH = () => {
-    try { return JSON.parse(localStorage.getItem('mx-gh-cfg') || '{}'); } catch { return {}; }
+    if (currentUser && currentUser.role === 'admin') {
+      try {
+        const local = JSON.parse(localStorage.getItem('mx-gh-cfg') || '{}');
+        if (local && local.token) return local;
+      } catch {}
+    }
+    if (unlockedVaultCfg && unlockedVaultCfg.token) return unlockedVaultCfg;
+    return {};
   };
 
   function b64ToUtf8(b64) {
@@ -1118,6 +1233,7 @@
 
   /* ==================== BULK ARCHIVE MAINTENANCE & EXPORT ==================== */
   $('#btnTrimAllSold').addEventListener('click', () => {
+    if (!currentUser || currentUser.role !== 'admin') return;
     let trimmedTotal = 0;
     for (const o of LISTINGS) {
       if (isClosedStatus(o.durum)) trimmedTotal += trimSoldGallery(o);
@@ -1133,6 +1249,7 @@
   });
 
   $('#btnPurgeAllSold').addEventListener('click', () => {
+    if (!currentUser || currentUser.role !== 'admin') return;
     const soldCnt = LISTINGS.filter(o => isClosedStatus(o.durum)).length;
     if (!soldCnt) {
       showToast('Silinecek Satıldı/Kiralandı arşiv kaydı bulunmuyor.');
@@ -1163,27 +1280,92 @@
   $('#btnExportTop').addEventListener('click', exportJSON);
   $('#btnExportModal').addEventListener('click', exportJSON);
 
+  function updateVaultStatusUI() {
+    const el = $('#vaultStatus');
+    if (!el) return;
+    if (unlockedVaultCfg && unlockedVaultCfg.token) {
+      el.className = 'vault-note ok';
+      el.textContent = '✓ Şifreli Bulut Kasası Aktif: eakyurek dahil tüm yetkili kullanıcılar kendi telefon ve bilgisayarlarından hiçbir teknik ayar görmeden doğrudan yayın yapabilir.';
+    } else {
+      const localCfg = loadGH();
+      if (localCfg && localCfg.token) {
+        el.className = 'vault-note';
+        el.textContent = 'ℹ️ Erişim anahtarı şu an yalnızca bu cihazda kayıtlı. Aşağıdaki butona bastığınızda şifreli bulut kasasına yazılır ve eakyurek kullanıcısı da her cihazdan yayın yapabilir.';
+      } else {
+        el.className = 'vault-note';
+        el.textContent = '⚠️ Bulut yayın kasası henüz tanımlanmadı. Aşağıya GitHub erişim anahtarını (Fine-grained Token) girip kaydettiğinizde tüm yetkili kullanıcılara otomatik tanımlanır.';
+      }
+    }
+  }
+
   $('#btnSettings').addEventListener('click', () => {
+    if (!currentUser || currentUser.role !== 'admin') return;
     const cfg = loadGH();
     $('#ghRepo').value = cfg.repo || 'orkunserhan/maxwell-emlak-onizleme';
     $('#ghBranch').value = cfg.branch || 'main';
     $('#ghToken').value = cfg.token || '';
     updateStorageStats();
+    updateVaultStatusUI();
     $('#ghModal').classList.add('open');
     pushModalHistory('settings');
     syncBodyLock();
   });
   $('#ghClose').addEventListener('click', () => { $('#ghModal').classList.remove('open'); syncBodyLock(); });
-  $('#ghSave').addEventListener('click', () => {
+  $('#ghSave').addEventListener('click', async () => {
+    if (!currentUser || currentUser.role !== 'admin') return;
     const cfg = {
       repo: $('#ghRepo').value.trim() || 'orkunserhan/maxwell-emlak-onizleme',
       branch: $('#ghBranch').value.trim() || 'main',
       token: $('#ghToken').value.trim()
     };
     localStorage.setItem('mx-gh-cfg', JSON.stringify(cfg));
-    $('#ghModal').classList.remove('open');
-    syncBodyLock();
-    showToast('GitHub bağlantı ayarları kaydedildi.');
+    if (!cfg.token) {
+      unlockedVaultCfg = null;
+      $('#ghModal').classList.remove('open');
+      syncBodyLock();
+      showToast('Bağlantı ayarları temizlendi.');
+      return;
+    }
+
+    const saveBtn = $('#ghSave');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Şifrelenip Kasaya Yazılıyor...';
+    try {
+      const envelopes = await encryptTokenForAllUsers(cfg.token);
+      const vaultJson = JSON.stringify({ repo: cfg.repo, branch: cfg.branch, envelopes }, null, 2) + '\n';
+      const headers = {
+        Authorization: `Bearer ${cfg.token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      const apiBase = `https://api.github.com/repos/${cfg.repo}`;
+      let existingSha = undefined;
+      const curRes = await fetch(`${apiBase}/contents/data/yayin-kasasi.json?ref=${encodeURIComponent(cfg.branch)}`, { headers, cache: 'no-store' });
+      if (curRes.ok) {
+        const curData = await curRes.json();
+        existingSha = curData.sha;
+      }
+      const putRes = await fetch(`${apiBase}/contents/data/yayin-kasasi.json`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          message: 'Şifreli yayın kasası güncellendi [skip ci]',
+          content: utf8ToBase64(vaultJson),
+          branch: cfg.branch,
+          ...(existingSha ? { sha: existingSha } : {})
+        })
+      });
+      if (!putRes.ok) throw new Error(`GitHub doğrulaması başarısız (${putRes.status}). Anahtar yetkisini kontrol edin.`);
+      unlockedVaultCfg = cfg;
+      $('#ghModal').classList.remove('open');
+      syncBodyLock();
+      showToast('✓ Bağlantı doğrulandı ve şifreli kasaya kaydedildi! eakyurek artık her cihazdan yayın yapabilir.');
+    } catch (err) {
+      showToast('Yerel kaydedildi ancak bulut kasası yazılamadı: ' + err.message);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Bağlantıyı Kaydet ve Tüm Cihazlara Aktif Et';
+    }
   });
 
   /* ==================== PARALLEL HIGH-SPEED GITHUB PUBLISH + BUILD TRACKER ==================== */
@@ -1233,10 +1415,19 @@
   }
 
   async function publishToGitHub() {
-    const cfg = loadGH();
+    if (!currentUser) return;
+    let cfg = loadGH();
+    if (!cfg.token) {
+      await tryUnlockCloudVault();
+      cfg = loadGH();
+    }
     if (!cfg.token || !cfg.repo) {
-      $('#btnSettings').click();
-      showToast('Yayınlamak için önce GitHub erişim anahtarını girin.');
+      if (currentUser.role === 'admin') {
+        $('#btnSettings').click();
+        showToast('Yayınlamak için önce GitHub erişim anahtarını girip kasaya kaydedin.');
+      } else {
+        showToast('Canlı yayın bağlantısı sistem yöneticisi (admin) tarafından aktifleştirildiğinde ilanlarınız tek tıkla yayına alınacaktır. Şimdilik "Yedek İndir" ile kaydınızı alabilirsiniz.');
+      }
       return;
     }
     const headers = {
@@ -1378,5 +1569,79 @@
   $('#btnPublish2').addEventListener('click', publishToGitHub);
   $('#btnMobPublish').addEventListener('click', publishToGitHub);
 
-  init();
+  /* ==================== LOGIN FORM & LOGOUT BINDINGS ==================== */
+  $('#mxTogglePin')?.addEventListener('click', () => {
+    const inp = $('#mxPin');
+    const unmasked = inp.classList.toggle('unmasked');
+    $('#mxTogglePin').textContent = unmasked ? 'Gizle' : 'Göster';
+  });
+
+  $('#mxLoginForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const errEl = $('#mxLoginErr');
+    errEl.classList.remove('on');
+
+    if (Date.now() < lockoutUntil) {
+      const rem = Math.ceil((lockoutUntil - Date.now()) / 1000);
+      errEl.textContent = `Çok fazla hatalı deneme. Lütfen ${rem} saniye bekleyin.`;
+      errEl.classList.add('on');
+      return;
+    }
+
+    const uname = ($('#mxUser').value || '').trim().toLowerCase();
+    const pin = ($('#mxPin').value || '').trim();
+    const remember = !!$('#mxRemember')?.checked;
+    const btn = $('#mxLoginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Doğrulanıyor...';
+
+    try {
+      const unlocked = await unlockUserPrivateKey(uname, pin);
+      failedLoginCount = 0;
+      const sessPayload = JSON.stringify({ uname, privB64: unlocked.privB64 });
+      sessionStorage.setItem(AUTH_STORAGE_KEY, sessPayload);
+      if (remember) localStorage.setItem(AUTH_STORAGE_KEY, sessPayload);
+      else localStorage.removeItem(AUTH_STORAGE_KEY);
+
+      $('#mxPin').value = '';
+      applyAuthenticatedUI({ uname, role: unlocked.role, displayName: unlocked.displayName, privKey: unlocked.privKey });
+      await tryUnlockCloudVault();
+      if (!appInitialized) {
+        appInitialized = true;
+        await init();
+      } else {
+        renderFilterTabs();
+        renderList();
+      }
+      showToast(`Hoş geldiniz, ${unlocked.displayName}.`);
+    } catch {
+      failedLoginCount++;
+      if (failedLoginCount >= 5) {
+        lockoutUntil = Date.now() + 15000;
+        failedLoginCount = 0;
+        errEl.textContent = 'Çok fazla hatalı giriş denemesi. 15 saniye bekleyin.';
+      } else {
+        errEl.textContent = 'Kullanıcı adı veya şifre hatalı.';
+      }
+      errEl.classList.add('on');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Giriş Yap';
+    }
+  });
+
+  $('#btnLogout')?.addEventListener('click', () => {
+    sessionStorage.removeItem(AUTH_STORAGE_KEY);
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    currentUser = null;
+    unlockedVaultCfg = null;
+    document.body.classList.remove('authed', 'lock');
+    delete document.body.dataset.role;
+    ['#edModal', '#ghModal', '#confirmModal', '#zoomModal'].forEach(sel => $(sel)?.classList.remove('open'));
+    $('#mxUser').value = '';
+    $('#mxPin').value = '';
+    $('#mxLoginErr')?.classList.remove('on');
+  });
+
+  restoreStoredSession();
 })();

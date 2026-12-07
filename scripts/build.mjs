@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261207d';
+const ASSET_VER = '20261207e';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -89,8 +89,32 @@ const agentCountMap = {};
 activeListings.forEach(o => { agentCountMap[o.danisman] = (agentCountMap[o.danisman] || 0) + 1; });
 const agentMap = new Map(site.danismanlar.map(d => [d.ad, d]));
 
+// Normalize semt names (trim + match canonical casing) and auto-register any new neighborhoods added via /yonetim/
+const canonicalSemtByLower = new Map(site.semtler.map(s => [s.ad.toLocaleLowerCase('tr'), s.ad]));
+for (const o of ilanlar) {
+  if (o.semt) {
+    const trimmed = String(o.semt).trim();
+    o.semt = canonicalSemtByLower.get(trimmed.toLocaleLowerCase('tr')) || trimmed;
+  }
+}
+
+const mergedSemtDefs = [...site.semtler];
+const knownSemtSet = new Set(site.semtler.map(s => s.ad.toLocaleLowerCase('tr')));
+for (const o of activeListings) {
+  if (!o.semt) continue;
+  const key = o.semt.toLocaleLowerCase('tr');
+  if (!knownSemtSet.has(key)) {
+    knownSemtSet.add(key);
+    mergedSemtDefs.push({
+      ad: o.semt,
+      ilce: o.ilce || 'İstanbul',
+      gorsel: o.kapak || 'medya/hero/salon-adalar-960.webp'
+    });
+  }
+}
+
 // Compute semt counts dynamically
-const semtStats = site.semtler.map(s => {
+const semtStats = mergedSemtDefs.map(s => {
   const ls = activeListings.filter(o => o.semt === s.ad);
   const satCnt = ls.filter(o => o.durum === 'Satılık' || o.durum === 'Projeden').length;
   const kirCnt = ls.filter(o => o.durum === 'Kiralık').length;
@@ -920,7 +944,7 @@ for (const o of ilanlar) {
         ${o.brutM2 ? `<div><svg class="i"><use href="#i-area"/></svg><span><b>${o.brutM2} m²</b><small>brüt alan</small></span></div>` : ''}
         ${o.banyo ? `<div><svg class="i"><use href="#i-bath"/></svg><span><b>${o.banyo}</b><small>banyo</small></span></div>` : ''}
         ${o.bulunduguKat ? `<div><svg class="i"><use href="#i-floor"/></svg><span><b>${esc(o.bulunduguKat)}${o.katSayisi ? ' / ' + esc(o.katSayisi) : ''}</b><small>kat</small></span></div>` : ''}
-        ${o.binaYasi !== '' ? `<div><svg class="i"><use href="#i-age"/></svg><span><b>${esc(o.binaYasi === '0' ? 'Sıfır' : o.binaYasi)}</b><small>bina yaşı</small></span></div>` : ''}
+        ${o.binaYasi !== '' && o.binaYasi != null ? `<div><svg class="i"><use href="#i-age"/></svg><span><b>${esc(o.binaYasi === '0' ? 'Sıfır' : o.binaYasi)}</b><small>bina yaşı</small></span></div>` : ''}
       </div>
 
       <section class="dsec">
