@@ -1966,5 +1966,19 @@
     "smW": 640,
     "smH": 480,
     "orig": "admin/uploads/images/1777647234_690_WhatsAppImage2026-05-01at17.47.30-2.jpeg"
+  },
+  "medya/ilanlar/1796637623038_809.jpg": {
+    "w": 1448,
+    "h": 1086,
+    "sm": "medya/ilanlar/1796637623038_809-sm.jpg",
+    "smW": 720,
+    "smH": 540
+  },
+  "medya/ilanlar/1796638772851_537.jpg": {
+    "w": 1448,
+    "h": 1086,
+    "sm": "medya/ilanlar/1796638772851_537-sm.jpg",
+    "smW": 720,
+    "smH": 540
   }
 }
