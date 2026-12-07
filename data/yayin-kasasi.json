@@ -1,5 +1,8 @@
 {
   "repo": "orkunserhan/maxwell-emlak-onizleme",
   "branch": "main",
-  "envelopes": {}
+  "envelopes": {
+    "admin": "gliPHNCFsCFiAg4fWH8uDbZxdqvABjRUU0Vh5pphSD4utdAZFUI+ZpFMIQ7HqgrgncF3bKO4CmqEEUyldepfBYOTE12YgddhdZ8YmoW1SyqvXj4WNG8Rki7Ss1MI9SLATG+FO+VrpOWOKN4Imp2zNy/TH0CNnaRFzODJEMuoSBGOgvMK/EskcWTf/HFlCo24M+ryZikZZ3zTDAOZT0vB5mj0xFsv42P7A7H2tlCatweSa3pijPb7WOU8rI2EuHuK3jeSfdjHeMqVV5ReUJ4aIvACHw7yhANRylpwFTLYrQtriIvA0pn7UVsj1VaOj9sEsazi9Z7us/gwdvyhv7mmRw==",
+    "eakyurek": "bDMZ6S80ewygEm6Tnmwg3HobNBtfymPilzzm/J7W4lcEy21SgbgyPLN28UccK281vlkSKgTU+PXGF7iU/GHN8gRKBWitFvA9fqN+HRtHExvxLTj+HaWtdfpU9Ayg5uL6Cspe0Jy7K5eoIdFcuyoW8IvwVF6jroBhq9i1BiB6v9ORVVmlyrnu0a96Ex7XwSZSFDZ9Ht3KVNOtsKSWqy1l6of6pNKzwHOtGNpQWgWhfGyiykCx4Hl5gPy/W/aFALh9EVjAaQHmJauv0qkK/HrsP5/B7nAP9FuM8wJZPf4eacERq5Isan6HX+AtKOpjDhYCtsyZboQfpz5K8JopDTH15A=="
+  }
 }
