@@ -416,7 +416,8 @@ select {
 /* ==================== AUTH LOGIN GATE & ROLE VISIBILITY ==================== */
 body:not(.authed) #appShell { display: none !important; }
 body.authed #loginGate { display: none !important; }
-body[data-role="editor"] .admin-only { display: none !important; }
+/* GitHub bağlantısı, toplu silme gibi teknik bölümleri yalnızca yönetici (admin) görür; diğer tüm kullanıcılardan gizlenir */
+body:not([data-role="admin"]) .admin-only { display: none !important; }
 
 .masked-pass { -webkit-text-security: disc; }
 .masked-pass.unmasked { -webkit-text-security: none; }
@@ -533,7 +534,7 @@ body[data-role="editor"] .admin-only { display: none !important; }
   </div>
   <div class="top-r">
     <span class="user-chip hide-mob" id="userChip"></span>
-    <button type="button" class="btn btn-line admin-only" id="btnSettings">Sistem<span class="hide-mob"> &amp; Depo</span> <span class="cap-pill hide-mob" id="capPill">...</span></button>
+    <button type="button" class="btn btn-line" id="btnSettings">Sistem<span class="hide-mob"> &amp; Depo</span> <span class="cap-pill hide-mob" id="capPill">...</span></button>
     <button type="button" class="btn btn-line" id="btnExportTop">Yedek<span class="hide-mob"> İndir</span></button>
     <button type="button" class="btn btn-dark" id="btnNew">+ Yeni<span class="hide-mob"> İlan</span></button>
     <button type="button" class="btn btn-ok" id="btnPublish" disabled>Değişiklikleri Yayına Al</button>
@@ -552,7 +553,7 @@ body[data-role="editor"] .admin-only { display: none !important; }
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button type="button" class="btn btn-line" id="btnResetDraft" style="color:#16181C">Geri Al</button>
-      <button type="button" class="btn btn-ok" id="btnPublish2">GitHub'a Kaydet ve Yayınla</button>
+      <button type="button" class="btn btn-ok" id="btnPublish2">Kaydet ve Yayınla</button>
     </div>
   </div>
 
@@ -792,33 +793,42 @@ body[data-role="editor"] .admin-only { display: none !important; }
   </div>
 </div>
 
-<!-- System, Storage Capacity & GitHub Modal (STRICTLY ADMIN ONLY) -->
-<div class="modal admin-only" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghHeader">
+<!-- Sistem & Depo: herkes istatistik ve yedekleri görür; GitHub bağlantısı ve toplu silme yalnızca admin -->
+<div class="modal" id="ghModal" role="dialog" aria-modal="true" aria-labelledby="ghHeader">
   <div class="sheet" style="max-width:560px">
     <div class="sh-h">
-      <h2 id="ghHeader">Sistem, Depolama ve Yayın Ayarları</h2>
+      <h2 id="ghHeader">Sistem, Depolama ve Yedekler</h2>
       <button type="button" class="btn btn-line" id="ghClose" style="min-height:36px;padding:0 12px">Kapat ✕</button>
     </div>
     <div class="sh-b">
       <div class="sec-box">
-        <h3>Depolama ve Otomatik Temizlik Durumu</h3>
-        <p class="hint">Silinen ilanların HTML rotaları (<code>/ilan/.../</code>) ve kullanılmayan fotoğrafları yayına alındığında sunucudan <b>otomatik olarak temizlenir</b>.</p>
+        <h3>Portföy ve Fotoğraf Deposu</h3>
+        <p class="hint">Silinen ilanların sayfaları ve kullanılmayan fotoğrafları yayına alındığında otomatik temizlenir. Pasif ilanlar 10 gün, satılan / kiralanan ilanlar 6 ay sonra kendiliğinden kaldırılır.</p>
         <div class="cap-grid">
           <div class="cap-card"><small>Aktif Portföy</small><b id="stActive">-</b></div>
           <div class="cap-card"><small>Satıldı / Arşiv</small><b id="stArchived">-</b></div>
-          <div class="cap-card"><small>Medya Dosyası</small><b id="stFiles">-</b></div>
-          <div class="cap-card"><small>Tahmini Medya Yükü</small><b id="stSize">-</b></div>
+          <div class="cap-card"><small>Fotoğraf Dosyası</small><b id="stFiles">-</b></div>
+          <div class="cap-card"><small>Fotoğraf Deposu</small><b id="stSize">-</b></div>
         </div>
         <div class="cap-meter"><i id="stBar" style="width:4%"></i></div>
-        <div style="font-size:12px;color:var(--grey)" id="stNote">GitHub Pages 1.000 MB yayın limitinin çok altında, sağlıklı durumda.</div>
-        <div class="maint-acts">
+        <div style="font-size:12px;color:var(--grey)" id="stNote"></div>
+        <div class="maint-acts admin-only">
           <button type="button" class="btn btn-line" id="btnTrimAllSold">Satılan İlanların Galeri Fotoğraflarını Temizle (Kapağı Koru)</button>
           <button type="button" class="btn btn-danger-line" id="btnPurgeAllSold">Satılan Tüm Arşiv İlanlarını Tamamen Sil</button>
-          <button type="button" class="btn btn-line" id="btnExportModal">Portföy Yedeği İndir (ilanlar.json)</button>
         </div>
       </div>
 
       <div class="sec-box">
+        <h3>Yedekler</h3>
+        <p class="hint">Yedek dosyası tüm ilanları, sıralamayı ve fotoğraf bilgilerini içerir. Düzenli yedek alıp bilgisayarınızda saklayın. Geri yüklediğinizde liste yedekteki hâline döner; "Yayına Al"a basana kadar sitede hiçbir şey değişmez.</p>
+        <div class="maint-acts">
+          <button type="button" class="btn btn-line" id="btnExportModal">⬇ Portföy Yedeği İndir</button>
+          <button type="button" class="btn btn-line" id="btnImportBackup">⬆ Yedekten Geri Yükle</button>
+          <input type="file" id="importBackupInput" accept=".json,application/json" hidden>
+        </div>
+      </div>
+
+      <div class="sec-box admin-only">
         <h3>GitHub Otomatik Yayın Bağlantısı</h3>
         <p class="hint">Erişim anahtarını kaydedip senkronladığınızda, uçtan uca RSA-2048 şifrelemeyle bulut kasasına yazılır; böylece <b>eakyurek</b> kullanıcısı kendi telefon veya bilgisayarından hiçbir teknik ekran görmeden doğrudan yayın yapabilir.</p>
         <div class="vault-note" id="vaultStatus">Bulut yayın kasası kontrol ediliyor...</div>
@@ -829,7 +839,7 @@ body[data-role="editor"] .admin-only { display: none !important; }
         </div>
       </div>
     </div>
-    <div class="sh-f">
+    <div class="sh-f admin-only">
       <button type="button" class="btn btn-red" id="ghSave" style="margin-left:auto">Bağlantıyı Kaydet ve Tüm Cihazlara Aktif Et</button>
     </div>
   </div>
