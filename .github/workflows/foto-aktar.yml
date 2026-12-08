@@ -1,0 +1,58 @@
+name: Eski siteden tüm ilan fotoğraflarını aktar
+
+# Bir kez çalışması yeterli. Bu dosya depoya yüklendiğinde kendiliğinden başlar;
+# gerekirse Actions sekmesinden "Run workflow" ile tekrar çalıştırılabilir
+# (aktarılmış fotoğraflar atlanır).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/foto-aktar.yml'
+      - '.github/foto-aktar/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: portfoy-yazma
+  cancel-in-progress: false
+
+jobs:
+  aktar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Görsel işleme kütüphanesini kur (sharp)
+        run: npm ci
+
+      - name: Eski siteden eksik fotoğrafları aktar
+        run: node .github/foto-aktar/aktar.mjs
+
+      - name: Sayfaları yeniden üret
+        run: node scripts/build.mjs
+
+      - name: Kaydet ve yayınla
+        run: |
+          git config user.name "Maxwell Otomatik Yayın"
+          git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+            exit 0
+          fi
+          git commit -m "Eski siteden ilan fotoğrafları aktarıldı [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            sleep 10
+          done
+          exit 1
