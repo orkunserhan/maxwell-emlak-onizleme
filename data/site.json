@@ -274,5 +274,7 @@
     }
   ],
   "medyaBase": "https://maxwell-foto.esakyurek.workers.dev/",
-  "fotoApi": "https://maxwell-foto.esakyurek.workers.dev/"
+  "fotoApi": "https://maxwell-foto.esakyurek.workers.dev/",
+  "googleTagManager": "",
+  "googleSiteVerification": ""
 }
