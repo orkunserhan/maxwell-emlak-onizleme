@@ -14,6 +14,13 @@ on:
 permissions:
   contents: write
 
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+
 concurrency:
   group: portfoy-yazma
   cancel-in-progress: false
@@ -38,6 +45,22 @@ jobs:
       - name: Eski siteden eksik fotoğrafları aktar
         run: node .github/foto-aktar/aktar.mjs
 
+      - name: Yeni fotoğrafları Cloudflare R2'ye yükle
+        # Site ilan fotoğraflarını R2'den okur; aktarılan dosyalar R2'ye de yazılmalı.
+        run: |
+          EP="https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          CC="public, max-age=31536000, immutable"
+          aws s3 sync medya/ilanlar "s3://maxwell-foto/medya/ilanlar" --endpoint-url "$EP" --only-show-errors \
+            --exclude "*" --include "*.webp" --content-type image/webp --cache-control "$CC"
+          aws s3 sync medya/ilanlar "s3://maxwell-foto/medya/ilanlar" --endpoint-url "$EP" --only-show-errors \
+            --exclude "*" --include "*.jpg" --include "*.jpeg" --content-type image/jpeg --cache-control "$CC"
+          aws s3 sync medya/ilanlar "s3://maxwell-foto/medya/ilanlar" --endpoint-url "$EP" --only-show-errors \
+            --exclude "*" --include "*.png" --content-type image/png --cache-control "$CC"
+          aws s3 ls "s3://maxwell-foto/medya/ilanlar/" --endpoint-url "$EP" --recursive | awk '{print $4}' | sed 's#^medya/ilanlar/##' | sort > /tmp/uzak.txt
+          (cd medya/ilanlar && ls -1 | sort) > /tmp/yerel.txt
+          if comm -23 /tmp/yerel.txt /tmp/uzak.txt | grep -q .; then echo "::error::R2'de eksik dosya var"; comm -23 /tmp/yerel.txt /tmp/uzak.txt; exit 1; fi
+          echo "R2 eşit: $(wc -l < /tmp/yerel.txt) dosya"
+
       - name: Sayfaları yeniden üret
         run: node scripts/build.mjs
 
@@ -50,7 +73,7 @@ jobs:
             echo "Değişiklik yok."
             exit 0
           fi
-          git commit -m "Eski siteden ilan fotoğrafları aktarıldı [skip ci]"
+          git commit -m "Eski siteden eksik ilanlar ve fotoğrafları aktarıldı [skip ci]"
           for i in 1 2 3; do
             git pull --rebase -X theirs origin main && git push && exit 0
             sleep 10
