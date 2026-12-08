@@ -275,7 +275,11 @@ select {
 .ks-seg button[aria-pressed="true"] { background: #fff; color: var(--ink, #1d1f23); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .ks-btn { border: 1px solid var(--line); background: #fff; font: inherit; font-size: 13px; color: var(--grey); padding: 7px 12px; min-height: 34px; border-radius: 999px; cursor: pointer; }
 .ks-pin { width: 30px; height: 42px; }
-@media (max-width: 640px) { .ks-map { height: 260px; } }
+@media (max-width: 640px) {
+  .ks-map { height: 260px; }
+  .fg label { flex-wrap: wrap; justify-content: flex-start; row-gap: 2px; }
+  .fg label > span { flex: 1 1 100%; font-size: 11.5px; line-height: 1.4; }
+}
 .fg.span2 { grid-column: span 2; }
 .fg.span3 { grid-column: 1 / -1; }
 .fg label { font-size: 12px; font-weight: 600; color: var(--grey); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
