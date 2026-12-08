@@ -17,7 +17,7 @@
       if (kaydir) {
         const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64;
         const y = dtTabs.getBoundingClientRect().top + scrollY - hdr;
-        if (t === 'bilgi' || scrollY > y) scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+        if (t !== 'bilgi' || scrollY > y) scrollTo({ top: Math.max(0, y), behavior: 'auto' });
       }
     };
     dtTabs.addEventListener('click', e => { const b = e.target.closest('[data-mtab]'); if (b) setTab(b.dataset.mtab, true); });

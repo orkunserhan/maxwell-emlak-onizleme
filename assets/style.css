@@ -1514,6 +1514,9 @@ a.dt-loc:hover { color: var(--ink); }
   html[data-mtab] .dt-g .dsec { border-top: 0; padding-top: 4px; margin-top: 0; }
   html[data-mtab="konum"] .konum-not { display: none; }
   html[data-mtab="konum"] .konum-h { margin-bottom: 10px; }
-  html[data-mtab="konum"] .konum-box { height: max(340px, calc(100dvh - var(--hdr-h) - 300px)); }
+  html[data-mtab="konum"] .konum-box { height: max(320px, calc(100dvh - var(--hdr-h) - 318px)); }
+  html[data-mtab="konum"] .konum-act { margin-top: 10px; }
+  html[data-mtab="konum"] .konum-tabs { top: 12px; bottom: auto; }
+  html[data-mtab] main { padding-bottom: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { .dt-tabs button[data-mtab] { transition: none; } }
