@@ -7,6 +7,25 @@
   const MEDYA_BASE = window.MEDYA_BASE || '';
   const mu = p => ((MEDYA_BASE && /^medya\/ilanlar\//.test(p)) ? MEDYA_BASE : (window.SITE_BASE || '/')) + p;
 
+  /* Mobil ilan sekmeleri: İlan Bilgileri | Açıklama | Konumu (yalnızca telefonda görünür) */
+  const dtTabs = document.querySelector('.dt-tabs');
+  if (dtTabs) {
+    const mobil = () => matchMedia('(max-width: 767px)').matches;
+    const setTab = (t, kaydir) => {
+      if (t === 'bilgi') delete document.documentElement.dataset.mtab; else document.documentElement.dataset.mtab = t;
+      dtTabs.querySelectorAll('[data-mtab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mtab === t)));
+      if (kaydir) {
+        const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64;
+        const y = dtTabs.getBoundingClientRect().top + scrollY - hdr;
+        if (t === 'bilgi' || scrollY > y) scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+      }
+    };
+    dtTabs.addEventListener('click', e => { const b = e.target.closest('[data-mtab]'); if (b) setTab(b.dataset.mtab, true); });
+    document.querySelector('.dt-loc')?.addEventListener('click', e => { if (mobil()) { e.preventDefault(); setTab('konum', true); } });
+    if (location.hash === '#konum' && mobil()) setTab('konum', false);
+    matchMedia('(max-width: 767px)').addEventListener?.('change', m => { if (!m.matches) setTab('bilgi', false); });
+  }
+
   /* Konum kutusu: Harita <-> 360° sokak görünümü */
   document.addEventListener('click', e => {
     const b = e.target.closest('.konum-tabs [data-kv]');

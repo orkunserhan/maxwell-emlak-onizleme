@@ -1479,3 +1479,41 @@ a.dt-loc:hover { color: var(--ink); }
   .dt-loc-go { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .konum-tabs button { transition: none; } }
+
+/* ==================== MOBİL İLAN SEKMELERİ: İlan Bilgileri | Açıklama | Konumu ==================== */
+.dt-tabs { display: none; }
+@media (max-width: 767px) {
+  .dt-h .fav { display: none; }
+  .dt-h { margin-bottom: 10px; }
+  .dt-tabs {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 44px; gap: 6px; align-items: center;
+    position: sticky; top: var(--hdr-h); z-index: 30;
+    margin: 0 calc(var(--pad) * -1) 14px; padding: 8px var(--pad);
+    background: rgba(255,255,255,.97); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .dt-tabs button[data-mtab] {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 44px; padding: 0 6px; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; color: var(--ink); font: 600 13.5px/1.1 var(--font); white-space: nowrap; cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .dt-tabs button[data-mtab] .i { width: 16px; height: 16px; color: var(--red); }
+  .dt-tabs button[data-mtab][aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .dt-tabs button[data-mtab="konum"][aria-pressed="true"] .i { color: #fff; }
+  .dt-tabs button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .dt-tabs .fav { position: static; width: 44px; height: 44px; box-shadow: inset 0 0 0 1px var(--line); }
+
+  /* Açıklama ve Konumu sekmelerinde yalnızca ilgili bölüm görünür */
+  html[data-mtab="aciklama"] .gal, html[data-mtab="aciklama"] .gal-m, html[data-mtab="aciklama"] .dt-mob-price,
+  html[data-mtab="aciklama"] .specbar, html[data-mtab="aciklama"] .dt-g .dsec:not(.dsec-aciklama),
+  html[data-mtab="aciklama"] .side, html[data-mtab="aciklama"] main .sec,
+  html[data-mtab="konum"] .gal, html[data-mtab="konum"] .gal-m, html[data-mtab="konum"] .dt-mob-price,
+  html[data-mtab="konum"] .specbar, html[data-mtab="konum"] .dt-g .dsec:not(.konum),
+  html[data-mtab="konum"] .side, html[data-mtab="konum"] main .sec { display: none !important; }
+  html[data-mtab] .dt-g .dsec { border-top: 0; padding-top: 4px; margin-top: 0; }
+  html[data-mtab="konum"] .konum-not { display: none; }
+  html[data-mtab="konum"] .konum-h { margin-bottom: 10px; }
+  html[data-mtab="konum"] .konum-box { height: max(340px, calc(100dvh - var(--hdr-h) - 300px)); }
+}
+@media (prefers-reduced-motion: reduce) { .dt-tabs button[data-mtab] { transition: none; } }
