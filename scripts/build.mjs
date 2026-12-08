@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208s';
+const ASSET_VER = '20261208t';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
@@ -626,6 +626,14 @@ function writeOut(relPath, html) {
             <option value="5">5+1 ve üzeri</option>
           </select>
         </label>
+        <div class="sbar-fiyat" role="group" aria-labelledby="qFiyatBaslik">
+          <span id="qFiyatBaslik">Fiyat (₺)</span>
+          <span class="fy">
+            <input type="text" id="qPmin" inputmode="numeric" autocomplete="off" placeholder="En az" aria-label="En az fiyat, TL">
+            <i aria-hidden="true">–</i>
+            <input type="text" id="qPmax" inputmode="numeric" autocomplete="off" placeholder="En çok" aria-label="En çok fiyat, TL">
+          </span>
+        </div>
         <button class="btn btn-red" type="submit">İlanları Göster</button>
       </form>
       <div class="quick-tags" aria-label="Popüler aramalar">
