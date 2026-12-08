@@ -48,13 +48,78 @@
     const el = $('#edKonumLive'); if (!el) return;
     const v = ($('#edKonum').value || '').trim();
     const k = parseKonum(v);
-    if (!v) { el.style.color = 'var(--grey)'; el.textContent = 'Boş bırakılırsa haritada semt gösterilir.'; return; }
+    if (!v) { konumOnizle(null); el.style.color = 'var(--grey)'; el.textContent = 'Boş bırakılırsa haritada semt gösterilir.'; return; }
+    konumOnizle(k);
     if (k) { el.style.color = 'var(--ok)'; el.textContent = `✓ Konum bulundu: ${k.lat}, ${k.lng} — ilan sayfasında iğneyle ve 360° sokak görünümüyle gösterilecek.`; return; }
     el.style.color = 'var(--red)';
     el.textContent = /goo\.gl|maps\.app/i.test(v)
       ? 'Kısa bağlantı okunamıyor. Bağlantıyı tarayıcıda açın ve adres çubuğundaki uzun adresi yapıştırın (ya da haritada noktaya sağ tıklayıp çıkan sayıları kopyalayın).'
       : 'Konum okunamadı. Google Haritalar uzun bağlantısını veya "40.9671, 29.0621" biçiminde enlem, boylam girin.';
   }
+
+  function konumOnizle(k) {
+    const box = $('#edKonumMap'); if (!box) return;
+    if (!k) { box.hidden = true; return; }
+    const src = `https://maps.google.com/maps?q=${k.lat},${k.lng}&z=17&hl=tr&output=embed`;
+    const f = box.querySelector('iframe');
+    if (f.getAttribute('src') !== src) f.setAttribute('src', src);
+    box.hidden = false;
+  }
+
+  /* Adres önerileri: OpenStreetMap tabanlı Photon (ücretsiz, anahtarsız), İstanbul ile sınırlı */
+  (function adresOnerileri() {
+    const inp = $('#edAdres'), list = $('#adrList');
+    if (!inp || !list) return;
+    let timer = 0, ctrl = null, items = [], active = -1;
+    const uniq = a => a.filter((x, i) => x && a.indexOf(x) === i);
+    const ist = x => /^[İI]stanbul$/i.test(String(x || '').trim());
+    const fmt = p => {
+      const sokak = p.street ? p.street + (p.housenumber ? ' No:' + p.housenumber : '') : '';
+      const yer = p.name && p.name !== p.street ? p.name : '';
+      const bas = uniq([yer, sokak]).join(', ') || p.name || '';
+      const mah = String(p.locality || (!ist(p.district) ? p.district : '') || '').replace(/\s+Mahallesi$/i, '');
+      const ilce = [p.county, p.district, p.city].find(x => x && !ist(x) && x.replace(/\s+Mahallesi$/i, '') !== mah) || '';
+      const bolge = uniq([mah && (p.locality ? mah + ' Mah.' : mah), ilce, 'İstanbul']).join(', ');
+      const kisa = uniq([sokak || p.name, mah, ilce]).join(', ');
+      return { bas, bolge, kisa };
+    };
+    const kapat = () => { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); active = -1; };
+    const ciz = () => {
+      if (!items.length) { list.innerHTML = '<li class="adr-bos">Sonuç bulunamadı. Daha kısa yazmayı deneyin (örn. "Bağdat Caddesi 350").</li>'; }
+      else list.innerHTML = items.map((it, i) => `<li role="option" id="adr${i}" data-i="${i}" aria-selected="${i === active}"><b>${esc(it.f.bas)}</b><small>${esc(it.f.bolge)}</small></li>`).join('');
+      list.hidden = false; inp.setAttribute('aria-expanded', 'true');
+    };
+    const sec = i => {
+      const it = items[i]; if (!it) return;
+      inp.value = it.f.kisa;
+      $('#edKonum').value = `${it.lat}, ${it.lng}`;
+      konumYardim(); kapat();
+    };
+    inp.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = inp.value.trim();
+      if (q.length < 3) { kapat(); return; }
+      timer = setTimeout(async () => {
+        try {
+          if (ctrl) ctrl.abort(); ctrl = new AbortController();
+          const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=40.97&lon=29.06&bbox=28.4,40.75,29.6,41.35`, { signal: ctrl.signal });
+          const j = await r.json();
+          const seen = new Set();
+          items = (j.features || []).map(f => ({ f: fmt(f.properties || {}), lat: +f.geometry.coordinates[1].toFixed(6), lng: +f.geometry.coordinates[0].toFixed(6) }))
+            .filter(it => { const k = it.f.bas + '|' + it.f.bolge; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
+          active = -1; ciz();
+        } catch (e) { if (e.name !== 'AbortError') kapat(); }
+      }, 320);
+    });
+    inp.addEventListener('keydown', e => {
+      if (list.hidden || !items.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; ciz(); inp.setAttribute('aria-activedescendant', 'adr' + active); }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); sec(active); }
+      else if (e.key === 'Escape') kapat();
+    });
+    list.addEventListener('mousedown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); sec(+li.dataset.i); } });
+    inp.addEventListener('blur', () => setTimeout(kapat, 150));
+  })();
 
   const PARA_SEMBOL = { TRY: '₺', USD: '$', EUR: '€' };
   const PARA_AD = { TRY: 'TL', USD: 'Dolar', EUR: 'Euro' };
