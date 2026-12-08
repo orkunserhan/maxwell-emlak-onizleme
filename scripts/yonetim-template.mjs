@@ -268,6 +268,9 @@ select {
 .fg textarea { min-height: 150px; resize: vertical; line-height: 1.65; }
 .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--ink); }
 .price-live { font-size: 12px; font-weight: 600; color: var(--ok); min-height: 18px; }
+.price-row { display: flex; gap: 8px; }
+.price-row input { flex: 1; min-width: 0; }
+.price-row select { flex: none; width: 110px; }
 
 .checks { display: flex; gap: 14px; flex-wrap: wrap; padding-top: 4px; }
 .checks label { display: inline-flex; align-items: flex-start; gap: 8px; font-size: 14px; cursor: pointer; line-height: 1.4; }
@@ -543,8 +546,8 @@ body[data-role="editor"] .admin-only { display: none !important; }
           <div class="qual-bar">
             <span>Fotoğrafa dokunarak netliği tam ekran inceleyebilirsiniz.</span>
             <div class="qual-pills" id="qualPills" role="group" aria-label="Fotoğraf yükleme kalitesi">
-              <button type="button" data-qmode="hd" class="active">✨ Ultra Net Vitrin HD (1920p)</button>
-              <button type="button" data-qmode="fast">⚡ Hızlı (1440p)</button>
+              <button type="button" data-qmode="hd" class="active">✨ Vitrin HD (1600p)</button>
+              <button type="button" data-qmode="fast">⚡ Hızlı (1280p)</button>
             </div>
           </div>
           <label class="upload-zone" id="uploadZone">
@@ -571,8 +574,11 @@ body[data-role="editor"] .admin-only { display: none !important; }
               <input type="text" id="edBaslik" placeholder="Örn: Caddebostan Sahilde Deniz Manzaralı 4+1 Daire">
             </div>
             <div class="fg">
-              <label for="edFiyat">Fiyat (₺)</label>
-              <input type="number" id="edFiyat" inputmode="numeric" step="5000" placeholder="23500000">
+              <label for="edFiyat">Fiyat</label>
+              <div class="price-row">
+                <input type="number" id="edFiyat" inputmode="numeric" step="1000" placeholder="23500000">
+                <select id="edParaBirimi" aria-label="Para birimi"><option value="TRY">₺ TL</option><option value="USD">$ Dolar</option><option value="EUR">€ Euro</option></select>
+              </div>
               <div class="price-live" id="edPriceLive"></div>
             </div>
             <div class="fg"><label for="edSemt">Semt / Mahalle</label><input type="text" id="edSemt" list="semtDatalist"></div>

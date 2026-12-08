@@ -14,11 +14,31 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261207e';
+const ASSET_VER = '20261208a';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
 const mediaMetaPath = path.join(ROOT, 'data', 'medya-meta.json');
+
+/* Para birimi: ilanlar TRY, USD veya EUR girilebilir. Fiyat filtresi/sıralaması için
+   TL karşılığı derleme anında TCMB günlük kurundan hesaplanır (erişilemezse site.json > kurlar). */
+const PARA = { TRY: '₺', USD: '$', EUR: '€' };
+const KUR = { TRY: 1, USD: Number(site.kurlar?.USD) || 0, EUR: Number(site.kurlar?.EUR) || 0 };
+try {
+  const r = await fetch('https://www.tcmb.gov.tr/kurlar/today.xml', { signal: AbortSignal.timeout(6000) });
+  if (r.ok) {
+    const xml = await r.text();
+    for (const c of ['USD', 'EUR']) {
+      const m = xml.match(new RegExp(`Kod="${c}"[\\s\\S]*?<ForexSelling>([\\d.]+)</ForexSelling>`));
+      if (m && +m[1] > 0) KUR[c] = +m[1];
+    }
+  }
+} catch { /* çevrimdışı derleme: site.json kurları kullanılır */ }
+const curOf = o => (PARA[o?.paraBirimi] ? o.paraBirimi : 'TRY');
+const fiyatTL = o => {
+  const k = KUR[curOf(o)];
+  return o?.fiyat && k ? Math.round(o.fiyat * k) : null;
+};
 const mediaMeta = JSON.parse(fs.readFileSync(mediaMetaPath, 'utf8'));
 
 /* ==================== 0. ORPHAN MEDIA GARBAGE COLLECTION ==================== */
@@ -66,7 +86,7 @@ if (OUT_DIR === ROOT) {
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmtPrice = n => n ? Number(n).toLocaleString('tr-TR') + ' ₺' : 'Fiyat sorunuz';
+const fmtPrice = (n, cur = 'TRY') => n ? Number(n).toLocaleString('tr-TR') + ' ' + (PARA[cur] || '₺') : 'Fiyat sorunuz';
 const fmtTelClean = t => String(t || '').replace(/\D/g, '').replace(/^0/, '90');
 const fmtTelPretty = t => {
   const c = fmtTelClean(t);
@@ -188,7 +208,7 @@ function renderCardStatic(o) {
     </div>
     <div class="card-b">
       <div>
-        <p class="card-pr">${isClosed(o) ? esc(o.durum) : esc(fmtPrice(o.fiyat)) + (o.durum === 'Kiralık' ? ' <small>/ ay</small>' : '')}</p>
+        <p class="card-pr">${isClosed(o) ? esc(o.durum) : esc(fmtPrice(o.fiyat, curOf(o))) + (o.durum === 'Kiralık' ? ' <small>/ ay</small>' : '')}</p>
         <h3 class="card-t">${esc(o.baslik)}</h3>
         <p class="card-m">${metaParts.map(p => esc(p)).join('<i></i>')}</p>
       </div>
@@ -407,7 +427,7 @@ function writeOut(relPath, html) {
     m: o.semt,
     o: o.oda,
     n: o.netM2 || o.brutM2 || '',
-    p: fmtPrice(o.fiyat) + (o.durum === 'Kiralık' ? ' / ay' : ''),
+    p: fmtPrice(o.fiyat, curOf(o)) + (o.durum === 'Kiralık' ? ' / ay' : ''),
     img: getThumb(o.kapak).src,
     s: [
       o.baslik, o.semt, o.ilce, o.tip, o.durum, o.oda, o.danisman, o.aciklama,
@@ -660,6 +680,8 @@ function writeOut(relPath, html) {
       tip: o.tip,
       baslik: o.baslik,
       fiyat: o.fiyat,
+      paraBirimi: curOf(o),
+      fiyatTL: fiyatTL(o),
       ilce: o.ilce,
       semt: o.semt,
       oda: o.oda,
@@ -780,7 +802,7 @@ for (const o of ilanlar) {
   if (o.durum === 'Taslak') continue;
   const relCanon = `ilan/${o.slug}/`;
   const pageUrl = fullUrl(relCanon);
-  const priceStr = fmtPrice(o.fiyat);
+  const priceStr = fmtPrice(o.fiyat, curOf(o));
 
   if (isClosed(o)) {
     const sim = activeListings.filter(x => x.kapak && (x.semt === o.semt || x.oda === o.oda)).slice(0, 3);
@@ -869,7 +891,7 @@ for (const o of ilanlar) {
       offers: {
         '@type': 'Offer',
         price: o.fiyat,
-        priceCurrency: 'TRY',
+        priceCurrency: curOf(o),
         availability: 'https://schema.org/InStock'
       }
     },
@@ -1035,6 +1057,7 @@ for (const o of ilanlar) {
       tip: o.tip,
       baslik: o.baslik,
       fiyat: o.fiyat,
+      paraBirimi: curOf(o),
       semt: o.semt,
       ilce: o.ilce,
       oda: o.oda,
