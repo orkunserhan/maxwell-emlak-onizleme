@@ -15,7 +15,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208x';
+const ASSET_VER = '20261208y';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
@@ -559,8 +559,9 @@ function writeOut(relPath, html) {
         addressCountry: 'TR'
       },
       geo: { '@type': 'GeoCoordinates', latitude: site.adres.lat, longitude: site.adres.lng },
-      sameAs: [site.sosyal.instagram, site.sosyal.sahibinden],
-      hasMap: site.adres.yolTarifiUrl,
+      sameAs: [site.sosyal.instagram, site.sosyal.sahibinden, site.googleProfil && site.googleProfil.url].filter(Boolean),
+      hasMap: (site.googleProfil && site.googleProfil.url) || site.adres.yolTarifiUrl,
+      openingHoursSpecification: (site.calismaSaatleri || []).map(c => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: c.gunler, opens: c.acilis, closes: c.kapanis })),
       areaServed: ['Bağdat Caddesi', 'Caddebostan', 'Suadiye', 'Erenköy', 'Göztepe', 'Şaşkınbakkal', 'Bostancı', 'Feneryolu', 'Fenerbahçe', 'Moda', 'Kadıköy'].map(n => ({ '@type': 'Place', name: `${n}, İstanbul` })),
       knowsAbout: site.hakkimizda.hizmetler
     },
@@ -663,6 +664,7 @@ function writeOut(relPath, html) {
       <div><b>${forSaleListings.length}</b><span>satılık ilan</span></div>
       <div><b>${forRentListings.length}</b><span>kiralık ilan</span></div>
       <div><b>${site.danismanlar.length}</b><span>danışman</span></div>
+      ${site.googleProfil ? `<div><a class="stat-g" href="${esc(site.googleProfil.url)}" target="_blank" rel="noopener"><b>${String(site.googleProfil.puan).replace('.', ',')}<i aria-hidden="true">★</i></b><span>Google'da ${esc(site.googleProfil.yorumSayisi)} yorum</span></a></div>` : ''}
     </div>
   </div>
 </section>
@@ -1611,6 +1613,8 @@ function semtSayfasi({ ad, ilce, rel, ls, baslikH1, title, giris, not, geo, koms
         <div><dt>Instagram</dt><dd><a href="${esc(site.sosyal.instagram)}" target="_blank" rel="noopener">${esc(site.sosyal.instagramKullanici)}</a></dd></div>
         <div><dt>Kurumsal Mağaza</dt><dd><a href="${esc(site.sosyal.sahibinden)}" target="_blank" rel="noopener">sahibinden.com</a></dd></div>
         <div><dt>Yetki Belgesi</dt><dd>No: ${esc(site.yetkiBelgeNo)}</dd></div>
+        ${(site.calismaSaatleri || []).length ? `<div><dt>Çalışma saatleri</dt><dd>${site.calismaSaatleri.map(c => `${esc(c.gun)}: ${esc(c.saat)}`).join('<br>')}</dd></div>` : ''}
+        ${site.googleProfil ? `<div><dt>Google yorumları</dt><dd><a href="${esc(site.googleProfil.url)}" target="_blank" rel="noopener">${String(site.googleProfil.puan).replace('.', ',')} ★ · ${esc(site.googleProfil.yorumSayisi)} yorum</a></dd></div>` : ''}
       </dl>
       <div class="ct-b">
         <a class="btn btn-wa" href="${esc(waMsg)}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp</a>
@@ -1721,7 +1725,7 @@ if (isProd) {
 - Adres: ${site.adres.sokak}, ${site.adres.mahalle}, ${site.adres.ilce} / ${site.adres.il} ${site.adres.postaKodu}
 - Telefon / WhatsApp: ${site.telefonGosterim}
 - E-posta: ${site.eposta}
-- Hizmetler: ${site.hakkimizda.hizmetler.join('; ')}
+${(site.calismaSaatleri || []).length ? `- Çalışma saatleri: ${site.calismaSaatleri.map(c => `${c.gun} ${c.saat}`).join('; ')}\n` : ''}${site.googleProfil ? `- Google İşletme Profili: ${site.googleProfil.url} (${site.googleProfil.puan} puan, ${site.googleProfil.yorumSayisi} yorum)\n` : ''}- Hizmetler: ${site.hakkimizda.hizmetler.join('; ')}
 - sahibinden.com mağazası: ${site.sosyal.sahibinden}
 - Instagram: ${site.sosyal.instagram}
 
