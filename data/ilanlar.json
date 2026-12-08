@@ -95,7 +95,7 @@
     "sahileMesafeM": null,
     "tarih": "2026-12-06",
     "danisman": "Serdar Yaşar Şapoğlu",
-    "danismanTel": "05335673720",
+    "danismanTel": "+905335673720",
     "fotograflar": [
       "medya/ilanlar/1796569331_662.webp",
       "medya/ilanlar/1796569331_406.webp",
@@ -123,7 +123,11 @@
     "aidat": null,
     "aciklama": "Caddebostan sahil parselinde, 1 yaşındaki binanın 8. katında yer alan 4+2 dubleks daire hiç kullanılmamış durumda. 240 m² net kullanım alanına sahip dairede 3 banyo ve ayrı bir misafir wc’si bulunuyor. Bina asansörü dubleksin üst katına da çıkıyor.\n\nDetaylı bilgi ve daireyi görmek için bizimle iletişime geçebilirsiniz.",
     "sira": 3,
-    "kapak": "medya/ilanlar/1796569331_662.webp"
+    "kapak": "medya/ilanlar/1796569331_662.webp",
+    "konum": {
+      "lat": 40.968424,
+      "lng": 29.060969
+    }
   },
   {
     "sira": 4,
