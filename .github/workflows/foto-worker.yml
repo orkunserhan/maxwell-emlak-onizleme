@@ -1,0 +1,28 @@
+name: Fotoğraf sunucusunu (Cloudflare Worker) yayınla
+
+# foto-worker/ klasörü değiştiğinde ya da elle başlatıldığında Worker'ı Cloudflare'e yükler.
+# Gerekli depo sırları: CLOUDFLARE_API_TOKEN (Edit Cloudflare Workers şablonu), R2_ACCOUNT_ID
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'foto-worker/**'
+
+permissions:
+  contents: read
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Worker'ı yayınla
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.R2_ACCOUNT_ID }}
+          workingDirectory: foto-worker
