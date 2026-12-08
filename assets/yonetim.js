@@ -501,7 +501,7 @@
 
   function resetDraftChanges() {
     if (!INITIAL_SNAPSHOT) return;
-    LISTINGS = JSON.parse(INITIAL_SNAPSHOT.listings);
+    LISTINGS = anahtarla(JSON.parse(INITIAL_SNAPSHOT.listings));
     MEDIA_META = JSON.parse(INITIAL_SNAPSHOT.meta);
     pendingBlobs.clear();
     changeCount = 0;
@@ -525,13 +525,19 @@
     return mu(sm);
   }
 
+  // Her ilana, panelin açıldığı andaki adresi (slug) gizli anahtar olarak eklenir (__k, dosyaya yazılmaz).
+  // Yayında bu anahtarla "bu panelde ne değişti" bulunur ve yalnızca o değişiklikler depodaki en güncel listeye işlenir.
+  const temizJSON = v => JSON.stringify(v, (k, x) => (k === '__k' ? undefined : x));
+  const anahtarla = list => { (list || []).forEach(o => { if (o && o.slug) o.__k = o.slug; }); return list; };
+
   function syncBaselineFromState(listings, meta) {
     LISTINGS = listings;
     MEDIA_META = meta;
     INITIAL_SNAPSHOT = {
-      listings: JSON.stringify(LISTINGS),
+      listings: temizJSON(LISTINGS),
       meta: JSON.stringify(MEDIA_META)
     };
+    anahtarla(LISTINGS);
     initialRepoMediaFiles = new Set();
     for (const [k, v] of Object.entries(MEDIA_META)) {
       if (k.startsWith('medya/ilanlar/')) {
@@ -1650,6 +1656,35 @@
     setTimeout(() => badge.classList.remove('on'), 8000);
   }
 
+  // Üç yollu birleştirme: açılıştaki kopya (INITIAL_SNAPSHOT) + bu paneldeki hâl (LISTINGS) + depodaki en güncel hâl (uzak)
+  function portfoyBirlestir(uzak, uzakMeta) {
+    const acilis = JSON.parse(INITIAL_SNAPSHOT.listings);
+    // Karşılaştırmada sıra numarası (sira) yok sayılır: yeni ilan eklenince tüm sıralar kayar, bu "değişiklik" sayılmaz
+    const ozet = o => JSON.stringify(o, (k, x) => (k === '__k' || k === 'sira' ? undefined : x));
+    const acilisJson = new Map(acilis.map(o => [o.slug, ozet(o)]));
+    const uzakBy = new Map(uzak.map(o => [o.slug, o]));
+    const yereldeKalan = new Set(LISTINGS.map(o => o.__k).filter(Boolean));
+    const sonuc = [];
+    for (const o of LISTINGS) {
+      if (!o.__k) { sonuc.push(o); continue; }                                  // bu panelde eklendi
+      if (ozet(o) !== acilisJson.get(o.__k)) { sonuc.push(o); continue; }   // bu panelde değiştirildi: bu hâli geçerli
+      const u = uzakBy.get(o.__k);
+      if (u) sonuc.push(u);                                                     // değişmedi: depodaki güncel hâli al
+      // depoda yoksa başka yerden silinmiş: eklenmez
+    }
+    // Başka yerden eklenmiş ilanlar, depodaki sıralarıyla eklenir
+    uzak.forEach((u, i) => {
+      if (acilisJson.has(u.slug) || yereldeKalan.has(u.slug) || sonuc.some(x => x.slug === u.slug)) return;
+      sonuc.splice(Math.min(i, sonuc.length), 0, u);
+    });
+    sonuc.forEach((o, i) => { o.sira = i + 1; });
+    const acilisMeta = JSON.parse(INITIAL_SNAPSHOT.meta);
+    const meta = { ...uzakMeta };
+    for (const [k, v] of Object.entries(MEDIA_META)) if (JSON.stringify(v) !== JSON.stringify(acilisMeta[k])) meta[k] = v;
+    for (const k of Object.keys(acilisMeta)) if (!(k in MEDIA_META)) delete meta[k];
+    return { ilanlar: sonuc, meta };
+  }
+
   async function publishToGitHub() {
     if (!currentUser) return;
     let cfg = loadGH();
@@ -1691,6 +1726,19 @@
       const commitRes = await fetch(`${apiBase}/git/commits/${baseCommitSha}`, { headers });
       const commitData = await commitRes.json();
       const baseTreeSha = commitData.tree.sha;
+
+      // Panel açıldıktan sonra depoya başka bir yerden (başka cihaz, otomatik aktarım) yazılmış olabilir.
+      // Tüm listeyi üstüne yazmak yerine yalnızca bu panelde yapılan değişiklikler en güncel veriye işlenir.
+      setProgressUI(true, 12, 'Güncel portföy ile birleştiriliyor...');
+      const uzakOku = async p => {
+        const r = await fetch(`${apiBase}/contents/${p}?ref=${baseCommitSha}`, { headers: { ...headers, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
+        if (!r.ok) throw new Error(`Güncel portföy okunamadı (${r.status})`);
+        return JSON.parse(await r.text());
+      };
+      const [uzakIlan, uzakMeta] = await Promise.all([uzakOku('data/ilanlar.json'), uzakOku('data/medya-meta.json')]);
+      const birlesik = portfoyBirlestir(uzakIlan, uzakMeta);
+      LISTINGS = birlesik.ilanlar;
+      MEDIA_META = birlesik.meta;
 
       setProgressUI(true, 16, 'Depo dosya ağacı kontrol ediliyor...');
       const treeListRes = await fetch(`${apiBase}/git/trees/${baseTreeSha}?recursive=1`, { headers });
@@ -1765,7 +1813,7 @@
       // 3. Commit updated data/ilanlar.json and data/medya-meta.json in parallel
       setProgressUI(true, 86, 'Portföy ve SEO rotaları kaydediliyor...');
       const dataBlobs = await Promise.all([
-        ['data/ilanlar.json', JSON.stringify(LISTINGS, null, 2) + '\n'],
+        ['data/ilanlar.json', JSON.stringify(LISTINGS, (k, x) => (k === '__k' ? undefined : x), 2) + '\n'],
         ['data/medya-meta.json', JSON.stringify(MEDIA_META, null, 2) + '\n']
       ].map(async ([p, contentStr]) => {
         const bRes = await fetch(`${apiBase}/git/blobs`, {
@@ -1799,7 +1847,7 @@
         method: 'PATCH', headers,
         body: JSON.stringify({ sha: cData.sha })
       });
-      if (!uRes.ok) throw new Error('Dal güncellenemedi.');
+      if (!uRes.ok) throw new Error('Bu sırada başka bir yayın kaydedildi. Lütfen "Yayına Al" düğmesine tekrar basın; değişiklikleriniz korunuyor.');
 
       // Yayın kaydedildikten sonra artık kullanılmayan fotoğrafları R2'den de sil (başarısızlık yayını etkilemez)
       if (FOTO_API) {
