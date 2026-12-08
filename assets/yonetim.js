@@ -346,7 +346,20 @@
     }
   }
 
-  const DURUMLAR = ['Satılık', 'Projeden', 'Kiralık', 'Satıldı', 'Kiralandı', 'Taslak'];
+  const DURUMLAR = ['Satılık', 'Projeden', 'Kiralık', 'Satıldı', 'Kiralandı', 'Pasif', 'Taslak'];
+  // İlan yaşam döngüsü kuralları (otomatik temizlik her gece GitHub üzerinde çalışır: .github/workflows/temizlik.yml)
+  const PASIF_GUN = 10;   // Pasif ilan bu kadar gün sonra fotoğraflarıyla birlikte silinir
+  const ARSIV_GUN = 180;  // Satıldı / Kiralandı ilan bu kadar gün arşivde kalır, sonra silinir
+  const bugunISO = () => new Date().toLocaleDateString('sv-SE');
+  const gunGecti = d => Math.floor((Date.now() - new Date(String(d) + 'T00:00:00').getTime()) / 864e5);
+  const kalanGun = (d, sinir) => Math.max(0, sinir - (d ? gunGecti(d) : 0));
+  const tarihTR = (d, ekGun) => { const t = new Date(String(d || bugunISO()) + 'T00:00:00'); t.setDate(t.getDate() + ekGun); return t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  const DURUM_NOTU = {
+    'Pasif': `İlan siteden hemen kaldırılır, kimse göremez. ${PASIF_GUN} gün içinde "Aktife Al" ile aynen geri getirebilirsiniz; ${PASIF_GUN} gün sonra ilan ve fotoğrafları sistemden otomatik silinir.`,
+    'Satıldı': `İlan sitede "Satıldı" etiketiyle arşive geçer; iletişim düğmeleri kalkar, yalnızca kapak fotoğrafı kalır, diğer fotoğraflar silinir. ${ARSIV_GUN / 30} ay sonra arşivden otomatik kaldırılır.`,
+    'Kiralandı': `İlan sitede "Kiralandı" etiketiyle arşive geçer; iletişim düğmeleri kalkar, yalnızca kapak fotoğrafı kalır, diğer fotoğraflar silinir. ${ARSIV_GUN / 30} ay sonra arşivden otomatik kaldırılır.`,
+    'Taslak': 'Taslak ilan sitede görünmez ve silinmez; hazır olduğunda durumunu Satılık / Kiralık yapıp yayına alın.'
+  };
   const isClosedStatus = d => d === 'Satıldı' || d === 'Kiralandı';
   const isActiveStatus = d => d === 'Satılık' || d === 'Projeden' || d === 'Kiralık';
 
@@ -613,6 +626,7 @@
       ['Projeden', 'Projeden', cnt(o => o.durum === 'Projeden')],
       ['Kiralık', 'Kiralık', cnt(o => o.durum === 'Kiralık')],
       ['SOLD', 'Satıldı · Arşiv', cnt(o => isClosedStatus(o.durum))],
+      ['Pasif', '⏸ Pasif', cnt(o => o.durum === 'Pasif')],
       ['Taslak', 'Taslak', cnt(o => o.durum === 'Taslak')],
       ['ALL', 'Tümü', LISTINGS.length]
     ];
@@ -669,12 +683,16 @@
       const stCls = o.durum === 'Kiralık' ? 'kir' : isClosedStatus(o.durum) ? 'sold' : '';
       const active = isActiveStatus(o.durum);
       const soldBtnLabel = o.durum === 'Kiralık' ? '✓ Kiralandı Yap' : '✓ Satıldı Yap';
-      const liveHref = o.slug && o.durum !== 'Taslak' ? `${BASE}ilan/${encodeURIComponent(o.slug)}/` : '';
-      return `<article class="item" data-idx="${idx}">
+      const liveHref = o.slug && o.durum !== 'Taslak' && o.durum !== 'Pasif' ? `${BASE}ilan/${encodeURIComponent(o.slug)}/` : '';
+      const pasif = o.durum === 'Pasif';
+      const omurNotu = pasif
+        ? `<p class="item-not uyari">⏸ Pasif · ${kalanGun(o.pasifTarihi, PASIF_GUN)} gün sonra otomatik silinecek</p>`
+        : isClosedStatus(o.durum) ? `<p class="item-not">Arşivde · ${tarihTR(o.kapanisTarihi, ARSIV_GUN)} tarihinde kaldırılacak</p>` : '';
+      return `<article class="item${pasif ? ' is-pasif' : ''}" data-idx="${idx}">
         <div class="item-main" data-open="${idx}">
           <div class="item-ph">
             ${u ? `<img src="${esc(u)}" loading="lazy" alt="">` : '<span class="empty-ph">Fotoğraf yok</span>'}
-            <span class="st-pill ${stCls}">${esc(o.durum)}</span>
+            <span class="st-pill ${stCls}${pasif ? ' pasif' : ''}">${esc(o.durum)}</span>
             ${o.oneCikan && active ? '<span class="st-pill vit">★ Vitrin</span>' : ''}
             ${o.firsat && active ? `<span class="st-pill vit" style="background:#FFC83D;color:#1D1F23${o.oneCikan ? ';top:42px' : ''}">★ Fırsat</span>` : ''}
             ${liveHref ? `<a class="live-lnk" href="${esc(liveHref)}" target="_blank" rel="noopener" data-live title="Sitedeki sayfasını aç">Sayfa ↗</a>` : ''}
@@ -686,13 +704,15 @@
             </div>
             <h3 class="item-t">${esc(o.baslik)}</h3>
             <p class="item-m">${esc(o.semt)}${o.oda ? ' · ' + esc(o.oda) : ''}${o.netM2 ? ' · ' + o.netM2 + ' m²' : ''} · ${esc(o.danisman)}</p>
+            ${omurNotu}
           </div>
         </div>
         <div class="item-acts">
           <button type="button" data-qact="edit" data-idx="${idx}">Düzenle</button>
           ${active
             ? `<button type="button" class="qa-sold" data-qact="sold" data-idx="${idx}">${soldBtnLabel}</button>`
-            : `<button type="button" class="qa-reopen" data-qact="reopen" data-idx="${idx}">↺ Yayına Al</button>`}
+            : `<button type="button" class="qa-reopen" data-qact="reopen" data-idx="${idx}">↺ ${pasif ? 'Aktife Al' : 'Yayına Al'}</button>`}
+          ${active ? `<button type="button" class="qa-pasif" data-qact="pasif" data-idx="${idx}" title="İlanı geçici olarak siteden kaldır">⏸ Pasife Al</button>` : ''}
           <button type="button" class="qa-pdf" data-qact="pdf" data-idx="${idx}" title="Kurumsal A4 PDF Broşür İndir">PDF</button>
           <button type="button" class="qa-del" data-qact="del" data-idx="${idx}" aria-label="İlanı sil">Sil</button>
         </div>
@@ -714,6 +734,7 @@
       if (act === 'edit') return openEditor(idx);
       if (act === 'sold') return quickMarkSold(idx);
       if (act === 'reopen') return quickReopen(idx);
+      if (act === 'pasif') return quickPasif(idx);
       if (act === 'pdf') return triggerListingBrochure(LISTINGS[idx], qbtn);
       if (act === 'del') return confirmDeleteListing(idx);
       return;
@@ -806,23 +827,53 @@
     const o = LISTINGS[idx];
     if (!o) return;
     const targetStatus = o.durum === 'Kiralık' ? 'Kiralandı' : 'Satıldı';
-    o.durum = targetStatus;
-    delete o.firsat;
-    const trimmed = trimSoldGallery(o);
-    markDirty();
-    renderFilterTabs();
-    renderList();
-    showToast(`"${o.baslik}" ${targetStatus} arşivine alındı${trimmed > 0 ? ` (${trimmed} ek galeri fotoğrafı temizlenecek)` : ''}.`);
+    askConfirm(
+      `İlanı "${targetStatus}" Yap`,
+      `"${o.baslik}" — ${DURUM_NOTU[targetStatus]}`,
+      `Evet, ${targetStatus} Yap`,
+      () => {
+        o.durum = targetStatus;
+        o.kapanisTarihi = bugunISO();
+        delete o.firsat; delete o.pasifTarihi; delete o.oncekiDurum;
+        const trimmed = trimSoldGallery(o);
+        markDirty();
+        renderFilterTabs();
+        renderList();
+        showToast(`"${o.baslik}" ${targetStatus} arşivine alındı${trimmed > 0 ? ` (${trimmed} ek galeri fotoğrafı temizlenecek)` : ''}. "Yayına Al" ile siteye uygulayın.`);
+      }
+    );
+  }
+
+  function quickPasif(idx) {
+    const o = LISTINGS[idx];
+    if (!o || !isActiveStatus(o.durum)) return;
+    askConfirm(
+      'İlanı Pasife Al',
+      `"${o.baslik}" — ${DURUM_NOTU.Pasif} (Silinme tarihi: ${tarihTR(bugunISO(), PASIF_GUN)})`,
+      'Evet, Pasife Al',
+      () => {
+        o.oncekiDurum = o.durum;
+        o.durum = 'Pasif';
+        o.pasifTarihi = bugunISO();
+        o.oneCikan = false;
+        delete o.firsat;
+        markDirty();
+        renderFilterTabs();
+        renderList();
+        showToast(`"${o.baslik}" pasife alındı. "Yayına Al" ile siteden kaldırılır; ${PASIF_GUN} gün içinde geri alabilirsiniz.`);
+      }
+    );
   }
 
   function quickReopen(idx) {
     const o = LISTINGS[idx];
     if (!o) return;
-    o.durum = o.durum === 'Kiralandı' ? 'Kiralık' : 'Satılık';
+    o.durum = o.durum === 'Pasif' ? (isActiveStatus(o.oncekiDurum) ? o.oncekiDurum : 'Satılık') : o.durum === 'Kiralandı' ? 'Kiralık' : 'Satılık';
+    delete o.pasifTarihi; delete o.oncekiDurum; delete o.kapanisTarihi;
     markDirty();
     renderFilterTabs();
     renderList();
-    showToast(`"${o.baslik}" tekrar aktif portföye alındı.`);
+    showToast(`"${o.baslik}" tekrar aktif portföye alındı. "Yayına Al" ile sitede görünür.`);
   }
 
   function confirmDeleteListing(idx, fromModal) {
@@ -831,7 +882,7 @@
     const fCnt = o.fotograflar ? o.fotograflar.length : 0;
     askConfirm(
       'İlanı Kalıcı Olarak Sil',
-      `"${o.baslik}" ilanı, sayfa rotası (/ilan/${o.slug}/) ve ${fCnt} fotoğrafı yayına aldığınızda sunucudan tamamen silinecek. Onaylıyor musunuz?`,
+      `"${o.baslik}" ilanı, sayfası ve ${fCnt} fotoğrafı yayına aldığınızda sunucudan tamamen silinir; bu işlem geri alınamaz. Yanlış girilmiş ilanlar içindir. İlanı yalnızca geçici olarak kaldırmak istiyorsanız "Pasife Al"ı kullanın (${PASIF_GUN} gün içinde geri getirilebilir).`,
       'Kalıcı Olarak Sil',
       () => {
         LISTINGS.splice(idx, 1);
@@ -1203,12 +1254,14 @@
     $('#edDurumPills').innerHTML = DURUMLAR.map(d =>
       `<button type="button" data-d="${esc(d)}" class="${draftDurum === d ? 'active' : ''}">${esc(d)}</button>`
     ).join('');
+    const not = $('#edDurumNot');
+    if (not) { const t = DURUM_NOTU[draftDurum] || ''; not.textContent = t; not.hidden = !t; not.classList.toggle('uyari', draftDurum === 'Pasif'); }
   }
   $('#edDurumPills').addEventListener('click', e => {
     const b = e.target.closest('button[data-d]');
     if (!b) return;
     draftDurum = b.dataset.d;
-    if (isClosedStatus(draftDurum)) { $('#edVitrin').checked = false; if ($('#edFirsat')) $('#edFirsat').checked = false; }
+    if (isClosedStatus(draftDurum) || draftDurum === 'Pasif') { $('#edVitrin').checked = false; if ($('#edFirsat')) $('#edFirsat').checked = false; }
     renderDurumPills();
   });
 
@@ -1315,7 +1368,7 @@
 
     const liveBtn = $('#edViewLive');
     if (liveBtn) {
-      if (!isNew && o.slug && o.durum !== 'Taslak') {
+      if (!isNew && o.slug && o.durum !== 'Taslak' && o.durum !== 'Pasif') {
         liveBtn.href = `${BASE}ilan/${encodeURIComponent(o.slug)}/`;
         liveBtn.style.display = '';
       } else {
@@ -1425,8 +1478,8 @@
       seoAciklama: $('#edSeoDesc').value.trim() || undefined,
       durum: draftDurum,
       tip: $('#edTip').value,
-      oneCikan: isClosedStatus(draftDurum) ? false : $('#edVitrin').checked,
-      firsat: (!isClosedStatus(draftDurum) && $('#edFirsat')?.checked) || undefined,
+      oneCikan: isActiveStatus(draftDurum) ? $('#edVitrin').checked : false,
+      firsat: (isActiveStatus(draftDurum) && $('#edFirsat')?.checked) || undefined,
       baslik,
       orijinalBaslik: existing?.orijinalBaslik || baslik,
       fiyat: rakam('#edFiyat') || 0,
@@ -1459,6 +1512,14 @@
       kapak: finalPhotos[0] || '',
       fotograflar: finalPhotos
     };
+    // Yaşam döngüsü tarihleri: pasife alınma ve satılma/kiralanma günü (otomatik temizlik bunlara bakar)
+    const oncekiD = existing?.durum;
+    if (draftDurum === 'Pasif') {
+      updated.pasifTarihi = (oncekiD === 'Pasif' && existing.pasifTarihi) || bugunISO();
+      updated.oncekiDurum = isActiveStatus(oncekiD) ? oncekiD : (existing?.oncekiDurum || 'Satılık');
+    } else { delete updated.pasifTarihi; delete updated.oncekiDurum; }
+    if (isClosedStatus(draftDurum)) updated.kapanisTarihi = (isClosedStatus(oncekiD) && existing.kapanisTarihi) || bugunISO();
+    else delete updated.kapanisTarihi;
 
     if (editingIdx >= 0) LISTINGS[editingIdx] = updated;
     else {
