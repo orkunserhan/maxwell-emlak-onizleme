@@ -259,7 +259,7 @@
     ctx.fillStyle = '#E62236';
     ctx.fillText(badgeTxt, PAD + 16, 1077);
 
-    const priceStr = item.fiyat ? Number(item.fiyat).toLocaleString('tr-TR') + ' ₺' : 'Fiyat Sorunuz';
+    const priceStr = item.fiyat ? Number(item.fiyat).toLocaleString('tr-TR') + ' ' + ({ USD: '$', EUR: '€' }[item.paraBirimi] || '₺') : 'Fiyat Sorunuz';
     ctx.textAlign = 'right';
     ctx.fillStyle = '#696C73';
     ctx.font = `600 17px ${fontStack}`;

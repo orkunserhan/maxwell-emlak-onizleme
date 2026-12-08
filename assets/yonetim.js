@@ -20,7 +20,12 @@
 
   let activeFilterTab = ''; // '', 'VITRIN', 'Satılık', 'Projeden', 'Kiralık', 'SOLD', 'Taslak', 'ALL'
   let activeSort = 'default';
-  let uploadQualityMode = 'hd'; // 'hd' (1920px @ 0.88) | 'fast' (1440px @ 0.82)
+  let uploadQualityMode = 'hd'; // 'hd' (1600px @ 0.82) | 'fast' (1280px @ 0.78)
+  const MAX_FOTO = 25; // ilan başına üst sınır (GitHub Pages 1 GB kapasitesi için)
+
+  const PARA_SEMBOL = { TRY: '₺', USD: '$', EUR: '€' };
+  const PARA_AD = { TRY: 'TL', USD: 'Dolar', EUR: 'Euro' };
+  const paraSembol = c => PARA_SEMBOL[c] || '₺';
 
   let editingIdx = -1;
   let draftPhotos = [];
@@ -256,7 +261,7 @@
     const archCnt = LISTINGS.filter(o => isClosedStatus(o.durum)).length;
     const refs = getReferencedMediaSet();
     const fileCnt = refs.size * 2;
-    const estMB = Math.max(2.5, (refs.size * 0.155) + 2.5);
+    const estMB = Math.max(2.5, (refs.size * 0.3) + 2.5); // fotoğraf başına ~0,3 MB (büyük + önizleme)
     const pct = Math.min(100, (estMB / 1000) * 100);
     const removedFiles = getRemovedRepoFiles().length;
 
@@ -467,7 +472,7 @@
           </div>
           <div class="item-b">
             <div class="item-pr-row">
-              <p class="item-pr">${Number(o.fiyat || 0).toLocaleString('tr-TR')} ₺</p>
+              <p class="item-pr">${Number(o.fiyat || 0).toLocaleString('tr-TR')} ${paraSembol(o.paraBirimi)}</p>
             </div>
             <h3 class="item-t">${esc(o.baslik)}</h3>
             <p class="item-m">${esc(o.semt)}${o.oda ? ' · ' + esc(o.oda) : ''}${o.netM2 ? ' · ' + o.netM2 + ' m²' : ''} · ${esc(o.danisman)}</p>
@@ -529,6 +534,9 @@
     const idx = +card.dataset.idx;
     const o = LISTINGS[idx];
     if (!o) return;
+    const room = MAX_FOTO - (o.fotograflar || []).length;
+    if (room <= 0) { showToast(`Bu ilanda zaten ${MAX_FOTO} fotoğraf var.`); return; }
+    if (files.length > room) files.splice(room);
     showToast(`"${o.baslik}" için ${files.length} fotoğraf HD işleniyor...`);
     const added = await processAndStoreFiles(files);
     if (added.length) {
@@ -707,8 +715,9 @@
   }
 
   async function processAndStoreFiles(files, onStep) {
-    const fullDim = uploadQualityMode === 'hd' ? 1920 : 1440;
-    const fullQ = uploadQualityMode === 'hd' ? 0.88 : 0.82;
+    // 1600 px ekranda tam boy galeri için yeterli; 1920 px / 0.88 kalite fotoğraf başına ~0,7 MB tutuyordu
+    const fullDim = uploadQualityMode === 'hd' ? 1600 : 1280;
+    const fullQ = uploadQualityMode === 'hd' ? 0.82 : 0.78;
     const outPaths = [];
     let totalBytes = 0;
 
@@ -717,7 +726,7 @@
       try {
         const id = `${Date.now()}_${Math.floor(100 + Math.random() * 899)}`;
         const full = await compressImageStudio(files[i], fullDim, fullQ);
-        const sm = await compressImageStudio(files[i], 720, 0.84);
+        const sm = await compressImageStudio(files[i], 720, 0.76);
         const fullRel = `medya/ilanlar/${id}.${full.ext}`;
         const smRel = `medya/ilanlar/${id}-sm.${sm.ext}`;
         pendingBlobs.set(fullRel, { base64: full.base64, dataUrl: full.dataUrl, bytes: full.bytes });
@@ -734,8 +743,14 @@
   }
 
   async function appendFilesToDraft(files) {
-    const imgFiles = [...files].filter(f => !f.type || f.type.startsWith('image/'));
+    let imgFiles = [...files].filter(f => !f.type || f.type.startsWith('image/'));
     if (!imgFiles.length) return;
+    const room = MAX_FOTO - draftPhotos.length;
+    if (room <= 0) { showToast(`Bir ilana en fazla ${MAX_FOTO} fotoğraf eklenebilir. Yenisini eklemek için önce birini silin.`); return; }
+    if (imgFiles.length > room) {
+      showToast(`En fazla ${MAX_FOTO} fotoğraf: seçilenlerin ilk ${room} tanesi eklendi.`);
+      imgFiles = imgFiles.slice(0, room);
+    }
     const added = await processAndStoreFiles(imgFiles, (cur, tot) => {
       $('#edPhStatus').textContent = `${cur} / ${tot} fotoğraf HD işleniyor...`;
     });
@@ -910,20 +925,23 @@
     const el = $('#edPriceLive');
     if (!el) return;
     if (!v) { el.textContent = ''; return; }
-    const fmt = v.toLocaleString('tr-TR') + ' ₺';
+    const cur = $('#edParaBirimi')?.value || 'TRY';
+    const fmt = v.toLocaleString('tr-TR') + ' ' + paraSembol(cur);
+    const ad = PARA_AD[cur] || 'TL';
     let human = '';
-    if (v >= 1_000_000) human = ` (${(v / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} Milyon TL)`;
-    else if (v >= 1_000) human = ` (${Math.round(v / 1_000)} Bin TL)`;
+    if (v >= 1_000_000) human = ` (${(v / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} Milyon ${ad})`;
+    else if (v >= 1_000) human = ` (${Math.round(v / 1_000)} Bin ${ad})`;
     el.textContent = fmt + human;
   }
   $('#edFiyat').addEventListener('input', () => { formatPriceHelper(); updateSeoPreview(); });
+  $('#edParaBirimi')?.addEventListener('change', () => { formatPriceHelper(); updateSeoPreview(); });
 
   function updateSeoPreview() {
     const baslik = ($('#edBaslik').value || '').trim() || 'İlan Başlığı';
     const semt = ($('#edSemt').value || '').trim() || 'Caddebostan';
     const ilce = ($('#edIlce').value || '').trim() || 'Kadıköy';
     const fiyatVal = parseInt($('#edFiyat').value, 10) || 0;
-    const priceStr = fiyatVal ? fiyatVal.toLocaleString('tr-TR') + ' ₺' : 'Fiyat sorunuz';
+    const priceStr = fiyatVal ? fiyatVal.toLocaleString('tr-TR') + ' ' + paraSembol($('#edParaBirimi')?.value) : 'Fiyat sorunuz';
     const slug = slugify($('#edSlug').value || baslik) || 'yeni-ilan';
     const aciklamaClean = ($('#edAciklama').value || '').replace(/\s+/g, ' ').trim();
 
@@ -1031,6 +1049,7 @@
       tip: $('#edTip').value,
       baslik: $('#edBaslik').value.trim() || 'Gayrimenkul Portföyü',
       fiyat: parseInt($('#edFiyat').value, 10) || 0,
+      paraBirimi: $('#edParaBirimi')?.value || 'TRY',
       semt: $('#edSemt').value.trim() || 'Caddebostan',
       ilce: $('#edIlce').value.trim() || 'Kadıköy',
       oda: $('#edOda').value.trim(),
@@ -1091,6 +1110,7 @@
 
     $('#edBaslik').value = o.baslik || '';
     $('#edFiyat').value = o.fiyat || '';
+    if ($('#edParaBirimi')) $('#edParaBirimi').value = PARA_AD[o.paraBirimi] ? o.paraBirimi : 'TRY';
     $('#edSemt').value = o.semt || '';
     $('#edIlce').value = o.ilce || 'Kadıköy';
     $('#edTip').value = o.tip || 'Daire';
@@ -1191,7 +1211,7 @@
       baslik,
       orijinalBaslik: existing?.orijinalBaslik || baslik,
       fiyat: parseInt($('#edFiyat').value, 10) || 0,
-      paraBirimi: 'TRY',
+      paraBirimi: $('#edParaBirimi')?.value || 'TRY',
       ilce: $('#edIlce').value.trim() || 'Kadıköy',
       semt: $('#edSemt').value.trim() || 'Caddebostan',
       oda: $('#edOda').value.trim(),
@@ -1485,10 +1505,19 @@
         for (let i = 0; i < uploadQueue.length; i += CONCURRENCY) {
           const batch = uploadQueue.slice(i, i + CONCURRENCY);
           const batchResults = await Promise.all(batch.map(async ([relPath, obj]) => {
-            const bRes = await fetch(`${apiBase}/git/blobs`, {
-              method: 'POST', headers,
-              body: JSON.stringify({ content: obj.base64, encoding: 'base64' })
-            });
+            // GitHub dakikada ~80 / saatte ~500 içerik oluşturma isteğine izin verir.
+            // Çok fotoğraflı yayınlarda sınıra takılırsa bekleyip yeniden dener.
+            let bRes;
+            for (let attempt = 1; attempt <= 6; attempt++) {
+              bRes = await fetch(`${apiBase}/git/blobs`, {
+                method: 'POST', headers,
+                body: JSON.stringify({ content: obj.base64, encoding: 'base64' })
+              });
+              if (bRes.ok || ![403, 429, 502, 503].includes(bRes.status)) break;
+              const waitSec = Math.min(120, parseInt(bRes.headers.get('retry-after'), 10) || 20 * attempt);
+              setProgressUI(true, 20 + Math.round((done / uploadQueue.length) * 60), `GitHub yoğunluk sınırı: ${waitSec} sn bekleniyor, yükleme kaldığı yerden sürecek...`);
+              await new Promise(r => setTimeout(r, waitSec * 1000));
+            }
             if (!bRes.ok) throw new Error('Fotoğraf yüklenemedi: ' + relPath);
             const bData = await bRes.json();
             done++;

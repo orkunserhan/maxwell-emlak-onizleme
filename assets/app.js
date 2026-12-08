@@ -282,7 +282,10 @@
       history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
     }
 
-    const fmtPrice = n => n ? Number(n).toLocaleString('tr-TR') + ' ₺' : 'Fiyat sorunuz';
+    const PARA = { TRY: '₺', USD: '$', EUR: '€' };
+    const fmtPrice = (n, cur) => n ? Number(n).toLocaleString('tr-TR') + ' ' + (PARA[cur] || '₺') : 'Fiyat sorunuz';
+    // Fiyat filtresi ve sıralama TL karşılığı üzerinden (döviz ilanlar derlemedeki TCMB kuruyla çevrilir)
+    const tl = o => (o.fiyatTL != null ? o.fiyatTL : (o.paraBirimi && o.paraBirimi !== 'TRY' ? null : o.fiyat));
     const ilceler = [...new Set(DATA.filter(isActive).map(o => o.ilce))].sort((a, b) => a.localeCompare(b, 'tr'));
     const allAgents = [...new Set(DATA.filter(isActive).map(o => o.danisman).filter(n => n && n !== 'Maxwell Emlak Ofisi'))];
     const TABS = [
@@ -314,15 +317,19 @@
           if (F.o === '5') { if (leadNum < 5) return false; }
           else if (o.oda !== F.o) return false;
         }
-        if (F.pmin && o.fiyat < +F.pmin) return false;
-        if (F.pmax && o.fiyat > +F.pmax) return false;
+        if ((F.pmin || F.pmax) && tl(o) == null) return false;
+        if (F.pmin && tl(o) < +F.pmin) return false;
+        if (F.pmax && tl(o) > +F.pmax) return false;
         if (F.amin && (o.netM2 || o.brutM2 || 0) < +F.amin) return false;
         if (F.fav && !favs.has(o.slug)) return false;
         return true;
       });
       r.sort((a, b) => {
-        if (F.s === 'asc') return a.fiyat - b.fiyat;
-        if (F.s === 'desc') return b.fiyat - a.fiyat;
+        if (F.s === 'asc' || F.s === 'desc') {
+          const x = tl(a), y = tl(b);
+          if (x == null || y == null) return (x == null) - (y == null);
+          return F.s === 'asc' ? x - y : y - x;
+        }
         if (F.s === 'm2') return (b.netM2 || b.brutM2 || 0) - (a.netM2 || a.brutM2 || 0);
         return (b.tarih || '').localeCompare(a.tarih || '') || a.sira - b.sira;
       });
@@ -354,7 +361,7 @@
         </div>
         <div class="card-b">
           <div>
-            <p class="card-pr">${isClosed(o) ? esc(o.durum) : esc(fmtPrice(o.fiyat)) + (o.durum === 'Kiralık' ? ' <small>/ ay</small>' : '')}</p>
+            <p class="card-pr">${isClosed(o) ? esc(o.durum) : esc(fmtPrice(o.fiyat, o.paraBirimi)) + (o.durum === 'Kiralık' ? ' <small>/ ay</small>' : '')}</p>
             <h2 class="card-t">${esc(o.baslik)}</h2>
             <p class="card-m">${metaParts.map(p => esc(p)).join('<i></i>')}</p>
           </div>
