@@ -582,6 +582,21 @@
     return new TextDecoder().decode(bytes);
   }
 
+  // Panel sayfası tarayıcı önbelleğinde eski sürümle kalmasın: açılışta sunucudaki sürüme bakılır,
+  // yeni sürüm varsa (kaydedilmemiş değişiklik yokken) sayfa kendini yeni sürümle açar.
+  async function surumKontrol() {
+    try {
+      const simdiki = (document.querySelector('script[src*="yonetim.js"]')?.src.match(/[?&]v=(\w+)/) || [])[1];
+      const r = await fetch(`${location.pathname}?surum=${Date.now()}`, { cache: 'no-store' });
+      const yeni = ((await r.text()).match(/yonetim\.js\?v=(\w+)/) || [])[1];
+      if (simdiki && yeni && yeni !== simdiki && !changeCount && !sessionStorage.getItem('mx-surum-' + yeni)) {
+        sessionStorage.setItem('mx-surum-' + yeni, '1');
+        location.replace(`${location.pathname}?v=${yeni}${location.hash}`);
+      }
+    } catch { /* çevrimdışı: mevcut sürümle devam */ }
+  }
+  surumKontrol();
+
   async function init() {
     // 1. Instant 0ms render from build-time embedded data
     if (SEED && Array.isArray(SEED.listings) && SEED.listings.length) {
@@ -737,8 +752,8 @@
       try { t.setPointerCapture(e.pointerId); } catch { /* */ }
       otoKaydir = requestAnimationFrame(kaydir);
     });
-    $('#admList').addEventListener('pointermove', e => { if (satir) { sonY = e.clientY; e.preventDefault(); } });
-    $('#admList').addEventListener('pointerup', bitir);
+    $('#admList').addEventListener('pointermove', e => { if (satir) { sonY = e.clientY; e.preventDefault(); yerlestir(sonY); } });
+    $('#admList').addEventListener('pointerup', e => { if (satir) { sonY = e.clientY; yerlestir(sonY); } bitir(); });
     $('#admList').addEventListener('pointercancel', bitir);
     $('#admList').addEventListener('keydown', e => {
       // Klavye: tutamak odaktayken ↑ / ↓ ile taşı
