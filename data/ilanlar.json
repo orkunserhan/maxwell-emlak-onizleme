@@ -58,7 +58,17 @@
     "tarih": "2026-12-06",
     "danisman": "Serdar Yaşar Şapoğlu",
     "danismanTel": "05335673720",
-    "fotograflar": [],
+    "fotograflar": [
+      "medya/ilanlar/1796569331_662.webp",
+      "medya/ilanlar/1796569331_406.webp",
+      "medya/ilanlar/1796569331_336.webp",
+      "medya/ilanlar/1796569331_829.webp",
+      "medya/ilanlar/1796569331_744.webp",
+      "medya/ilanlar/1796569331_910.webp",
+      "medya/ilanlar/1796569331_849.webp",
+      "medya/ilanlar/1796569331_965.webp",
+      "medya/ilanlar/1796569331_264.webp"
+    ],
     "slug": "caddebostan-da-240-m2-4-2-sifir-satilik-dubleks",
     "baslik": "Caddebostan Sahil Parselinde Sıfır 240 m² Net 4+2 Dubleks",
     "orijinalBaslik": "CADDEBOSTAN'DA 240 M2 4+2 SIFIR SATILIK DUBLEKS",
@@ -74,7 +84,8 @@
     "teras": true,
     "aidat": null,
     "aciklama": "Caddebostan sahil parselinde, 1 yaşındaki binanın 8. katında yer alan 4+2 dubleks daire hiç kullanılmamış durumda. 240 m² net kullanım alanına sahip dairede 3 banyo ve ayrı bir misafir wc’si bulunuyor. Bina asansörü dubleksin üst katına da çıkıyor.\n\nDetaylı bilgi ve daireyi görmek için bizimle iletişime geçebilirsiniz.",
-    "sira": 2
+    "sira": 2,
+    "kapak": "medya/ilanlar/1796569331_662.webp"
   },
   {
     "sira": 3,
@@ -151,7 +162,27 @@
     "tarih": "2026-12-06",
     "danisman": "Serdar Yaşar Şapoğlu",
     "danismanTel": "05335673720",
-    "fotograflar": [],
+    "fotograflar": [
+      "medya/ilanlar/1796567579_174.webp",
+      "medya/ilanlar/1796567579_203.webp",
+      "medya/ilanlar/1796567579_902.webp",
+      "medya/ilanlar/1796567579_795.webp",
+      "medya/ilanlar/1796567579_362.webp",
+      "medya/ilanlar/1796567579_471.webp",
+      "medya/ilanlar/1796567579_569.webp",
+      "medya/ilanlar/1796567579_158.webp",
+      "medya/ilanlar/1796567579_582.webp",
+      "medya/ilanlar/1796567579_579.webp",
+      "medya/ilanlar/1796567579_317.webp",
+      "medya/ilanlar/1796567579_441.webp",
+      "medya/ilanlar/1796567579_440.webp",
+      "medya/ilanlar/1796567579_894.webp",
+      "medya/ilanlar/1796567579_876.webp",
+      "medya/ilanlar/1796567579_102.webp",
+      "medya/ilanlar/1796567579_781.webp",
+      "medya/ilanlar/1796567579_541.webp",
+      "medya/ilanlar/1796567579_543.webp"
+    ],
     "slug": "erenkoy-de-230-m2-net-yuksek-tavanli-firsat-fiyata-satilik-dubleks",
     "baslik": "Erenköy'de 230 m² Net Yüksek Tavanlı 4+2 Dubleks",
     "orijinalBaslik": "ERENKÖY'DE 230 M2 NET YÜKSEK TAVANLI FIRSAT FİYATA SATILIK DUBLEKS",
@@ -168,7 +199,8 @@
     "aidat": 3500,
     "firsat": true,
     "aciklama": "Avcı Sokak’ta, Demirligüç İnşaat yapımı 13 yıllık binanın 11. katında yer alan dairemiz, 230 m² net kullanım alanı ve 4+2 planıyla geniş bir yaşam alanı sunuyor.\n\nBalkon ve ebeveyn banyosu günlük yaşamı daha konforlu hale getirirken, açık ve kapalı otoparkta toplam 3 araçlık yer önemli bir avantaj sağlıyor.\n\nŞu anda fırsat fiyata satışa sunulmuş olan dairemizi görmek isterseniz bizimle iletişime geçin.",
-    "sira": 4
+    "sira": 4,
+    "kapak": "medya/ilanlar/1796567579_174.webp"
   },
   {
     "sira": 5,
