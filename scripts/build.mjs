@@ -15,7 +15,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208w';
+const ASSET_VER = '20261208x';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
@@ -393,6 +393,7 @@ ${GTM_BODY}${SVG_SPRITE}
       <a class="hdr-search" href="${BASE}ilanlar/#catKw" aria-label="Kelime ile ilan ara">
         <svg class="i"><use href="#i-search"/></svg><span>Kelime ile ara</span>
       </a>
+      <a class="hdr-shb" href="${esc(site.sosyal.sahibinden)}" target="_blank" rel="noopener" aria-label="sahibinden.com kurumsal mağazamız">sahibinden.com</a>
       <a class="hdr-ig" href="${esc(site.sosyal.instagram)}" target="_blank" rel="noopener" aria-label="Instagram ${esc(site.sosyal.instagramKullanici)}">
         <svg class="i"><use href="#i-ig"/></svg>
       </a>
@@ -419,6 +420,7 @@ ${GTM_BODY}${SVG_SPRITE}
     <a href="${BASE}"${activeNav === 'home' ? ' aria-current="page"' : ''}>Ana Sayfa <svg class="i"><use href="#i-right"/></svg></a>
     ${navItems.map(([key, label, href]) => `<a href="${href}"${activeNav === key ? ' aria-current="page"' : ''}>${label} <svg class="i"><use href="#i-right"/></svg></a>`).join('')}
   </nav>
+  <a class="drawer-shb" href="${esc(site.sosyal.sahibinden)}" target="_blank" rel="noopener">sahibinden.com kurumsal mağazamız</a>
   <div class="drawer-foot">
     <a class="btn btn-wa" href="${esc(waGenel)}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp</a>
     <a class="btn btn-dark" href="tel:${esc(site.telefon)}"><svg class="i"><use href="#i-phone"/></svg>Hemen Ara</a>
