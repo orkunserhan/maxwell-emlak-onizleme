@@ -543,6 +543,7 @@ body[data-role="editor"] .admin-only { display: none !important; }
           <div class="status-pills" id="edDurumPills"></div>
           <div class="checks" style="margin-top:12px;flex-direction:column;gap:10px">
             <label><input type="checkbox" id="edVitrin"> <span><b>Ana Sayfa "Öne Çıkan İlanlar" vitrininde göster</b></span></label>
+            <label><input type="checkbox" id="edFirsat"> <span><b>★ Haftanın Fırsatı</b> — ilanda dikkat çekici "Fırsat" etiketi çıkar, ilan listesinde "Haftanın Fırsatı" sekmesinde görünür ve sitede altta bildirim baloncuğu açılır</span></label>
             <label id="edTrimSoldWrap"><input type="checkbox" id="edTrimSold" checked> <span>Satıldı / Kiralandı olduğunda iç mekan galeri fotoğraflarını sunucudan otomatik temizle (yalnızca tek kapak görseli korunur, gereksiz yük birikmez)</span></label>
           </div>
         </div>

@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208g';
+const ASSET_VER = '20261208h';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -180,6 +180,24 @@ function konumKutusu(K, title) {
         </div>`;
 }
 
+/* ==================== HAFTANIN FIRSATI ====================
+   Panelde "Haftanın Fırsatı" işaretlenen aktif ilanlar: kartta ★ Fırsat etiketi, ilan listesinde
+   ayrı sekme, ana sayfa ve ilan listesinde altta kapatılabilir bildirim baloncuğu. */
+const firsatMi = o => !!o.firsat && !CLOSED_SET.has(o.durum) && o.durum !== 'Taslak';
+const FIRSAT_BASLIK = site.firsatBaslik || 'Haftanın Fırsatı İlanları';
+const FIRSAT_METIN = site.firsatMetin || 'Kaçırılmayacak fiyatlarla en gözde ilanlarımızı hemen keşfedin!';
+function firsatBaloncuk() {
+  const n = ilanlar.filter(firsatMi).length;
+  if (!n) return '';
+  return `<aside class="firsat-pop" id="firsatPop" hidden aria-label="${esc(FIRSAT_BASLIK)}">
+  <a class="firsat-pop-a" href="${BASE}ilanlar/?d=Firsat">
+    <span class="firsat-pop-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/></svg></span>
+    <span class="firsat-pop-t"><b>${esc(FIRSAT_BASLIK)}</b><small>${esc(FIRSAT_METIN)}</small></span>
+  </a>
+  <button class="firsat-pop-x" type="button" aria-label="Bildirimi kapat"><svg class="i"><use href="#i-x"/></svg></button>
+</aside>`;
+}
+
 function getThumb(rel) {
   if (!rel) return { src: '', full: '', w: 640, h: 480, fullW: 1440, fullH: 1080 };
   const m = mediaMeta[rel];
@@ -244,6 +262,7 @@ function renderCardStatic(o) {
         : `<span class="noimg"><svg class="i"><use href="#i-area"/></svg>Fotoğraf hazırlanıyor</span>`}
       <div class="card-tags">
         <span class="tag ${tagCls}">${esc(o.durum)}</span>
+        ${firsatMi(o) ? '<span class="tag firsat">★ Fırsat</span>' : ''}
         ${o.denizManzarasi ? '<span class="tag sea">Deniz manzaralı</span>' : ''}
       </div>
       <button class="fav" type="button" data-s="${esc(o.slug)}" aria-pressed="false" aria-label="Favorilere ekle"><svg class="i"><use href="#i-heart"/></svg></button>
@@ -705,7 +724,7 @@ function writeOut(relPath, html) {
     activeNav: 'home',
     preloadHero: true,
     jsonLd: homeJsonLd,
-    bodyContent,
+    bodyContent: bodyContent + firsatBaloncuk(),
     extraScripts: `<script>window.SEARCH_INDEX=${JSON.stringify(searchIndex)};</script>`
   }));
 }
@@ -736,6 +755,7 @@ function writeOut(relPath, html) {
       balkon: o.balkon,
       teras: o.teras,
       denizManzarasi: o.denizManzarasi,
+      firsat: firsatMi(o),
       tarih: o.tarih,
       danisman: o.danisman,
       ozet: (o.aciklama || '').replace(/\s+/g, ' ').trim().slice(0, 175),
@@ -776,6 +796,7 @@ function writeOut(relPath, html) {
       <button type="button" role="tab" data-tab="Satılık" aria-selected="false">Satılık <span class="c">(${forSaleListings.length})</span></button>
       <button type="button" role="tab" data-tab="Kiralık" aria-selected="false">Kiralık <span class="c">(${forRentListings.length})</span></button>
       <button type="button" role="tab" data-tab="Ticari" aria-selected="false">Ticari <span class="c">(${ticariCnt})</span></button>
+      ${activeListings.filter(firsatMi).length ? `<button type="button" role="tab" data-tab="Firsat" aria-selected="false" class="tab-firsat">★ Haftanın Fırsatı <span class="c">(${activeListings.filter(firsatMi).length})</span></button>` : ''}
       <button type="button" role="tab" data-tab="Projeden" aria-selected="false">Projeden <span class="c">(${projCnt})</span></button>
       <button type="button" role="tab" data-tab="Satıldı" aria-selected="false">Satıldı · Kiralandı <span class="c">(${closedListings.length})</span></button>
     </div>
@@ -833,7 +854,7 @@ function writeOut(relPath, html) {
     description: 'Maxwell Emlak satılık daire, dubleks, projeden konut ve ticari gayrimenkul ilanları. Anahtar kelime, semt, oda ve bütçeye göre filtreleyin.',
     relCanonical: 'ilanlar/',
     activeNav: 'ilanlar',
-    bodyContent,
+    bodyContent: bodyContent + firsatBaloncuk(),
     extraScripts: `<script>window.CATALOG_DATA=${JSON.stringify(catalogPayload)};</script>`
   }));
 }
@@ -1005,7 +1026,7 @@ for (const o of ilanlar) {
 
   <div class="dt-mob-price">
     <strong>${esc(priceStr)}${o.durum === 'Kiralık' ? ' <span style="font-weight:400">/ ay</span>' : ''}</strong>
-    <span>${esc(o.durum)} ${esc(o.tip)}</span>
+    <span>${firsatMi(o) ? '<em class="tag firsat">★ Haftanın Fırsatı</em> ' : ''}${esc(o.durum)} ${esc(o.tip)}</span>
   </div>
 
   <div class="dt-g">
@@ -1056,7 +1077,7 @@ for (const o of ilanlar) {
 
     <aside class="side" aria-label="Danışman iletişim">
       <p class="pr">${esc(priceStr)}${o.durum === 'Kiralık' ? ' <small>/ ay</small>' : ''}</p>
-      <p class="st">${esc(o.durum)} ${esc(o.tip)}</p>
+      <p class="st">${firsatMi(o) ? '<span class="tag firsat">★ Haftanın Fırsatı</span> ' : ''}${esc(o.durum)} ${esc(o.tip)}</p>
       <div class="agrow">
         ${ag ? `<img src="${esc(mu(ag.gorsel))}" width="52" height="52" alt="${esc(ag.ad)}">` : ''}
         <div><b>${esc(o.danisman)}</b><small>${esc(ag ? ag.unvan : 'Gayrimenkul Danışmanı')}</small></div>
