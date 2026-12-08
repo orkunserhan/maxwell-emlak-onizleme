@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208r';
+const ASSET_VER = '20261208s';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
@@ -595,7 +595,13 @@ function writeOut(relPath, html) {
 <section class="sbar-wrap" aria-label="Anahtar kelime ve filtre ile ilan arama">
   <div class="wrap">
     <div class="sbox">
+      <div class="stabs" role="tablist" aria-label="İlan türü">
+        <button type="button" role="tab" data-qd="Satılık" aria-selected="true">Satılık</button>
+        <button type="button" role="tab" data-qd="Kiralık" aria-selected="false">Kiralık</button>
+        <button type="button" role="tab" data-qd="Ticari" aria-selected="false">Ticari</button>
+      </div>
       <form class="sbar" id="quickSearch" data-target="${BASE}ilanlar/" role="search">
+        <input type="hidden" id="qDurum" name="d" value="Satılık">
         <div class="sbar-kw">
           <svg class="i"><use href="#i-search"/></svg>
           <div>
@@ -604,14 +610,6 @@ function writeOut(relPath, html) {
           </div>
           <div class="kw-drop hidden" id="kwDrop"></div>
         </div>
-        <label>Durum
-          <select id="qDurum" name="d">
-            <option value="">Tümü</option>
-            <option value="Satılık">Satılık</option>
-            <option value="Kiralık">Kiralık</option>
-            <option value="Projeden">Projeden</option>
-          </select>
-        </label>
         <label>Semt
           <select id="qSemt" name="m">
             <option value="">Tüm semtler</option>
@@ -735,8 +733,8 @@ function writeOut(relPath, html) {
 </section>`;
 
   writeOut('index.html', layout({
-    title: 'Maxwell Emlak | Caddebostan\'dan Boğaz\'a Satılık ve Kiralık Daireler',
-    description: 'Caddebostan merkezli ofisimizle Bağdat Caddesi\'nden Boğaz\'a satılık ve kiralık daire ilanları. 10 yıllık gayrimenkul deneyimi, 35 yıllık inşaat tecrübesi.',
+    title: 'Maxwell Emlak | Bağdat Caddesi\'nden Boğaz\'a Konut ve İş Yeri',
+    description: 'Bağdat Caddesi\'nden İstanbul Boğazı\'na satılık ve kiralık, konut ve iş yeri ilanları. Caddebostan ofisimizde 10 yıllık gayrimenkul, 35 yıllık inşaat tecrübesi.',
     relCanonical: '',
     activeNav: 'home',
     preloadHero: true,
