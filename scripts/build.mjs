@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208f';
+const ASSET_VER = '20261208g';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -1028,7 +1028,7 @@ for (const o of ilanlar) {
         ${konumKutusu(K, o.baslik + ' konumu')}
         <div class="konum-act">
           <a class="btn btn-dark" href="${esc(K.yol)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-nav"/></svg>Yol tarifi al</a>
-          <a class="btn btn-line" href="${esc(K.ac)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Google Haritalar'da aç</a>
+          <a class="btn btn-line" href="${esc(K.ac)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg><span class="k-uzun">Google Haritalar'da aç</span><span class="k-kisa">Haritada aç</span></a>
         </div>
       </section>
 
