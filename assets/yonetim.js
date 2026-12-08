@@ -599,6 +599,9 @@
     } catch { /* çevrimdışı: mevcut sürümle devam */ }
   }
   surumKontrol();
+  // Saatlerce açık kalan sekme de güncel kalsın: sekmeye dönüldüğünde ve 15 dakikada bir sürüm kontrol edilir
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) surumKontrol(); });
+  setInterval(() => { if (!document.hidden) surumKontrol(); }, 15 * 60 * 1000);
 
   async function init() {
     // 1. Instant 0ms render from build-time embedded data
