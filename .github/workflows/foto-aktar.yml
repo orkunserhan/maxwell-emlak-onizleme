@@ -30,10 +30,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
 
       - name: Görsel işleme kütüphanesini kur (sharp)
-        run: npm ci
+        # package-lock.json package.json ile uyumsuz olduğu için npm ci yerine; kilit dosyası değiştirilmez
+        run: npm install --no-package-lock --no-audit --no-fund
 
       - name: Eski siteden eksik fotoğrafları aktar
         run: node .github/foto-aktar/aktar.mjs
