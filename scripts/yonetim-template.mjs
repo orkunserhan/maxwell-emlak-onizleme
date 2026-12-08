@@ -302,6 +302,32 @@ select {
 .adr-list li[aria-selected="true"], .adr-list li:hover { background: #f3f4f5; }
 .adr-list .adr-bos { cursor: default; color: var(--grey); font-size: 13px; }
 .konum-secici { margin: 4px 0 8px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #eef0f2; }
+/* İlan önizlemesi (telefon / masaüstü) */
+.onz { position: fixed; inset: 0; z-index: 130; background: #23262c; display: flex; flex-direction: column; }
+.onz[hidden] { display: none; }
+.onz-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.onz-baslik { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
+.onz-baslik b { font-size: 15px; }
+.onz-baslik span { font-size: 12px; color: var(--grey); }
+.onz-seg { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; }
+.onz-seg button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--grey); padding: 8px 14px; min-height: 38px; border-radius: 999px; cursor: pointer; }
+.onz-seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.onz-kapat { min-height: 40px; }
+.onz-sahne { flex: 1; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 16px; }
+.onz-cerceve { position: relative; background: #fff; flex: none; transform-origin: top center; }
+.onz-cerceve iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.onz.tel .onz-cerceve { border: 10px solid #0d0e10; border-radius: 34px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.onz.masa .onz-cerceve { border-radius: 10px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.onz-yuk { position: absolute; inset: 0; display: grid; place-items: center; background: #fff; color: var(--grey); font-size: 14px; }
+.onz-yuk[hidden] { display: none; }
+@media (max-width: 640px) {
+  .onz-bar { padding: 8px 10px; gap: 8px; }
+  .onz-baslik span { display: none; }
+  .onz-seg button { padding: 7px 10px; font-size: 12.5px; }
+  .onz-kapat { padding: 0 12px; font-size: 13px; }
+  .onz-sahne { padding: 0; }
+  .onz.tel .onz-cerceve { border: 0; border-radius: 0; box-shadow: none; }
+}
 .ks-map { height: 300px; width: 100%; cursor: crosshair; z-index: 0; }
 .ks-map .leaflet-control-attribution { font-size: 10px; }
 .ks-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; background: #fff; border-top: 1px solid var(--line); }
@@ -758,6 +784,7 @@ body[data-role="editor"] .admin-only { display: none !important; }
     <div class="sh-f">
       <button type="button" class="btn btn-danger-line" id="edDelete">İlanı Sil</button>
       <div style="display:flex;gap:8px;margin-left:auto">
+        <button type="button" class="btn btn-line" id="edOnizle" title="İlanın sitede nasıl görüneceğini telefon ve masaüstü görünümünde gösterir">👁 Önizle</button>
         <button type="button" class="btn btn-line" id="edCancel">Vazgeç</button>
         <button type="button" class="btn btn-red" id="edSave">Değişikliği Uygula</button>
       </div>
@@ -809,6 +836,15 @@ body[data-role="editor"] .admin-only { display: none !important; }
 </div>
 
 <!-- Custom Touch-Friendly Confirmation Modal -->
+<div class="onz" id="onzModal" role="dialog" aria-modal="true" aria-label="İlan önizlemesi" hidden>
+  <div class="onz-bar">
+    <div class="onz-baslik"><b>Önizleme</b><span>Sitede böyle görünecek · henüz yayında değil</span></div>
+    <div class="onz-seg" role="group" aria-label="Görünüm"><button type="button" data-onz="tel" aria-pressed="true">📱 Telefon</button><button type="button" data-onz="masa" aria-pressed="false">🖥 Masaüstü</button></div>
+    <button type="button" class="btn btn-red onz-kapat" id="onzKapat">Düzenlemeye dön</button>
+  </div>
+  <div class="onz-sahne" id="onzSahne"><div class="onz-cerceve" id="onzCerceve"><iframe id="onzFrame" title="İlan önizlemesi"></iframe><div class="onz-yuk" id="onzYuk">Önizleme hazırlanıyor…</div></div></div>
+</div>
+
 <div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="cfmTitle" style="z-index:115">
   <div class="sheet" style="max-width:420px;height:auto;max-height:90dvh;border-radius:16px;margin:16px">
     <div class="sh-h"><h2 id="cfmTitle">İşlemi Onayla</h2></div>
