@@ -14,9 +14,11 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208k';
+const ASSET_VER = '20261208l';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
+// Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
+ilanlar.forEach((o, i) => { o.sira = i + 1; });
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
 const mediaMetaPath = path.join(ROOT, 'data', 'medya-meta.json');
 
@@ -438,21 +440,21 @@ ${bodyContent}
         <small>Taşınmaz Ticareti Yetki Belgesi No: ${esc(site.yetkiBelgeNo)}</small>
       </div>
       <nav aria-label="Portföy">
-        <h3>Portföy</h3>
+        <h2 class="ft-h">Portföy</h2>
         <a href="${BASE}ilanlar/">Tüm İlanlar</a>
         <a href="${BASE}ilanlar/?d=Sat%C4%B1l%C4%B1k">Satılık Daireler</a>
         <a href="${BASE}ilanlar/?d=Projeden">Projeden Portföyler</a>
         <a href="${BASE}semtler/">Semtler</a>
       </nav>
       <nav aria-label="Kurumsal">
-        <h3>Kurumsal</h3>
+        <h2 class="ft-h">Kurumsal</h2>
         <a href="${BASE}hakkimizda/">Hakkımızda</a>
         <a href="${BASE}danismanlar/">Danışmanlarımız</a>
         <a href="${BASE}evimi-sat/">Evimi Sat / Kiraya Ver</a>
         <a href="${BASE}iletisim/">İletişim</a>
       </nav>
       <div>
-        <h3>İletişim</h3>
+        <h2 class="ft-h">İletişim</h2>
         <a href="tel:${esc(site.telefon)}">${esc(site.telefonGosterim)}</a>
         <a href="mailto:${esc(site.eposta)}">${esc(site.eposta)}</a>
         <a href="${esc(site.adres.yolTarifiUrl)}" target="_blank" rel="noopener">${esc(site.adres.sokak)}<br>${esc(site.adres.mahalle)}, ${esc(site.adres.ilce)} / ${esc(site.adres.il)}</a>
@@ -825,7 +827,8 @@ function writeOut(relPath, html) {
     <span class="count" id="cnt" aria-live="polite">${Math.min(12, activeListings.length)} / ${activeListings.length} ilan gösteriliyor</span>
     <div class="tb-r">
       <select id="sort" aria-label="Sıralama">
-        <option value="new">En yeni</option>
+        <option value="oner">Önerilen</option>
+        <option value="tarih">En yeni</option>
         <option value="asc">Fiyat: düşükten yükseğe</option>
         <option value="desc">Fiyat: yüksekten düşüğe</option>
         <option value="m2">Metrekare: en geniş</option>
@@ -838,6 +841,7 @@ function writeOut(relPath, html) {
   <div class="fbar" id="fbar" role="group" aria-label="Detaylı filtreler"></div>
   <div class="chips" id="chips"></div>
 
+  <h2 class="sr-only">İlan sonuçları</h2>
   <div class="grid" id="grid">
     ${activeListings.slice(0, 12).map(renderCardStatic).join('')}
   </div>
@@ -969,9 +973,20 @@ for (const o of ilanlar) {
       image: imgs.length ? imgs.map(rel => (isIlanMedya(rel) && MEDYA_BASE ? mu(rel) : fullUrl(rel))) : [fullUrl('medya/hero/salon-adalar-1600.webp')],
       offers: {
         '@type': 'Offer',
-        price: o.fiyat,
-        priceCurrency: curOf(o),
-        availability: 'https://schema.org/InStock'
+        ...(o.fiyat ? { price: o.fiyat, priceCurrency: curOf(o) } : {}),
+        businessFunction: o.durum === 'Kiralık' ? 'http://purl.org/goodrelations/v1#LeaseOut' : 'http://purl.org/goodrelations/v1#Sell',
+        availability: 'https://schema.org/InStock',
+        offeredBy: { '@id': fullUrl('') + '#ofis' }
+      },
+      // İlana konu gayrimenkul: tür, alan, oda, adres ve (varsa) harita konumu
+      about: {
+        '@type': o.tip === 'İşyeri' || o.tip === 'Bina' ? 'Place' : 'Apartment',
+        name: o.baslik,
+        ...(o.netM2 ? { floorSize: { '@type': 'QuantitativeValue', value: o.netM2, unitCode: 'MTK' } } : {}),
+        ...(/^\d+\+\d+$/.test(String(o.oda || '')) && o.tip !== 'İşyeri' && o.tip !== 'Bina' ? { numberOfRooms: String(o.oda).split('+').reduce((x, y) => +x + +y, 0) } : {}),
+        ...(o.banyo && o.tip !== 'İşyeri' && o.tip !== 'Bina' ? { numberOfBathroomsTotal: o.banyo } : {}),
+        address: { '@type': 'PostalAddress', ...(o.adres ? { streetAddress: o.adres } : {}), addressLocality: o.semt, addressRegion: `${o.ilce}, İstanbul`, addressCountry: 'TR' },
+        ...(o.konum && Number.isFinite(+o.konum.lat) ? { geo: { '@type': 'GeoCoordinates', latitude: +o.konum.lat, longitude: +o.konum.lng } } : {})
       }
     },
     {
@@ -1136,8 +1151,11 @@ for (const o of ilanlar) {
 </div>`;
 
   const descClean = (o.aciklama || '').replace(/\s+/g, ' ').trim();
-  const seoTitle = (o.seoBaslik || '').trim() || `${o.baslik} | ${priceStr} | Maxwell Emlak`;
-  const metaDesc = (o.seoAciklama || '').trim() || `${o.semt}, ${o.ilce} — ${priceStr}. ${descClean.slice(0, 135)}${descClean.length > 135 ? '…' : ''}`;
+  // Google başlıkları ~60, açıklamaları ~155 karakterden sonra keser: kelime sınırında kısaltılır
+  const kisalt = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const k = t.slice(0, n - 1); return k.slice(0, Math.max(k.lastIndexOf(' '), n * 0.6)).replace(/[\s,.;:—-]+$/, '') + '…'; };
+  const seoTitle = (o.seoBaslik || '').trim() || (`${o.baslik} | ${priceStr}`.length <= 48 ? `${o.baslik} | ${priceStr} | Maxwell Emlak` : `${o.baslik} | ${priceStr}`);
+  const ozellikOzeti = [o.oda, o.netM2 ? `${o.netM2} m²` : '', `${String(o.durum || '').toLocaleLowerCase('tr')} ${String(o.tip || '').toLocaleLowerCase('tr')}`].filter(Boolean).join(' ');
+  const metaDesc = (o.seoAciklama || '').trim() || kisalt(`${o.semt}, ${o.ilce}: ${ozellikOzeti}, ${priceStr}. ${descClean || 'Detaylı bilgi ve yer gösterimi için Maxwell Emlak danışmanlarıyla iletişime geçin.'}`, 156);
 
   const brochurePayload = JSON.stringify({
     item: {
@@ -1469,7 +1487,7 @@ writeOut('gizlilik/index.html', layout({
 
 writeOut('cerez-politikasi/index.html', layout({
   title: 'Çerez Politikası | Maxwell Emlak',
-  description: 'Maxwell Emlak web sitesi çerez ve yerel depolama kullanım politikası.',
+  description: 'Maxwell Emlak web sitesinde kullanılan çerezler, yerel tarayıcı belleği ve ziyaret istatistikleri hakkında bilgilendirme; tercihlerinizi nasıl değiştirebileceğiniz.',
   relCanonical: 'cerez-politikasi/',
   bodyContent: `
 <div class="wrap prose">
@@ -1509,7 +1527,8 @@ writeOut('404.html', layout({
 const staticRoutes = ['', 'ilanlar/', 'semtler/', 'danismanlar/', 'hakkimizda/', 'evimi-sat/', 'iletisim/'];
 const sitemapUrls = [
   ...staticRoutes.map(r => ({ loc: fullUrl(r), prio: r === '' ? '1.0' : '0.8' })),
-  ...activeListings.map(o => ({ loc: fullUrl(`ilan/${o.slug}/`), lastmod: o.tarih, prio: '0.7' }))
+  ...activeListings.map(o => ({ loc: fullUrl(`ilan/${o.slug}/`), lastmod: o.tarih, prio: '0.7' })),
+  ...['gizlilik/', 'cerez-politikasi/'].map(r => ({ loc: fullUrl(r), prio: '0.2' }))
 ];
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>

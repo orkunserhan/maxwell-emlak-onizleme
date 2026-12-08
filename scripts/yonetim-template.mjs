@@ -172,6 +172,29 @@ select {
 .item-acts > button[data-qact="edit"], .item-acts > button.qa-sold, .item-acts > button.qa-reopen { grid-column: span 3; }
 .item-acts button.qa-pasif { background: #FFF8EB; border-color: #F5DFB3; color: #8A5A00; }
 .item:not(:has(.qa-pasif)) .item-acts > button.qa-pdf, .item:not(:has(.qa-pasif)) .item-acts > button.qa-del { grid-column: span 3; }
+/* Sıralama düzenleme (sürükle-bırak) */
+.sr-bilgi { grid-column: 1 / -1; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.sr-liste { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+.sr-row { display: grid; grid-template-columns: 40px 30px 64px 1fr auto; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px 6px 4px; min-height: 60px; }
+.sr-row.surukleniyor { box-shadow: 0 14px 34px rgba(22,24,28,.18); border-color: var(--ink); position: relative; z-index: 5; transform: scale(1.01); background: #fff; }
+.sr-tut { width: 40px; height: 48px; border: 0; background: transparent; color: var(--grey); font-size: 18px; letter-spacing: -2px; cursor: grab; touch-action: none; border-radius: 8px; }
+.sr-tut:active { cursor: grabbing; background: var(--soft); }
+.sr-no { font-size: 13px; font-weight: 700; color: var(--grey); text-align: center; font-variant-numeric: tabular-nums; }
+.sr-row img, .sr-row .sr-ph { width: 64px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--soft); display: block; }
+.sr-b { min-width: 0; }
+.sr-b b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-b small { display: block; font-size: 12px; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-act { display: flex; gap: 4px; }
+.sr-act button { min-width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; color: var(--ink-2); cursor: pointer; padding: 0 8px; }
+.sr-act button[disabled] { opacity: .35; cursor: default; }
+.sr-act button.sr-yildiz.on { background: var(--ink); color: #FFC83D; border-color: var(--ink); }
+@media (max-width: 640px) {
+  .sr-row { grid-template-columns: 36px 52px 1fr; grid-template-rows: auto auto; row-gap: 6px; padding-right: 8px; }
+  .sr-no { display: none; }
+  .sr-tut { grid-row: 1 / 3; height: 100%; }
+  .sr-row img, .sr-row .sr-ph { width: 52px; height: 40px; }
+  .sr-act { grid-column: 2 / 4; justify-content: flex-end; }
+}
 .item-not { font-size: 12px; font-weight: 600; color: var(--grey); margin-top: 6px; }
 .item-not.uyari { color: #8A5A00; }
 .item.is-pasif .item-ph img { filter: grayscale(.85); opacity: .65; }
@@ -514,6 +537,7 @@ body[data-role="editor"] .admin-only { display: none !important; }
         <button type="button" data-sort="priceDesc">Fiyat ↓</button>
         <button type="button" data-sort="priceAsc">Fiyat ↑</button>
         <button type="button" data-sort="newest">En Yeni</button>
+        <button type="button" data-sort="manual" class="sr-ac">↕ Sıralamayı Düzenle</button>
       </div>
     </div>
     <div class="ftabs" id="admTabs" role="tablist" aria-label="Durum filtreleri"></div>
