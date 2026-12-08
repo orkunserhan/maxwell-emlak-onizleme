@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208a';
+const ASSET_VER = '20261208b';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -40,6 +40,12 @@ const fiyatTL = o => {
   return o?.fiyat && k ? Math.round(o.fiyat * k) : null;
 };
 const mediaMeta = JSON.parse(fs.readFileSync(mediaMetaPath, 'utf8'));
+
+/* İlan fotoğrafları için ayrı adres (Cloudflare R2). site.json > medyaBase boşsa fotoğraflar
+   eskisi gibi sitenin kendi /medya klasöründen sunulur. Danışman ve hero görselleri her zaman sitede kalır. */
+const MEDYA_BASE = site.medyaBase ? String(site.medyaBase).replace(/\/?$/, '/') : '';
+const isIlanMedya = rel => /^medya\/ilanlar\//.test(String(rel || ''));
+const mu = rel => (MEDYA_BASE && isIlanMedya(rel) ? MEDYA_BASE : BASE) + rel;
 
 /* ==================== 0. ORPHAN MEDIA GARBAGE COLLECTION ==================== */
 if (OUT_DIR === ROOT) {
@@ -198,7 +204,7 @@ function renderCardStatic(o) {
   return `<article class="card">
     <div class="card-ph">
       ${th.src
-        ? `<img loading="lazy" decoding="async" src="${BASE + esc(th.src)}" srcset="${BASE + esc(th.src)} 640w, ${BASE + esc(th.full)} 1440w" sizes="(max-width:640px) 92vw, (max-width:1023px) 46vw, 31vw" width="${th.w}" height="${th.h}" alt="${esc(o.baslik)}">${altTh && altTh.src ? `<img class="alt" loading="lazy" decoding="async" src="${BASE + esc(altTh.src)}" width="${altTh.w}" height="${altTh.h}" alt="">` : ''}`
+        ? `<img loading="lazy" decoding="async" src="${esc(mu(th.src))}" srcset="${esc(mu(th.src))} 640w, ${esc(mu(th.full))} 1440w" sizes="(max-width:640px) 92vw, (max-width:1023px) 46vw, 31vw" width="${th.w}" height="${th.h}" alt="${esc(o.baslik)}">${altTh && altTh.src ? `<img class="alt" loading="lazy" decoding="async" src="${esc(mu(altTh.src))}" width="${altTh.w}" height="${altTh.h}" alt="">` : ''}`
         : `<span class="noimg"><svg class="i"><use href="#i-area"/></svg>Fotoğraf hazırlanıyor</span>`}
       <div class="card-tags">
         <span class="tag ${tagCls}">${esc(o.durum)}</span>
@@ -225,7 +231,7 @@ function renderConsultantCard(d) {
   const waHref = waLink(`Merhaba ${d.ad.split(' ')[0]} Hanım/Bey, Maxwell Emlak web sitesinden ulaşıyorum. Bilgi almak istiyorum.`, d.whatsapp);
   return `<article class="ag-card">
     <a class="ag-ph" href="${BASE}ilanlar/?ag=${encodeURIComponent(d.ad)}" aria-label="${esc(d.ad)} — ${n} aktif ilan">
-      <img loading="lazy" decoding="async" src="${BASE + esc(d.gorsel)}" width="${m.w}" height="${m.h}" alt="${esc(d.ad)} — Maxwell Emlak Gayrimenkul Danışmanı">
+      <img loading="lazy" decoding="async" src="${esc(mu(d.gorsel))}" width="${m.w}" height="${m.h}" alt="${esc(d.ad)} — Maxwell Emlak Gayrimenkul Danışmanı">
       <span class="ag-count">${n} ilan</span>
       <div class="ag-info"><b>${esc(d.ad)}</b><small>${esc(d.unvan)}</small></div>
     </a>
@@ -251,7 +257,7 @@ function layout({
   extraScripts = ''
 }) {
   const canonUrl = fullUrl(relCanonical);
-  const ogImgUrl = ogImage.startsWith('http') ? ogImage : fullUrl(ogImage);
+  const ogImgUrl = ogImage.startsWith('http') ? ogImage : (isIlanMedya(ogImage) && MEDYA_BASE ? mu(ogImage) : fullUrl(ogImage));
   const waGenel = waLink('Merhaba Maxwell Emlak, web sitenizden ulaşıyorum. Bilgi almak istiyorum.');
 
   const navItems = [
@@ -401,7 +407,7 @@ ${bodyContent}
   <a href="tel:${esc(site.telefon)}"><svg class="i"><use href="#i-phone"/></svg><span>Ara</span></a>
 </nav>
 
-<script>window.SITE_BASE=${JSON.stringify(BASE)};</script>
+<script>window.SITE_BASE=${JSON.stringify(BASE)};window.MEDYA_BASE=${JSON.stringify(MEDYA_BASE)};</script>
 ${extraScripts}
 <script src="${BASE}assets/app.js?v=${ASSET_VER}" defer></script>
 </body>
@@ -598,7 +604,7 @@ function writeOut(relPath, html) {
       ${topSemts.map(s => {
         const th = getThumb(s.gorsel);
         return `<a class="hood-card" href="${BASE}ilanlar/?m=${encodeURIComponent(s.ad)}">
-          <img loading="lazy" decoding="async" src="${BASE + esc(th.src)}" srcset="${BASE + esc(th.src)} 640w, ${BASE + esc(th.full)} 1440w" sizes="(max-width:960px) 72vw, 24vw" width="${th.w}" height="${th.h}" alt="${esc(s.ad)} ilanları">
+          <img loading="lazy" decoding="async" src="${esc(mu(th.src))}" srcset="${esc(mu(th.src))} 640w, ${esc(mu(th.full))} 1440w" sizes="(max-width:960px) 72vw, 24vw" width="${th.w}" height="${th.h}" alt="${esc(s.ad)} ilanları">
           <div class="t"><div class="n">${s.total}</div><h3>${esc(s.ad)}</h3><p>${s.total} güncel ilan</p></div>
         </a>`;
       }).join('')}
@@ -841,7 +847,7 @@ for (const o of ilanlar) {
   const shareWa = `https://wa.me/?text=${encodeURIComponent(`${o.baslik} — ${priceStr}\nMaxwell Emlak\n${pageUrl}`)}`;
 
   const imgs = o.fotograflar || [];
-  const fullGalleryUrls = imgs.map(rel => BASE + rel);
+  const fullGalleryUrls = imgs.map(rel => mu(rel));
 
   // Feature highlights
   const feats = [];
@@ -887,7 +893,7 @@ for (const o of ilanlar) {
       url: pageUrl,
       datePosted: o.tarih,
       description: (o.aciklama || o.baslik).slice(0, 300),
-      image: imgs.length ? imgs.map(rel => fullUrl(rel)) : [fullUrl('medya/hero/salon-adalar-1600.webp')],
+      image: imgs.length ? imgs.map(rel => (isIlanMedya(rel) && MEDYA_BASE ? mu(rel) : fullUrl(rel))) : [fullUrl('medya/hero/salon-adalar-1600.webp')],
       offers: {
         '@type': 'Offer',
         price: o.fiyat,
@@ -934,7 +940,7 @@ for (const o of ilanlar) {
             ? `<span class="gal-all"><svg class="i"><use href="#i-grid"/></svg>Tüm fotoğraflar (${imgs.length})</span>`
             : '';
           return `<button type="button" data-gal-idx="${idx}" aria-label="Fotoğraf ${idx + 1} büyüt">
-            <img ${idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} src="${BASE + esc(idx === 0 ? th.full : th.src)}" width="${idx === 0 ? th.fullW : th.w}" height="${idx === 0 ? th.fullH : th.h}" alt="${esc(o.baslik)} — Fotoğraf ${idx + 1}">
+            <img ${idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} src="${esc(mu(idx === 0 ? th.full : th.src))}" width="${idx === 0 ? th.fullW : th.w}" height="${idx === 0 ? th.fullH : th.h}" alt="${esc(o.baslik)} — Fotoğraf ${idx + 1}">
             ${extra}
           </button>`;
         }).join('')
@@ -946,7 +952,7 @@ for (const o of ilanlar) {
       ? imgs.map((rel, idx) => {
           const th = getThumb(rel);
           return `<button type="button" data-gal-idx="${idx}" aria-label="Fotoğraf ${idx + 1} büyüt">
-            <img ${idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} src="${BASE + esc(th.full)}" width="${th.fullW}" height="${th.fullH}" alt="${esc(o.baslik)} — Fotoğraf ${idx + 1}">
+            <img ${idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} src="${esc(mu(th.full))}" width="${th.fullW}" height="${th.fullH}" alt="${esc(o.baslik)} — Fotoğraf ${idx + 1}">
             <span class="n">${idx + 1} / ${imgs.length}</span>
           </button>`;
         }).join('')
@@ -1005,7 +1011,7 @@ for (const o of ilanlar) {
       <p class="pr">${esc(priceStr)}${o.durum === 'Kiralık' ? ' <small>/ ay</small>' : ''}</p>
       <p class="st">${esc(o.durum)} ${esc(o.tip)}</p>
       <div class="agrow">
-        ${ag ? `<img src="${BASE + esc(ag.gorsel)}" width="52" height="52" alt="${esc(ag.ad)}">` : ''}
+        ${ag ? `<img src="${esc(mu(ag.gorsel))}" width="52" height="52" alt="${esc(ag.ad)}">` : ''}
         <div><b>${esc(o.danisman)}</b><small>${esc(ag ? ag.unvan : 'Gayrimenkul Danışmanı')}</small></div>
       </div>
       <a class="btn btn-wa" href="${esc(waLink(msgInfo, agTel))}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp'tan Bilgi Al</a>
@@ -1080,7 +1086,7 @@ for (const o of ilanlar) {
       danisman: o.danisman,
       danismanUnvan: ag ? ag.unvan : 'Gayrimenkul Danışmanı',
       danismanTel: o.danismanTel || site.telefon,
-      danismanGorsel: ag && ag.gorsel ? BASE + ag.gorsel : '',
+      danismanGorsel: ag && ag.gorsel ? mu(ag.gorsel) : '',
       photoUrls: fullGalleryUrls
     },
     opts: {
@@ -1136,7 +1142,7 @@ for (const o of ilanlar) {
         : 'Portföy güncelleniyor';
       return `<a class="mh" href="${BASE}ilanlar/?m=${encodeURIComponent(s.ad)}">
         <div class="mh-ph">
-          <img loading="lazy" decoding="async" src="${BASE + esc(th.src)}" srcset="${BASE + esc(th.src)} 640w, ${BASE + esc(th.full)} 1440w" sizes="(max-width:540px) 92vw, (max-width:960px) 46vw, 31vw" width="${th.w}" height="${th.h}" alt="${esc(s.ad)} satılık ve kiralık ilanlar">
+          <img loading="lazy" decoding="async" src="${esc(mu(th.src))}" srcset="${esc(mu(th.src))} 640w, ${esc(mu(th.full))} 1440w" sizes="(max-width:540px) 92vw, (max-width:960px) 46vw, 31vw" width="${th.w}" height="${th.h}" alt="${esc(s.ad)} satılık ve kiralık ilanlar">
         </div>
         <div class="mh-b">
           <h2>${esc(s.ad)}</h2>

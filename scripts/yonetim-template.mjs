@@ -762,7 +762,7 @@ body[data-role="editor"] .admin-only { display: none !important; }
 
 <div class="toast" id="toast"></div>
 
-<script>window.SITE_BASE=${JSON.stringify(BASE)};window.INITIAL_ADMIN_STATE=${initialPayload};</script>
+<script>window.SITE_BASE=${JSON.stringify(BASE)};window.MEDYA_BASE=${JSON.stringify(site.medyaBase ? String(site.medyaBase).replace(/\/?$/, '/') : '')};window.FOTO_API=${JSON.stringify(site.fotoApi ? String(site.fotoApi).replace(/\/?$/, '/') : '')};window.INITIAL_ADMIN_STATE=${initialPayload};</script>
 <script src="${BASE}assets/brochure.js?v=${ASSET_VER}" defer></script>
 <script src="${BASE}assets/yonetim.js?v=${ASSET_VER}" defer></script>
 </body>
