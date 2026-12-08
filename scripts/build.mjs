@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208u';
+const ASSET_VER = '20261208v';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
@@ -136,8 +136,12 @@ const agentMap = new Map(site.danismanlar.map(d => [d.ad, d]));
 const canonicalSemtByLower = new Map(site.semtler.map(s => [s.ad.toLocaleLowerCase('tr'), s.ad]));
 for (const o of ilanlar) {
   if (o.semt) {
-    const trimmed = String(o.semt).trim();
-    o.semt = canonicalSemtByLower.get(trimmed.toLocaleLowerCase('tr')) || trimmed;
+    const trimmed = String(o.semt).trim().replace(/\s+/g, ' ');
+    // Bilinen semt ise kayıtlı yazımı; yeni bir semt tamamı büyük / küçük harfle girildiyse "Çiftehavuzlar" biçimine çevrilir
+    const duzgun = (trimmed === trimmed.toLocaleUpperCase('tr') || trimmed === trimmed.toLocaleLowerCase('tr'))
+      ? trimmed.toLocaleLowerCase('tr').replace(/(^|[\s-])(\S)/g, (m, a, c) => a + c.toLocaleUpperCase('tr'))
+      : trimmed;
+    o.semt = canonicalSemtByLower.get(trimmed.toLocaleLowerCase('tr')) || duzgun;
   }
 }
 
