@@ -3,6 +3,9 @@
   const $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // İlan fotoğrafları ayrı bir adresten (Cloudflare R2) sunulabilir; boşsa sitenin kendi /medya klasörü
+  const MEDYA_BASE = window.MEDYA_BASE || '';
+  const mu = p => ((MEDYA_BASE && /^medya\/ilanlar\//.test(p)) ? MEDYA_BASE : (window.SITE_BASE || '/')) + p;
 
   /* Turkish-insensitive text normalizer so "deniz manzarali", "saskinbakkal", "dubleks" match cleanly */
   const normTR = s => String(s || '')
@@ -117,7 +120,7 @@
         const target = `${BASE}ilanlar/?q=${encodeURIComponent(val)}`;
         kwDrop.innerHTML = topHits.map(h => `
           <a class="kw-item" href="${BASE}ilan/${esc(h.slug)}/">
-            ${h.img ? `<img src="${BASE + esc(h.img)}" alt="" width="56" height="42">` : `<span class="kw-ph"><svg class="i"><use href="#i-area"/></svg></span>`}
+            ${h.img ? `<img src="${esc(mu(h.img))}" alt="" width="56" height="42">` : `<span class="kw-ph"><svg class="i"><use href="#i-area"/></svg></span>`}
             <div><b>${esc(h.t)}</b><small>${esc(h.m)}${h.o ? ' · ' + esc(h.o) : ''}${h.n ? ' · ' + h.n + ' m²' : ''}</small></div>
             <strong>${esc(h.p)}</strong>
           </a>`).join('') + `<a class="kw-all" href="${target}"><span>Tüm eşleşen ilanları gör (${hits.length})</span><svg class="i"><use href="#i-arrow"/></svg></a>`;
@@ -337,9 +340,9 @@
     }
 
     function cardHTML(o) {
-      const imgMain = o.kapakSm ? BASE + o.kapakSm : '';
-      const imgFull = o.kapak ? BASE + o.kapak : '';
-      const imgAlt = o.altSm ? BASE + o.altSm : '';
+      const imgMain = o.kapakSm ? mu(o.kapakSm) : '';
+      const imgFull = o.kapak ? mu(o.kapak) : '';
+      const imgAlt = o.altSm ? mu(o.altSm) : '';
       const tagCls = o.durum === 'Kiralık' ? 'kir' : o.durum === 'Projeden' ? 'proj' : isClosed(o) ? 'sold' : '';
       const metaParts = [
         o.semt,

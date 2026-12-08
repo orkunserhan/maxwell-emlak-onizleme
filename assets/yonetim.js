@@ -23,6 +23,12 @@
   let uploadQualityMode = 'hd'; // 'hd' (1600px @ 0.82) | 'fast' (1280px @ 0.78)
   const MAX_FOTO = 25; // ilan başına üst sınır (GitHub Pages 1 GB kapasitesi için)
 
+  // Cloudflare R2 fotoğraf sunucusu (site.json > medyaBase / fotoApi). Boşsa fotoğraflar eskisi gibi GitHub deposunda.
+  const MEDYA_BASE = window.MEDYA_BASE || '';
+  const FOTO_API = window.FOTO_API || '';
+  const mu = rel => ((MEDYA_BASE && /^medya\/ilanlar\//.test(rel)) ? MEDYA_BASE : BASE) + rel;
+  const mimeOf = p => /\.webp$/i.test(p) ? 'image/webp' : /\.png$/i.test(p) ? 'image/png' : 'image/jpeg';
+
   const PARA_SEMBOL = { TRY: '₺', USD: '$', EUR: '€' };
   const PARA_AD = { TRY: 'TL', USD: 'Dolar', EUR: 'Euro' };
   const paraSembol = c => PARA_SEMBOL[c] || '₺';
@@ -211,7 +217,7 @@
 
   /* ==================== FULL-SCREEN PHOTO SHARPNESS INSPECTOR ==================== */
   function openZoom(rel) {
-    const fullUrl = pendingBlobs.has(rel) ? pendingBlobs.get(rel).dataUrl : BASE + rel;
+    const fullUrl = pendingBlobs.has(rel) ? pendingBlobs.get(rel).dataUrl : mu(rel);
     const m = MEDIA_META[rel];
     const kb = pendingBlobs.has(rel) ? ` · ${Math.round(pendingBlobs.get(rel).bytes / 1024)} KB` : '';
     $('#zoomMeta').textContent = m && m.w ? `${m.w} × ${m.h} px HD WebP${kb}` : 'Tam Ekran Fotoğraf Kontrolü';
@@ -319,7 +325,7 @@
     const sm = m && m.sm ? m.sm : rel;
     if (pendingBlobs.has(sm)) return pendingBlobs.get(sm).dataUrl;
     if (pendingBlobs.has(rel)) return pendingBlobs.get(rel).dataUrl;
-    return BASE + sm;
+    return mu(sm);
   }
 
   function syncBaselineFromState(listings, meta) {
@@ -552,7 +558,7 @@
   function resolveFullImgUrl(rel) {
     if (!rel) return '';
     if (pendingBlobs.has(rel)) return pendingBlobs.get(rel).dataUrl;
-    return BASE + rel;
+    return mu(rel);
   }
 
   function triggerListingBrochure(o, btnEl) {
@@ -1505,27 +1511,36 @@
         for (let i = 0; i < uploadQueue.length; i += CONCURRENCY) {
           const batch = uploadQueue.slice(i, i + CONCURRENCY);
           const batchResults = await Promise.all(batch.map(async ([relPath, obj]) => {
+            // Fotoğraf sunucusu (Cloudflare R2) tanımlıysa ilan fotoğrafları oraya gider, GitHub deposuna girmez.
+            const toR2 = FOTO_API && relPath.startsWith('medya/ilanlar/');
             // GitHub dakikada ~80 / saatte ~500 içerik oluşturma isteğine izin verir.
             // Çok fotoğraflı yayınlarda sınıra takılırsa bekleyip yeniden dener.
             let bRes;
             for (let attempt = 1; attempt <= 6; attempt++) {
-              bRes = await fetch(`${apiBase}/git/blobs`, {
-                method: 'POST', headers,
-                body: JSON.stringify({ content: obj.base64, encoding: 'base64' })
-              });
-              if (bRes.ok || ![403, 429, 502, 503].includes(bRes.status)) break;
+              bRes = toR2
+                ? await fetch(FOTO_API + relPath, {
+                    method: 'PUT',
+                    headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': mimeOf(relPath) },
+                    body: b64ToBytes(obj.base64)
+                  }).catch(() => ({ ok: false, status: 503, headers: new Headers() }))
+                : await fetch(`${apiBase}/git/blobs`, {
+                    method: 'POST', headers,
+                    body: JSON.stringify({ content: obj.base64, encoding: 'base64' })
+                  });
+              if (bRes.ok || ![403, 429, 500, 502, 503].includes(bRes.status)) break;
               const waitSec = Math.min(120, parseInt(bRes.headers.get('retry-after'), 10) || 20 * attempt);
-              setProgressUI(true, 20 + Math.round((done / uploadQueue.length) * 60), `GitHub yoğunluk sınırı: ${waitSec} sn bekleniyor, yükleme kaldığı yerden sürecek...`);
+              setProgressUI(true, 20 + Math.round((done / uploadQueue.length) * 60), `Sunucu yoğun: ${waitSec} sn bekleniyor, yükleme kaldığı yerden sürecek...`);
               await new Promise(r => setTimeout(r, waitSec * 1000));
             }
-            if (!bRes.ok) throw new Error('Fotoğraf yüklenemedi: ' + relPath);
-            const bData = await bRes.json();
+            if (!bRes.ok) throw new Error('Fotoğraf yüklenemedi: ' + relPath + ` (${bRes.status})`);
             done++;
             const pct = 20 + Math.round((done / uploadQueue.length) * 60);
             setProgressUI(true, pct, `HD fotoğraflar yükleniyor (${Math.ceil(done / 2)} / ${Math.ceil(uploadQueue.length / 2)})...`);
+            if (toR2) return null;
+            const bData = await bRes.json();
             return { path: relPath, mode: '100644', type: 'blob', sha: bData.sha };
           }));
-          treeItems.push(...batchResults);
+          treeItems.push(...batchResults.filter(Boolean));
         }
       }
 
@@ -1575,6 +1590,14 @@
         body: JSON.stringify({ sha: cData.sha })
       });
       if (!uRes.ok) throw new Error('Dal güncellenemedi.');
+
+      // Yayın kaydedildikten sonra artık kullanılmayan fotoğrafları R2'den de sil (başarısızlık yayını etkilemez)
+      if (FOTO_API) {
+        const r2Removed = removedFiles.filter(p => p.startsWith('medya/ilanlar/'));
+        await Promise.all(r2Removed.map(p => fetch(FOTO_API + p, {
+          method: 'DELETE', headers: { Authorization: `Bearer ${cfg.token}` }
+        }).catch(() => null)));
+      }
 
       pendingBlobs.clear();
       changeCount = 0;
