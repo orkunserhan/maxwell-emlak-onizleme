@@ -12,6 +12,11 @@ on:
 permissions:
   contents: write
 
+# Derlemeler sıraya girer; bekleyen eski derleme yerini en yenisine bırakır (her derleme en güncel veriden üretilir).
+concurrency:
+  group: portfoy-derleme
+  cancel-in-progress: false
+
 jobs:
   rebuild:
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
@@ -25,15 +30,21 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Statik sayfaları yeniden üret
-        run: node scripts/build.mjs
-
-      - name: Üretilen HTML sayfalarını kaydet
+      - name: Sayfaları üret ve kaydet
+        # Bu sırada depoya yeni bir kayıt gelirse (ör. art arda iki yayın) gönderme reddedilir;
+        # o durumda en güncel sürüm alınır, sayfalar yeniden üretilir ve tekrar denenir.
         run: |
           git config user.name "Maxwell Otomatik Yayın"
           git config user.email "actions@github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "Otomatik sayfa derlemesi [skip ci]"
-            git push
-          fi
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            node scripts/build.mjs
+            git add -A
+            if git diff --cached --quiet; then echo "Değişiklik yok."; exit 0; fi
+            git commit -q -m "Otomatik sayfa derlemesi [skip ci]"
+            if git push -q origin HEAD:main; then echo "Yayınlandı."; exit 0; fi
+            echo "Depo bu sırada güncellendi, yeniden deneniyor ($i)..."
+            sleep $((i * 5))
+          done
+          exit 1
