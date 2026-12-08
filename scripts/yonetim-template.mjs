@@ -583,6 +583,8 @@ body[data-role="editor"] .admin-only { display: none !important; }
             </div>
             <div class="fg"><label for="edSemt">Semt / Mahalle</label><input type="text" id="edSemt" list="semtDatalist"></div>
             <div class="fg"><label for="edIlce">İlçe</label><input type="text" id="edIlce" value="Kadıköy"></div>
+            <div class="fg span3"><label for="edAdres">Açık adres <span style="font-weight:400;color:var(--grey)">(sitede gösterilir; boş bırakılırsa yalnızca semt görünür)</span></label><input type="text" id="edAdres" placeholder="Örn: Bağdat Caddesi No:350, Caddebostan"></div>
+            <div class="fg span3"><label for="edKonum">Harita konumu <span style="font-weight:400;color:var(--grey)">(Google Haritalar bağlantısı ya da enlem, boylam)</span></label><input type="text" id="edKonum" inputmode="url" placeholder="https://www.google.com/maps/place/...@40.96,29.07  veya  40.9671, 29.0621"><div class="price-live" id="edKonumLive"></div></div>
             <div class="fg">
               <label for="edTip">Gayrimenkul Tipi</label>
               <select id="edTip"><option>Daire</option><option>Dubleks</option><option>İşyeri</option><option>Bina</option></select>

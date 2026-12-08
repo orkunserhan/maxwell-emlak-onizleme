@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208b';
+const ASSET_VER = '20261208c';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -147,6 +147,39 @@ const semtStats = mergedSemtDefs.map(s => {
   return { ...s, total: ls.length, satCnt, kirCnt };
 }).sort((a, b) => b.total - a.total || a.ad.localeCompare(b.ad, 'tr'));
 
+/* ==================== KONUM (harita + 360° sokak görünümü) ====================
+   İlanda konum (enlem/boylam) girilmişse tam nokta iğneyle gösterilir; girilmemişse semt gösterilir.
+   Sokak görünümü: ilan konumu > semtin kayıtlı panoraması > semt merkezi. */
+const semtDefOf = ad => site.semtler.find(x => x.ad.toLocaleLowerCase('tr') === String(ad || '').toLocaleLowerCase('tr'));
+const svEmbed = (lat, lng, h = 0) => `https://maps.google.com/maps?q=&layer=c&cbll=${lat},${lng}&cbp=11,${h},0,0,0&output=svembed&hl=tr`;
+const panoEmbed = (p, h = 0) => `https://www.google.com/maps/embed?pb=!4v1!6m8!1m7!1s${p[0]}!2m2!1d${p[1]}!2d${p[2]}!3f${h}!4f0!5f0.8`;
+function konumOf(o) {
+  const k = o.konum && Number.isFinite(+o.konum.lat) && Number.isFinite(+o.konum.lng) ? { lat: +o.konum.lat, lng: +o.konum.lng } : null;
+  const sd = semtDefOf(o.semt);
+  const bolge = `${o.semt}, ${o.ilce} / İstanbul`;
+  const adres = String(o.adres || '').trim();
+  const q = k ? `${k.lat},${k.lng}` : (adres ? `${adres}, ${o.ilce}, İstanbul` : `${o.semt}, ${o.ilce}, İstanbul`);
+  const sv = k ? svEmbed(k.lat, k.lng) : sd?.pano ? panoEmbed(sd.pano) : (sd?.lat ? svEmbed(sd.lat, sd.lng) : '');
+  return {
+    tam: !!(k || adres),
+    baslik: adres || bolge,
+    alt: adres ? bolge : '',
+    harita: `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${k ? 17 : adres ? 17 : 15}&hl=tr&output=embed`,
+    sv,
+    yol: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`,
+    ac: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+  };
+}
+function konumKutusu(K, title) {
+  return `<div class="konum-box" data-map="${esc(K.harita)}" data-sv="${esc(K.sv)}">
+          <iframe class="konum-f" title="${esc(title)}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="${esc(K.harita)}"></iframe>
+          <div class="konum-tabs" role="group" aria-label="Görünüm">
+            <button type="button" data-kv="map" aria-pressed="true"><svg class="i"><use href="#i-map"/></svg>Harita</button>
+            ${K.sv ? `<button type="button" data-kv="sv" aria-pressed="false"><svg class="i"><use href="#i-street"/></svg>360° Sokak görünümü</button>` : ''}
+          </div>
+        </div>`;
+}
+
 function getThumb(rel) {
   if (!rel) return { src: '', full: '', w: 640, h: 480, fullW: 1440, fullH: 1080 };
   const m = mediaMeta[rel];
@@ -182,6 +215,9 @@ const SVG_SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hid
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-street" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M9.5 21v-6l-1.5-1v-3.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2V14l-1.5 1v6"/><ellipse cx="12" cy="21" rx="7" ry="1.6"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor" stroke="none"/></symbol>
@@ -809,6 +845,7 @@ for (const o of ilanlar) {
   const relCanon = `ilan/${o.slug}/`;
   const pageUrl = fullUrl(relCanon);
   const priceStr = fmtPrice(o.fiyat, curOf(o));
+  const K = konumOf(o);
 
   if (isClosed(o)) {
     const sim = activeListings.filter(x => x.kapak && (x.semt === o.semt || x.oda === o.oda)).slice(0, 3);
@@ -924,7 +961,7 @@ for (const o of ilanlar) {
 
   <div class="dt-h">
     <div>
-      <p class="dt-loc"><svg class="i" style="width:16px;height:16px;color:var(--red)"><use href="#i-pin"/></svg>${esc(o.semt)}, ${esc(o.ilce)}, İstanbul</p>
+      <a class="dt-loc" href="#konum"><svg class="i" style="width:16px;height:16px;color:var(--red)"><use href="#i-pin"/></svg>${esc(K.baslik)}<span class="dt-loc-go">Haritada gör</span></a>
       <h1 class="dt-t">${esc(o.baslik)}</h1>
     </div>
     <button class="fav" type="button" style="position:static;box-shadow:inset 0 0 0 1px var(--line)" data-s="${esc(o.slug)}" aria-pressed="false" aria-label="Favorilere ekle">
@@ -975,6 +1012,19 @@ for (const o of ilanlar) {
         ${o.binaYasi !== '' && o.binaYasi != null ? `<div><svg class="i"><use href="#i-age"/></svg><span><b>${esc(o.binaYasi === '0' ? 'Sıfır' : o.binaYasi)}</b><small>bina yaşı</small></span></div>` : ''}
       </div>
 
+      <section class="dsec konum" id="konum" aria-labelledby="konumBaslik">
+        <div class="konum-h">
+          <h2 id="konumBaslik">Konum</h2>
+          <p class="konum-adr"><svg class="i"><use href="#i-pin"/></svg><span><b>${esc(K.baslik)}</b>${K.alt ? `<small>${esc(K.alt)}</small>` : ''}</span></p>
+          ${K.tam ? '' : '<p class="konum-not">Haritada semt gösteriliyor. Tam adres yer gösteriminde danışmanımız tarafından paylaşılır.</p>'}
+        </div>
+        ${konumKutusu(K, o.baslik + ' konumu')}
+        <div class="konum-act">
+          <a class="btn btn-dark" href="${esc(K.yol)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-nav"/></svg>Yol tarifi al</a>
+          <a class="btn btn-line" href="${esc(K.ac)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Google Haritalar'da aç</a>
+        </div>
+      </section>
+
       <section class="dsec">
         <h2>İlan açıklaması</h2>
         <p class="desc">${esc(o.aciklama || 'Detaylı bilgi ve yer gösterimi için danışmanımızla iletişime geçebilirsiniz.')}</p>
@@ -995,16 +1045,6 @@ for (const o of ilanlar) {
         </dl>
       </section>
 
-      <section class="dsec">
-        <h2>Bölge bilgisi</h2>
-        <div class="locbox">
-          <svg class="i"><use href="#i-pin"/></svg>
-          <div>
-            <b>${esc(o.semt)}, ${esc(o.ilce)} / İstanbul</b>
-            <span>Portföy güvenliği ve mülk sahibi gizliliği gereği tam konum bilgisi randevulu yer gösteriminde danışmanımız tarafından paylaşılır.</span>
-          </div>
-        </div>
-      </section>
     </div>
 
     <aside class="side" aria-label="Danışman iletişim">
@@ -1351,7 +1391,7 @@ for (const o of ilanlar) {
     </div>
     <div class="ct-m">
       <div class="ct-m-fb">${mapFallbackSvg}</div>
-      <iframe title="Maxwell Emlak Ofisi Konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=40.9670975,29.0621515&amp;hl=tr&amp;z=16&amp;output=embed"></iframe>
+      ${konumKutusu({ harita: `https://maps.google.com/maps?q=${site.adres.lat},${site.adres.lng}&hl=tr&z=17&output=embed`, sv: site.adres.pano ? panoEmbed(site.adres.pano, site.adres.pano[3] || 0) : svEmbed(site.adres.lat, site.adres.lng) }, 'Maxwell Emlak Ofisi Konumu')}
     </div>
   </div>
 </div>`;
