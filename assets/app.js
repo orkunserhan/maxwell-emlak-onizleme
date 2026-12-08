@@ -215,6 +215,11 @@
       });
     }
 
+    // Fiyat kutuları: yazarken binlik noktalar eklenir
+    ['#qPmin', '#qPmax'].forEach(sel => $(sel)?.addEventListener('input', e => {
+      const el = e.target, n = el.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 13);
+      el.value = n ? Number(n).toLocaleString('tr-TR') : '';
+    }));
     // Satılık / Kiralık / Ticari sekmeleri: seçilen tür aramaya eklenir
     const qTabs = [...document.querySelectorAll('.stabs [data-qd]')];
     qTabs.forEach(t => t.addEventListener('click', () => {
@@ -235,7 +240,11 @@
       const d = $('#qDurum')?.value || '';
       const m = $('#qSemt')?.value || '';
       const o = $('#qOda')?.value || '';
+      let pmin = ($('#qPmin')?.value || '').replace(/\D/g, ''), pmax = ($('#qPmax')?.value || '').replace(/\D/g, '');
+      if (pmin && pmax && +pmin > +pmax) [pmin, pmax] = [pmax, pmin];
       if (kw) q.set('q', kw);
+      if (pmin) q.set('pmin', pmin);
+      if (pmax) q.set('pmax', pmax);
       if (d) q.set('d', d);
       if (m) q.set('m', m);
       if (o) q.set('o', o);
