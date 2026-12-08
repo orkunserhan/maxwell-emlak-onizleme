@@ -26,13 +26,51 @@
     matchMedia('(max-width: 767px)').addEventListener?.('change', m => { if (!m.matches) setTab('bilgi', false); });
   }
 
+  /* Çerez onayı (yalnızca Google Tag Manager tanımlıysa görünür; Consent Mode v2) */
+  function cerezSecildi() { try { return !!localStorage.getItem('cerezOnay'); } catch { return true; } }
+  const cBar = document.getElementById('cerezBar');
+  if (cBar) {
+    if (!cerezSecildi()) { cBar.hidden = false; requestAnimationFrame(() => cBar.classList.add('on')); }
+    cBar.addEventListener('click', e => {
+      const b = e.target.closest('[data-cerez]'); if (!b) return;
+      const evet = b.dataset.cerez === 'evet';
+      try { localStorage.setItem('cerezOnay', evet ? 'evet' : 'hayir'); } catch { /* depolama kapalı */ }
+      if (evet && typeof window.gtag === 'function') {
+        window.gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+      }
+      cBar.classList.remove('on'); setTimeout(() => { cBar.hidden = true; }, 250);
+      document.dispatchEvent(new Event('cerez-secildi'));
+    });
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-cerez-sifirla]')) return;
+    try { localStorage.removeItem('cerezOnay'); } catch { /* depolama kapalı */ }
+    location.reload();
+  });
+
+  /* Google Tag Manager olayları: WhatsApp, telefon ve e-posta tıklamaları (GTM'de dönüşüm olarak kullanılabilir) */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'); if (!a || !window.dataLayer) return;
+    const h = a.getAttribute('href') || '';
+    const tur = /wa\.me|whatsapp/i.test(h) ? 'whatsapp_tiklama' : /^tel:/i.test(h) ? 'telefon_tiklama' : /^mailto:/i.test(h) ? 'eposta_tiklama' : '';
+    if (!tur) return;
+    const m = location.pathname.match(/\/ilan\/([^/]+)/);
+    window.dataLayer.push({ event: tur, ilan_slug: m ? decodeURIComponent(m[1]) : '', sayfa_yolu: location.pathname });
+  }, true);
+
   /* Haftanın Fırsatı bildirim baloncuğu (ana sayfa ve ilan listesi) */
   const fPop = document.getElementById('firsatPop');
   if (fPop) {
     let kapali = false;
     try { kapali = sessionStorage.getItem('firsatPopKapali') === '1'; } catch { /* depolama kapalı */ }
     const zatenFirsatta = new URLSearchParams(location.search).get('d') === 'Firsat';
-    if (!kapali && !zatenFirsatta) setTimeout(() => { fPop.hidden = false; requestAnimationFrame(() => fPop.classList.add('on')); }, 2200);
+    const goster = () => setTimeout(() => { fPop.hidden = false; requestAnimationFrame(() => fPop.classList.add('on')); }, 2200);
+    // Çerez seçimi bekleniyorsa baloncuk onunla üst üste binmesin: seçimden sonra gösterilir
+    if (!kapali && !zatenFirsatta) {
+      const cb = document.getElementById('cerezBar');
+      if (cb && !cerezSecildi()) document.addEventListener('cerez-secildi', goster, { once: true });
+      else goster();
+    }
     fPop.querySelector('.firsat-pop-x').addEventListener('click', () => {
       fPop.classList.remove('on'); setTimeout(() => { fPop.hidden = true; }, 250);
       try { sessionStorage.setItem('firsatPopKapali', '1'); } catch { /* depolama kapalı */ }

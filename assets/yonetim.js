@@ -29,6 +29,33 @@
   const mu = rel => ((MEDYA_BASE && /^medya\/ilanlar\//.test(rel)) ? MEDYA_BASE : BASE) + rel;
   const mimeOf = p => /\.webp$/i.test(p) ? 'image/webp' : /\.png$/i.test(p) ? 'image/png' : 'image/jpeg';
 
+  // Rakam alanları (fiyat, aidat): yazarken binlik noktaları otomatik eklenir; değer okunurken noktalar atılır
+  const rakam = sel => parseInt(String($(sel)?.value || '').replace(/\D/g, ''), 10) || 0;
+  const rakamYaz = n => (n ? Number(n).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) : '');
+  function rakamBicimle(el) {
+    const eski = el.value;
+    const imlec = el.selectionStart ?? eski.length;
+    const oncekiRakam = eski.slice(0, imlec).replace(/\D/g, '').length;
+    const yalin = eski.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 13);
+    const yeni = yalin ? Number(yalin).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) : '';
+    if (yeni === eski) return;
+    el.value = yeni;
+    let pos = 0, say = 0;
+    while (pos < yeni.length && say < oncekiRakam) { if (/\d/.test(yeni[pos])) say++; pos++; }
+    if (document.activeElement === el) { try { el.setSelectionRange(pos, pos); } catch { /* bazı tarayıcılar */ } }
+  }
+  ['#edFiyat', '#edAidat'].forEach(sel => $(sel)?.addEventListener('input', e => rakamBicimle(e.target)));
+
+  // Seçmeli alanlar: eski kayıtlardaki farklı yazımları listedeki seçeneğe eşler; listede olmayan değer kaybolmasın diye eklenir
+  const SECIM_ESLE = { 'açık ve kapalı otopark': 'Açık & Kapalı Otopark', 'açık ve kapalı': 'Açık & Kapalı Otopark', 'otopark yok': 'Yok' };
+  function secimAyarla(sel, deger) {
+    const el = $(sel); if (!el) return;
+    let v = String(deger ?? '').trim();
+    v = SECIM_ESLE[v.toLocaleLowerCase('tr')] || v;
+    if (v && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
+    el.value = v;
+  }
+
   // Harita konumu: Google Haritalar bağlantısından veya "enlem, boylam" yazısından koordinat çıkarır
   function parseKonum(v) {
     const t = String(v || '').trim();
@@ -44,12 +71,12 @@
     }
     return null;
   }
-  function konumYardim() {
+  function konumYardim(haritadan) {
     const el = $('#edKonumLive'); if (!el) return;
     const v = ($('#edKonum').value || '').trim();
     const k = parseKonum(v);
-    if (!v) { konumOnizle(null); el.style.color = 'var(--grey)'; el.textContent = 'Boş bırakılırsa haritada semt gösterilir.'; return; }
-    konumOnizle(k);
+    if (!v) { if (!haritadan) igneKoy(null, false); el.style.color = 'var(--grey)'; el.textContent = 'Boş bırakılırsa haritada semt gösterilir.'; return; }
+    if (!haritadan) konumOnizle(k);
     if (k) { el.style.color = 'var(--ok)'; el.textContent = `✓ Konum bulundu: ${k.lat}, ${k.lng} — ilan sayfasında iğneyle ve 360° sokak görünümüyle gösterilecek.`; return; }
     el.style.color = 'var(--red)';
     el.textContent = /goo\.gl|maps\.app/i.test(v)
@@ -57,13 +84,91 @@
       : 'Konum okunamadı. Google Haritalar uzun bağlantısını veya "40.9671, 29.0621" biçiminde enlem, boylam girin.';
   }
 
-  function konumOnizle(k) {
-    const box = $('#edKonumMap'); if (!box) return;
-    if (!k) { box.hidden = true; return; }
-    const src = `https://maps.google.com/maps?q=${k.lat},${k.lng}&z=17&hl=tr&output=embed`;
-    const f = box.querySelector('iframe');
-    if (f.getAttribute('src') !== src) f.setAttribute('src', src);
-    box.hidden = false;
+  /* Konum seçme haritası (Leaflet + OpenStreetMap / Esri uydu). Haritaya dokununca ya da iğne sürüklenince konum yazılır. */
+  const KS = { map: null, marker: null, katman: {}, yukleme: null, aktif: 'sokak' };
+  const OFIS = [40.9671, 29.0621];
+  function leafletYukle() {
+    if (window.L) return Promise.resolve();
+    if (KS.yukleme) return KS.yukleme;
+    KS.yukleme = new Promise((res, rej) => {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+      document.head.appendChild(css);
+      const js = document.createElement('script');
+      js.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+      js.onload = res; js.onerror = () => { KS.yukleme = null; rej(new Error('Harita yüklenemedi')); };
+      document.head.appendChild(js);
+    });
+    return KS.yukleme;
+  }
+  const semtMerkez = () => (window.SEMT_KOORD || {})[String($('#edSemt')?.value || '').trim().toLocaleLowerCase('tr')] || OFIS;
+  function igneKoy(k, ortala) {
+    if (!KS.map) return;
+    const L = window.L;
+    if (!k) {
+      if (KS.marker) { KS.map.removeLayer(KS.marker); KS.marker = null; }
+      if (ortala) KS.map.setView(semtMerkez(), 15);
+      return;
+    }
+    const ll = [k.lat, k.lng];
+    if (!KS.marker) {
+      const icon = L.divIcon({ className: '', iconSize: [30, 42], iconAnchor: [15, 41],
+        html: '<svg class="ks-pin" viewBox="0 0 30 42" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.4 15 41 15 41s14-15.6 14-26.1C29 7.2 22.7 1 15 1z" fill="#E62236" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>' });
+      KS.marker = L.marker(ll, { icon, draggable: true, keyboard: true, title: 'Konumu sürükleyerek düzeltebilirsiniz' }).addTo(KS.map);
+      KS.marker.on('dragend', () => { const p = KS.marker.getLatLng(); konumSec(p.lat, p.lng, false); });
+    } else KS.marker.setLatLng(ll);
+    if (ortala) KS.map.setView(ll, Math.max(KS.map.getZoom(), 17));
+  }
+  function konumOnizle(k) { igneKoy(k, true); }
+  let tersAdresCtrl = null;
+  function konumSec(lat, lng, ortala) {
+    const inp = $('#edKonum'); if (!inp) return;
+    inp.value = `${(+lat).toFixed(6)}, ${(+lng).toFixed(6)}`;
+    const k = parseKonum(inp.value);
+    igneKoy(k, ortala);
+    konumYardim(true);
+    // Açık adres boşsa seçilen noktanın sokak adını öner
+    const adr = $('#edAdres');
+    if (adr && !adr.value.trim() && k) {
+      try { tersAdresCtrl?.abort(); } catch { /* */ }
+      tersAdresCtrl = new AbortController();
+      fetch(`https://photon.komoot.io/reverse?lat=${k.lat}&lon=${k.lng}&lang=default`, { signal: tersAdresCtrl.signal })
+        .then(r => r.ok ? r.json() : null).then(j => {
+          const p = j?.features?.[0]?.properties; if (!p || adr.value.trim()) return;
+          const sokak = p.street ? p.street + (p.housenumber ? ' No:' + p.housenumber : '') : '';
+          const mah = String(p.locality || p.district || '').replace(/\s+Mahallesi$/i, '');
+          const v = [sokak || p.name, mah].filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
+          if (v) { adr.value = v; adr.dispatchEvent(new Event('change')); }
+        }).catch(() => {});
+    }
+  }
+  async function haritaHazirla() {
+    const kutu = $('#edKonumHarita'); if (!kutu) return;
+    try { await leafletYukle(); } catch {
+      kutu.innerHTML = '<p style="padding:16px;font-size:13px;color:var(--grey)">Harita yüklenemedi. İnternet bağlantınızı kontrol edin; konumu aşağıdaki kutuya da yapıştırabilirsiniz.</p>';
+      return;
+    }
+    const L = window.L;
+    if (!KS.map) {
+      KS.map = L.map(kutu, { zoomControl: true, attributionControl: true, tap: true }).setView(semtMerkez(), 15);
+      KS.katman.sokak = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, subdomains: 'abc', attribution: '© OpenStreetMap' });
+      KS.katman.uydu = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
+      KS.katman.sokak.addTo(KS.map);
+      KS.map.on('click', e => konumSec(e.latlng.lat, e.latlng.lng, false));
+      $$('#edKonumMap [data-ks]').forEach(b => b.addEventListener('click', () => {
+        const t = b.dataset.ks; if (t === KS.aktif) return;
+        KS.map.removeLayer(KS.katman[KS.aktif]); KS.katman[t].addTo(KS.map); KS.aktif = t;
+        $$('#edKonumMap [data-ks]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      }));
+      $('#edKonumSil')?.addEventListener('click', () => { $('#edKonum').value = ''; konumYardim(); igneKoy(null, true); });
+      $('#edSemt')?.addEventListener('change', () => { if (!parseKonum($('#edKonum').value)) KS.map.setView(semtMerkez(), 15); });
+    }
+    requestAnimationFrame(() => {
+      KS.map.invalidateSize();
+      const k = parseKonum($('#edKonum')?.value);
+      if (KS.marker && !k) { KS.map.removeLayer(KS.marker); KS.marker = null; }
+      if (k) igneKoy(k, true); else KS.map.setView(semtMerkez(), 15);
+    });
   }
 
   /* Adres önerileri: OpenStreetMap tabanlı Photon (ücretsiz, anahtarsız), İstanbul ile sınırlı */
@@ -1014,6 +1119,7 @@
     $$('#edBodyScroll .ed-pane').forEach(p => p.classList.toggle('active', p.dataset.epane === tabKey));
     $('#edBodyScroll').scrollTop = 0;
     if (tabKey === 'seo') updateSeoPreview();
+    if (tabKey === 'basic') haritaHazirla();
   }
   $('#edTabs').addEventListener('click', e => {
     const b = e.target.closest('button[data-etab]');
@@ -1021,7 +1127,7 @@
   });
 
   function formatPriceHelper() {
-    const v = parseInt($('#edFiyat').value, 10) || 0;
+    const v = rakam('#edFiyat');
     const el = $('#edPriceLive');
     if (!el) return;
     if (!v) { el.textContent = ''; return; }
@@ -1035,13 +1141,13 @@
   }
   $('#edFiyat').addEventListener('input', () => { formatPriceHelper(); updateSeoPreview(); });
   $('#edParaBirimi')?.addEventListener('change', () => { formatPriceHelper(); updateSeoPreview(); });
-  $('#edKonum')?.addEventListener('input', konumYardim);
+  $('#edKonum')?.addEventListener('input', () => konumYardim());
 
   function updateSeoPreview() {
     const baslik = ($('#edBaslik').value || '').trim() || 'İlan Başlığı';
     const semt = ($('#edSemt').value || '').trim() || 'Caddebostan';
     const ilce = ($('#edIlce').value || '').trim() || 'Kadıköy';
-    const fiyatVal = parseInt($('#edFiyat').value, 10) || 0;
+    const fiyatVal = rakam('#edFiyat') || 0;
     const priceStr = fiyatVal ? fiyatVal.toLocaleString('tr-TR') + ' ' + paraSembol($('#edParaBirimi')?.value) : 'Fiyat sorunuz';
     const slug = slugify($('#edSlug').value || baslik) || 'yeni-ilan';
     const aciklamaClean = ($('#edAciklama').value || '').replace(/\s+/g, ' ').trim();
@@ -1149,7 +1255,7 @@
       durum: draftDurum,
       tip: $('#edTip').value,
       baslik: $('#edBaslik').value.trim() || 'Gayrimenkul Portföyü',
-      fiyat: parseInt($('#edFiyat').value, 10) || 0,
+      fiyat: rakam('#edFiyat') || 0,
       paraBirimi: $('#edParaBirimi')?.value || 'TRY',
       semt: $('#edSemt').value.trim() || 'Caddebostan',
       ilce: $('#edIlce').value.trim() || 'Kadıköy',
@@ -1163,8 +1269,9 @@
       isitma: $('#edIsitma').value.trim(),
       otopark: $('#edOtopark').value.trim(),
       tapuDurumu: $('#edTapu').value.trim(),
+      kullanimDurumu: ($('#edKullanim')?.value || '').trim() || undefined,
       krediyeUygun: $('#edKredi').checked,
-      aidat: parseInt($('#edAidat').value, 10) || null,
+      aidat: rakam('#edAidat') || null,
       denizManzarasi: $('#edDeniz').checked,
       teras: $('#edTeras').checked,
       balkon: $('#edBalkon').checked,
@@ -1185,7 +1292,7 @@
       sira: 0, slug: '', durum: 'Satılık', tip: 'Daire', oneCikan: false,
       baslik: '', fiyat: 0, paraBirimi: 'TRY', ilce: 'Kadıköy', semt: 'Caddebostan',
       oda: '3+1', netM2: null, brutM2: null, banyo: 2, bulunduguKat: '', katSayisi: '',
-      binaYasi: '', isitma: 'Doğalgaz Kombi', otopark: 'Açık ve Kapalı Otopark',
+      binaYasi: '', isitma: 'Doğalgaz Kombi', otopark: 'Açık & Kapalı Otopark',
       balkon: true, teras: false, asansor: true, krediyeUygun: true, tapuDurumu: 'Kat Mülkiyetli',
       aidat: null, denizManzarasi: false, tarih: new Date().toISOString().slice(0, 10),
       danisman: 'Serdar Yaşar Şapoğlu', danismanTel: '05335673720', aciklama: '',
@@ -1211,7 +1318,7 @@
     }
 
     $('#edBaslik').value = o.baslik || '';
-    $('#edFiyat').value = o.fiyat || '';
+    $('#edFiyat').value = rakamYaz(o.fiyat);
     if ($('#edParaBirimi')) $('#edParaBirimi').value = PARA_AD[o.paraBirimi] ? o.paraBirimi : 'TRY';
     $('#edSemt').value = o.semt || '';
     $('#edIlce').value = o.ilce || 'Kadıköy';
@@ -1226,10 +1333,11 @@
     $('#edYas').value = o.binaYasi ?? '';
     $('#edBanyo').value = o.banyo ?? '';
     $('#edIsitma').value = o.isitma || '';
-    $('#edOtopark').value = o.otopark || '';
+    secimAyarla('#edOtopark', o.otopark);
+    secimAyarla('#edKullanim', o.kullanimDurumu);
     $('#edDanisman').value = o.danisman || 'Serdar Yaşar Şapoğlu';
-    $('#edAidat').value = o.aidat ?? '';
-    $('#edTapu').value = o.tapuDurumu || '';
+    $('#edAidat').value = rakamYaz(o.aidat);
+    secimAyarla('#edTapu', o.tapuDurumu);
     $('#edDeniz').checked = !!o.denizManzarasi;
     $('#edBalkon').checked = !!o.balkon;
     $('#edTeras').checked = !!o.teras;
@@ -1315,7 +1423,7 @@
       firsat: (!isClosedStatus(draftDurum) && $('#edFirsat')?.checked) || undefined,
       baslik,
       orijinalBaslik: existing?.orijinalBaslik || baslik,
-      fiyat: parseInt($('#edFiyat').value, 10) || 0,
+      fiyat: rakam('#edFiyat') || 0,
       paraBirimi: $('#edParaBirimi')?.value || 'TRY',
       ilce: $('#edIlce').value.trim() || 'Kadıköy',
       semt: $('#edSemt').value.trim() || 'Caddebostan',
@@ -1335,7 +1443,8 @@
       asansor: $('#edAsansor').checked,
       krediyeUygun: $('#edKredi').checked,
       tapuDurumu: $('#edTapu').value.trim(),
-      aidat: parseInt($('#edAidat').value, 10) || null,
+      kullanimDurumu: ($('#edKullanim')?.value || '').trim() || undefined,
+      aidat: rakam('#edAidat') || null,
       denizManzarasi: $('#edDeniz').checked,
       tarih: existing?.tarih || new Date().toISOString().slice(0, 10),
       danisman: $('#edDanisman').value,

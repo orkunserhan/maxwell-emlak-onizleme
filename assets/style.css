@@ -1545,3 +1545,19 @@ em.tag.firsat { font-style: normal; display: inline-flex; vertical-align: middle
 .firsat-pop-x:focus-visible, .firsat-pop-a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 @media (max-width: 767px) { .firsat-pop { left: 12px; right: 12px; width: auto; bottom: calc(92px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .firsat-pop { transition: none; } }
+
+/* ==================== ÇEREZ ONAYI ==================== */
+.cerez-bar {
+  position: fixed; left: 24px; bottom: 24px; z-index: 70; width: min(440px, calc(100vw - 32px));
+  background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 14px;
+  box-shadow: 0 18px 48px rgba(29, 31, 35, .22), 0 2px 6px rgba(29, 31, 35, .08);
+  opacity: 0; transform: translateY(12px); transition: opacity .25s var(--ease), transform .25s var(--ease);
+}
+.cerez-bar.on { opacity: 1; transform: none; }
+.cerez-bar p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.cerez-bar p a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.cerez-bar > div { display: flex; gap: 8px; justify-content: flex-end; }
+.cerez-bar .btn { min-height: 40px; padding: 0 18px; font-size: 14px; }
+.lnk-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--red); text-decoration: underline; cursor: pointer; }
+@media (max-width: 767px) { .cerez-bar { left: 12px; right: 12px; width: auto; bottom: calc(92px + env(safe-area-inset-bottom)); } .cerez-bar > div .btn { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .cerez-bar { transition: none; } }

@@ -342,7 +342,7 @@
     if (item.teras) feats.push('Teras');
     if (item.balkon) feats.push('Balkon');
     if (item.asansor) feats.push('Asansör');
-    if (item.otopark) feats.push(item.otopark);
+    if (item.otopark && item.otopark !== 'Yok') feats.push(item.otopark);
     if (item.krediyeUygun) feats.push('Krediye Uygun');
 
     if (feats.length) {
