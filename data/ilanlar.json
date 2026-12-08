@@ -40,7 +40,44 @@
     ]
   },
   {
-    "sira": 2,
+    "durum": "Satılık",
+    "tip": "Dubleks",
+    "oneCikan": false,
+    "paraBirimi": "TRY",
+    "ilce": "Kadıköy",
+    "oda": "4+2",
+    "isitma": "Doğalgaz Kombi",
+    "balkon": true,
+    "asansor": true,
+    "esyali": false,
+    "kullanimDurumu": "Boş",
+    "krediyeUygun": true,
+    "tapuDurumu": "Kat Mülkiyetli",
+    "denizManzarasi": false,
+    "sahileMesafeM": null,
+    "tarih": "2026-12-06",
+    "danisman": "Serdar Yaşar Şapoğlu",
+    "danismanTel": "05335673720",
+    "fotograflar": [],
+    "slug": "caddebostan-da-240-m2-4-2-sifir-satilik-dubleks",
+    "baslik": "Caddebostan Sahil Parselinde Sıfır 240 m² Net 4+2 Dubleks",
+    "orijinalBaslik": "CADDEBOSTAN'DA 240 M2 4+2 SIFIR SATILIK DUBLEKS",
+    "fiyat": 65000000,
+    "semt": "Caddebostan",
+    "netM2": 240,
+    "brutM2": 280,
+    "banyo": 3,
+    "bulunduguKat": "8",
+    "katSayisi": "8",
+    "binaYasi": "0",
+    "otopark": "",
+    "teras": true,
+    "aidat": null,
+    "aciklama": "Caddebostan sahil parselinde, 1 yaşındaki binanın 8. katında yer alan 4+2 dubleks daire hiç kullanılmamış durumda. 240 m² net kullanım alanına sahip dairede 3 banyo ve ayrı bir misafir wc’si bulunuyor. Bina asansörü dubleksin üst katına da çıkıyor.\n\nDetaylı bilgi ve daireyi görmek için bizimle iletişime geçebilirsiniz.",
+    "sira": 2
+  },
+  {
+    "sira": 3,
     "slug": "ciftehavuzlar-sahil-de-210-m2-kapanmaz-deniz-manzarali-satilik-dubleks",
     "durum": "Satılık",
     "tip": "Daire",
@@ -96,7 +133,45 @@
     ]
   },
   {
-    "sira": 3,
+    "durum": "Satılık",
+    "tip": "Dubleks",
+    "oneCikan": false,
+    "paraBirimi": "TRY",
+    "ilce": "Kadıköy",
+    "oda": "4+2",
+    "isitma": "Doğalgaz Kombi",
+    "balkon": true,
+    "asansor": true,
+    "esyali": false,
+    "kullanimDurumu": "Boş",
+    "krediyeUygun": true,
+    "tapuDurumu": "Kat Mülkiyetli",
+    "denizManzarasi": false,
+    "sahileMesafeM": null,
+    "tarih": "2026-12-06",
+    "danisman": "Serdar Yaşar Şapoğlu",
+    "danismanTel": "05335673720",
+    "fotograflar": [],
+    "slug": "erenkoy-de-230-m2-net-yuksek-tavanli-firsat-fiyata-satilik-dubleks",
+    "baslik": "Erenköy'de 230 m² Net Yüksek Tavanlı 4+2 Dubleks",
+    "orijinalBaslik": "ERENKÖY'DE 230 M2 NET YÜKSEK TAVANLI FIRSAT FİYATA SATILIK DUBLEKS",
+    "fiyat": 50000000,
+    "semt": "Erenköy",
+    "netM2": 230,
+    "brutM2": 280,
+    "banyo": 3,
+    "bulunduguKat": "11",
+    "katSayisi": "11",
+    "binaYasi": "11-15",
+    "otopark": "Açık ve Kapalı Otopark",
+    "teras": false,
+    "aidat": 3500,
+    "firsat": true,
+    "aciklama": "Avcı Sokak’ta, Demirligüç İnşaat yapımı 13 yıllık binanın 11. katında yer alan dairemiz, 230 m² net kullanım alanı ve 4+2 planıyla geniş bir yaşam alanı sunuyor.\n\nBalkon ve ebeveyn banyosu günlük yaşamı daha konforlu hale getirirken, açık ve kapalı otoparkta toplam 3 araçlık yer önemli bir avantaj sağlıyor.\n\nŞu anda fırsat fiyata satışa sunulmuş olan dairemizi görmek isterseniz bizimle iletişime geçin.",
+    "sira": 4
+  },
+  {
+    "sira": 5,
     "slug": "ethem-efendi-de-1-yasinda-binada-3-1-satilik-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -153,7 +228,7 @@
     ]
   },
   {
-    "sira": 4,
+    "sira": 6,
     "slug": "caddebostan-sahilde-firsat-fiyata-3-2-satilik-dubleks-daire",
     "durum": "Satılık",
     "tip": "Dubleks",
@@ -205,7 +280,7 @@
     ]
   },
   {
-    "sira": 5,
+    "sira": 7,
     "slug": "omerpasa-da-katta-tek-2-1-satilik-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -259,7 +334,7 @@
     ]
   },
   {
-    "sira": 6,
+    "sira": 8,
     "slug": "saskinbakkal-sahilde-deniz-manzarali-3-1-satilik-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -315,7 +390,7 @@
     ]
   },
   {
-    "sira": 7,
+    "sira": 9,
     "slug": "ciftehavuzlar-da-bagdat-a-cok-yakin-1-yillik-binada-3-1-satilik-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -361,7 +436,7 @@
     ]
   },
   {
-    "sira": 8,
+    "sira": 10,
     "slug": "omerpasa-da-10-yillik-binada-3-1-satilik-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -417,7 +492,7 @@
     ]
   },
   {
-    "sira": 9,
+    "sira": 11,
     "slug": "fenerbahce-de-az-katli-binada-3-1-satilik-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -472,7 +547,7 @@
     ]
   },
   {
-    "sira": 10,
+    "sira": 12,
     "slug": "suadiye-de-prestijli-binada-34-m2-salonlu-3-1",
     "durum": "Satılık",
     "tip": "Daire",
@@ -529,7 +604,7 @@
     ]
   },
   {
-    "sira": 11,
+    "sira": 13,
     "slug": "bagdat-caddesi-ne-4-paralelde-sifir-binada-3-1-satilik-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -577,7 +652,7 @@
     ]
   },
   {
-    "sira": 12,
+    "sira": 14,
     "slug": "tas-mektep-sokak-ta-satilik-4-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -635,7 +710,7 @@
     ]
   },
   {
-    "sira": 13,
+    "sira": 15,
     "slug": "caddebostan-da-180-m2-net-5-1-cift-tapulu-ferah-ve-genis-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -688,7 +763,7 @@
     ]
   },
   {
-    "sira": 14,
+    "sira": 16,
     "slug": "saskinbakkal-da-150-m2-net-4-1-kismi-deniz-manzarali-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -742,7 +817,7 @@
     ]
   },
   {
-    "sira": 15,
+    "sira": 17,
     "slug": "buyukada-da-yali-parselinde-denize-sifir-satilik-bina",
     "durum": "Satılık",
     "tip": "Bina",
@@ -801,7 +876,7 @@
     ]
   },
   {
-    "sira": 16,
+    "sira": 18,
     "slug": "erenkoy-bagdat-caddesi-ne-2-dk-mesafede-sifir-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -857,7 +932,7 @@
     ]
   },
   {
-    "sira": 17,
+    "sira": 19,
     "slug": "caddebostan-renda-sokak-ta-3-1-balkonlu-sifir-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -906,7 +981,7 @@
     ]
   },
   {
-    "sira": 18,
+    "sira": 20,
     "slug": "erenkoy-bagdat-caddesi-nde-2-sokak-uzaklikta-3-1-prestijli-binada",
     "durum": "Satılık",
     "tip": "Daire",
@@ -954,7 +1029,7 @@
     ]
   },
   {
-    "sira": 19,
+    "sira": 21,
     "slug": "goztepe-bagdat-caddesi-nde-4-binada-2-araclik-otoparkli",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1009,7 +1084,7 @@
     ]
   },
   {
-    "sira": 20,
+    "sira": 22,
     "slug": "erenkoy-de-100-m2-3-1",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1061,7 +1136,7 @@
     ]
   },
   {
-    "sira": 21,
+    "sira": 23,
     "slug": "maxwell-den-ethemefendi-caddesi-nde-4-1",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1118,7 +1193,7 @@
     ]
   },
   {
-    "sira": 22,
+    "sira": 24,
     "slug": "caddebostan-da-kapanmaz-deniz-manzarali-4-2-satilik-dubleks-daire",
     "durum": "Satılık",
     "tip": "Dubleks",
@@ -1171,7 +1246,7 @@
     ]
   },
   {
-    "sira": 23,
+    "sira": 25,
     "slug": "feneryolu-istasyona-cok-yakin-satilik-3-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1229,7 +1304,7 @@
     ]
   },
   {
-    "sira": 24,
+    "sira": 26,
     "slug": "suadiye-de-butik-binada-satilik-3-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1287,7 +1362,7 @@
     ]
   },
   {
-    "sira": 25,
+    "sira": 27,
     "slug": "caddebostan-yali-parselinde-7-1",
     "durum": "Satılık",
     "tip": "Dubleks",
@@ -1346,7 +1421,7 @@
     ]
   },
   {
-    "sira": 26,
+    "sira": 28,
     "slug": "caddebostan-sahil-parselinde-satilik-2-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1394,7 +1469,7 @@
     ]
   },
   {
-    "sira": 27,
+    "sira": 29,
     "slug": "moda-iskeleye-ye-50-metre-mesafede-satilik-dukkan",
     "durum": "Satılık",
     "tip": "İşyeri",
@@ -1434,7 +1509,7 @@
     ]
   },
   {
-    "sira": 28,
+    "sira": 30,
     "slug": "erenkoy-de-kapanmaz-deniz-manzarali-cok-iyi-konumda-3-1",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1481,7 +1556,7 @@
     ]
   },
   {
-    "sira": 29,
+    "sira": 31,
     "slug": "erenkoy-de-havuzlu-saunali-3-1",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1537,7 +1612,7 @@
     ]
   },
   {
-    "sira": 30,
+    "sira": 32,
     "slug": "caddebostan-sahilde-katta-tek-3-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1589,7 +1664,7 @@
     ]
   },
   {
-    "sira": 31,
+    "sira": 33,
     "slug": "caddebostan-da-170-m2-4-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1640,7 +1715,7 @@
     ]
   },
   {
-    "sira": 32,
+    "sira": 34,
     "slug": "caddebostan-da-sahile-yakin-3-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1689,7 +1764,7 @@
     ]
   },
   {
-    "sira": 33,
+    "sira": 35,
     "slug": "caddebostan-da-kapanmaz-deniz-manzarali",
     "durum": "Satılık",
     "tip": "Dubleks",
@@ -1744,7 +1819,7 @@
     ]
   },
   {
-    "sira": 34,
+    "sira": 36,
     "slug": "erenkoy-de-bagdat-caddesi-ne-cok-yakin-3-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1793,7 +1868,7 @@
     ]
   },
   {
-    "sira": 35,
+    "sira": 37,
     "slug": "caddebostan-sahile-1-paralel-125-m2-3-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1847,7 +1922,7 @@
     ]
   },
   {
-    "sira": 36,
+    "sira": 38,
     "slug": "caddebostan-sahilde-240-m2-net-dubleks",
     "durum": "Satılık",
     "tip": "Dubleks",
@@ -1902,7 +1977,7 @@
     ]
   },
   {
-    "sira": 37,
+    "sira": 39,
     "slug": "saskinbakkal-da-4-1-yatirimlik-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -1956,7 +2031,7 @@
     ]
   },
   {
-    "sira": 38,
+    "sira": 40,
     "slug": "bostanci-da-buyuk-2-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -2003,7 +2078,7 @@
     ]
   },
   {
-    "sira": 39,
+    "sira": 41,
     "slug": "kozyatagi-nda-2025-yapimi-60-m2-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -2048,7 +2123,7 @@
     ]
   },
   {
-    "sira": 40,
+    "sira": 42,
     "slug": "omerpasa-da-ara-dubleks-125-m2-daire",
     "durum": "Satılık",
     "tip": "Dubleks",
@@ -2099,7 +2174,7 @@
     ]
   },
   {
-    "sira": 41,
+    "sira": 43,
     "slug": "goztepe-de-caddeye-yakin-5-1-dubleks-daire",
     "durum": "Satılık",
     "tip": "Dubleks",
@@ -2157,7 +2232,7 @@
     ]
   },
   {
-    "sira": 42,
+    "sira": 44,
     "slug": "goztepe-okullar-bolgesi-nde-3-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -2202,7 +2277,7 @@
     ]
   },
   {
-    "sira": 43,
+    "sira": 45,
     "slug": "caddebostan-sahilde-3-1-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -2252,7 +2327,7 @@
     ]
   },
   {
-    "sira": 44,
+    "sira": 46,
     "slug": "moda-sahile-yakin-projeden-1-1-satilik-daire",
     "durum": "Projeden",
     "tip": "Daire",
@@ -2292,7 +2367,7 @@
     ]
   },
   {
-    "sira": 45,
+    "sira": 47,
     "slug": "erenkoy-de-2018-yapimi-3-1-firsat-daire",
     "durum": "Satılık",
     "tip": "Daire",
@@ -2330,7 +2405,7 @@
     "fotograflar": []
   },
   {
-    "sira": 46,
+    "sira": 48,
     "slug": "maltepe-de-masrafsiz-bakimli-2-1",
     "durum": "Satılık",
     "tip": "Daire",
@@ -2383,7 +2458,7 @@
     ]
   },
   {
-    "sira": 47,
+    "sira": 49,
     "slug": "kadikoy-un-en-bilinen-is-haninda-yatirimlik-dukkan",
     "durum": "Satılık",
     "tip": "İşyeri",
@@ -2429,7 +2504,7 @@
     ]
   },
   {
-    "sira": 48,
+    "sira": 50,
     "slug": "suadiye-de-devren-kiralik-kafe",
     "durum": "Kiralık",
     "tip": "İşyeri",
@@ -2467,7 +2542,7 @@
     "fotograflar": []
   },
   {
-    "sira": 49,
+    "sira": 51,
     "slug": "bostancida-katta-tek-440m2-ofis-buroya-uygun",
     "durum": "Kiralık",
     "tip": "İşyeri",
@@ -2505,7 +2580,7 @@
     "fotograflar": []
   },
   {
-    "sira": 50,
+    "sira": 52,
     "slug": "suadiye-bagdat-caddesi-ne-150-metre-mesafede-sifir-binada-3-1-satilik-daire",
     "durum": "Satıldı",
     "tip": "Daire",
@@ -2545,7 +2620,7 @@
     ]
   },
   {
-    "sira": 51,
+    "sira": 53,
     "slug": "erenkoy-de-genis-3-1-daire",
     "durum": "Satıldı",
     "tip": "Daire",
@@ -2585,7 +2660,7 @@
     ]
   },
   {
-    "sira": 52,
+    "sira": 54,
     "slug": "hamam-sokak-ta-katta-tek-116-m2-net-daire",
     "durum": "Satıldı",
     "tip": "Daire",
@@ -2625,7 +2700,7 @@
     ]
   },
   {
-    "sira": 53,
+    "sira": 55,
     "slug": "ciftehavuzlar-bagdat-caddesi-nde-is-yerine-uygun-daire",
     "durum": "Satıldı",
     "tip": "Daire",
@@ -2665,7 +2740,7 @@
     ]
   },
   {
-    "sira": 54,
+    "sira": 56,
     "slug": "caddebostan-sahilde-katta-tek-130-m2-net-daire",
     "durum": "Satıldı",
     "tip": "Daire",
@@ -2705,7 +2780,7 @@
     ]
   },
   {
-    "sira": 55,
+    "sira": 57,
     "slug": "saskinbakkal-da-2-1-full-yenilenmis-daire",
     "durum": "Satıldı",
     "tip": "Daire",
@@ -2745,7 +2820,7 @@
     ]
   },
   {
-    "sira": 56,
+    "sira": 58,
     "slug": "caddebostan-sahilde-3-1-firsat-daire",
     "durum": "Satıldı",
     "tip": "Daire",
@@ -2785,7 +2860,7 @@
     ]
   },
   {
-    "sira": 57,
+    "sira": 59,
     "slug": "erenkoy-de-bagdat-caddesi-ne-yakin-2-1-daire",
     "durum": "Satıldı",
     "tip": "Daire",
@@ -2823,7 +2898,7 @@
     "fotograflar": []
   },
   {
-    "sira": 58,
+    "sira": 60,
     "slug": "fenerbahce-sahilde-4-1-145m2-net",
     "durum": "Satıldı",
     "tip": "Daire",
@@ -2861,7 +2936,7 @@
     "fotograflar": []
   },
   {
-    "sira": 59,
+    "sira": 61,
     "slug": "suadiye-de-bagdat-caddesi-ne-1-dakika-mesafede-182-m2-net-5-1-projeden-katta-tek",
     "durum": "Taslak",
     "tip": "Daire",
@@ -2905,7 +2980,7 @@
     ]
   },
   {
-    "sira": 60,
+    "sira": 62,
     "slug": "caddebostan-da-3-1-projeden-daire",
     "durum": "Projeden",
     "tip": "Daire",
@@ -2943,7 +3018,7 @@
     "fotograflar": []
   },
   {
-    "sira": 61,
+    "sira": 63,
     "slug": "caddebostan-sahilde-4-1-140-m2-net",
     "durum": "Projeden",
     "tip": "Daire",
@@ -2994,7 +3069,7 @@
     ]
   },
   {
-    "sira": 62,
+    "sira": 64,
     "slug": "caddebostan-da-1-1-projeden-firsat-daire",
     "durum": "Projeden",
     "tip": "Daire",
@@ -3038,7 +3113,7 @@
     ]
   },
   {
-    "sira": 63,
+    "sira": 65,
     "slug": "deniz-ve-adalar-manzarali-175-m2-net-dubleks",
     "durum": "Projeden",
     "tip": "Dubleks",
