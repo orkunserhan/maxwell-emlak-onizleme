@@ -565,6 +565,7 @@
             ${u ? `<img src="${esc(u)}" loading="lazy" alt="">` : '<span class="empty-ph">Fotoğraf yok</span>'}
             <span class="st-pill ${stCls}">${esc(o.durum)}</span>
             ${o.oneCikan && active ? '<span class="st-pill vit">★ Vitrin</span>' : ''}
+            ${o.firsat && active ? `<span class="st-pill vit" style="background:#FFC83D;color:#1D1F23${o.oneCikan ? ';top:42px' : ''}">★ Fırsat</span>` : ''}
             ${liveHref ? `<a class="live-lnk" href="${esc(liveHref)}" target="_blank" rel="noopener" data-live title="Sitedeki sayfasını aç">Sayfa ↗</a>` : ''}
             <span class="ph-cnt">${o.fotograflar ? o.fotograflar.length : 0} foto</span>
           </div>
@@ -695,6 +696,7 @@
     if (!o) return;
     const targetStatus = o.durum === 'Kiralık' ? 'Kiralandı' : 'Satıldı';
     o.durum = targetStatus;
+    delete o.firsat;
     const trimmed = trimSoldGallery(o);
     markDirty();
     renderFilterTabs();
@@ -1094,7 +1096,7 @@
     const b = e.target.closest('button[data-d]');
     if (!b) return;
     draftDurum = b.dataset.d;
-    if (isClosedStatus(draftDurum)) $('#edVitrin').checked = false;
+    if (isClosedStatus(draftDurum)) { $('#edVitrin').checked = false; if ($('#edFirsat')) $('#edFirsat').checked = false; }
     renderDurumPills();
   });
 
@@ -1194,6 +1196,7 @@
     draftDurum = o.durum || 'Satılık';
     draftPhotos = [...(o.fotograflar || [])];
     $('#edVitrin').checked = !!o.oneCikan;
+    if ($('#edFirsat')) $('#edFirsat').checked = !!o.firsat;
     $('#edTrimSold').checked = true;
     $('#edDelete').style.display = isNew ? 'none' : 'inline-flex';
 
@@ -1309,6 +1312,7 @@
       durum: draftDurum,
       tip: $('#edTip').value,
       oneCikan: isClosedStatus(draftDurum) ? false : $('#edVitrin').checked,
+      firsat: (!isClosedStatus(draftDurum) && $('#edFirsat')?.checked) || undefined,
       baslik,
       orijinalBaslik: existing?.orijinalBaslik || baslik,
       fiyat: parseInt($('#edFiyat').value, 10) || 0,

@@ -26,6 +26,19 @@
     matchMedia('(max-width: 767px)').addEventListener?.('change', m => { if (!m.matches) setTab('bilgi', false); });
   }
 
+  /* Haftanın Fırsatı bildirim baloncuğu (ana sayfa ve ilan listesi) */
+  const fPop = document.getElementById('firsatPop');
+  if (fPop) {
+    let kapali = false;
+    try { kapali = sessionStorage.getItem('firsatPopKapali') === '1'; } catch { /* depolama kapalı */ }
+    const zatenFirsatta = new URLSearchParams(location.search).get('d') === 'Firsat';
+    if (!kapali && !zatenFirsatta) setTimeout(() => { fPop.hidden = false; requestAnimationFrame(() => fPop.classList.add('on')); }, 2200);
+    fPop.querySelector('.firsat-pop-x').addEventListener('click', () => {
+      fPop.classList.remove('on'); setTimeout(() => { fPop.hidden = true; }, 250);
+      try { sessionStorage.setItem('firsatPopKapali', '1'); } catch { /* depolama kapalı */ }
+    });
+  }
+
   /* Konum kutusu: Harita <-> 360° sokak görünümü */
   document.addEventListener('click', e => {
     const b = e.target.closest('.konum-tabs [data-kv]');
@@ -328,6 +341,7 @@
       ['Kiralık', 'Kiralık'],
       ['Ticari', 'Ticari'],
       ['Projeden', 'Projeden'],
+      ...(DATA.some(o => o.firsat) ? [['Firsat', '★ Haftanın Fırsatı']] : []),
       ['Satıldı', 'Satıldı · Kiralandı']
     ];
 
@@ -339,6 +353,7 @@
         } else {
           if (!isActive(o)) return false;
           if (F.d === 'Ticari') { if (o.tip !== 'İşyeri' && o.tip !== 'Bina') return false; }
+          else if (F.d === 'Firsat') { if (!o.firsat) return false; }
           else if (F.d === 'Satılık') { if (o.durum !== 'Satılık' && o.durum !== 'Projeden') return false; }
           else if (F.d) { if (o.durum !== F.d) return false; }
         }
@@ -389,6 +404,7 @@
             : `<span class="noimg"><svg class="i"><use href="#i-area"/></svg>Fotoğraf hazırlanıyor</span>`}
           <div class="card-tags">
             <span class="tag ${tagCls}">${esc(o.durum)}</span>
+            ${o.firsat ? '<span class="tag firsat">★ Fırsat</span>' : ''}
             ${o.denizManzarasi ? '<span class="tag sea">Deniz manzaralı</span>' : ''}
           </div>
           <button class="fav" type="button" data-s="${esc(o.slug)}" aria-pressed="${isFav}" aria-label="${isFav ? 'Favorilerden çıkar' : 'Favorilere ekle'}"><svg class="i"><use href="#i-heart"/></svg></button>
@@ -422,7 +438,7 @@
     function chipsHTML() {
       const c = [];
       if (F.q) c.push(['q', `"${F.q}"`]);
-      if (F.d) c.push(['d', F.d === 'Satıldı' ? 'Satıldı · Kiralandı' : F.d]);
+      if (F.d) c.push(['d', F.d === 'Satıldı' ? 'Satıldı · Kiralandı' : F.d === 'Firsat' ? 'Haftanın Fırsatı' : F.d]);
       if (F.il) c.push(['il', F.il]);
       if (F.m) c.push(['m', F.m]);
       if (F.o) c.push(['o', F.o === '5' ? '5+1 ve üzeri' : F.o]);
