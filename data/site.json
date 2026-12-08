@@ -276,6 +276,12 @@
   ],
   "medyaBase": "https://maxwell-foto.esakyurek.workers.dev/",
   "fotoApi": "https://maxwell-foto.esakyurek.workers.dev/",
+  "calismaSaatleri": [
+    { "gun": "Pazartesi – Cuma", "saat": "09:00 – 19:00", "gunler": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "acilis": "09:00", "kapanis": "19:00" },
+    { "gun": "Cumartesi", "saat": "11:00 – 19:00", "gunler": ["Saturday"], "acilis": "11:00", "kapanis": "19:00" },
+    { "gun": "Pazar", "saat": "12:00 – 19:00", "gunler": ["Sunday"], "acilis": "12:00", "kapanis": "19:00" }
+  ],
+  "googleProfil": { "puan": 4.7, "yorumSayisi": 13, "url": "https://maps.google.com/?cid=758191701243499944" },
   "googleTagManager": "GTM-TGQZGSFB",
   "googleSiteVerification": ""
 }
