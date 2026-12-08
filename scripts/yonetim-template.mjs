@@ -259,6 +259,15 @@ select {
 /* Form Grid & Live Price Helper */
 .fgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .fg { display: flex; flex-direction: column; gap: 5px; }
+.adr-wrap { position: relative; }
+.adr-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 40; margin: 4px 0 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(29,31,35,.16); max-height: 300px; overflow: auto; }
+.adr-list li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+.adr-list li b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.adr-list li small { font-size: 12.5px; color: var(--grey); }
+.adr-list li[aria-selected="true"], .adr-list li:hover { background: #f3f4f5; }
+.adr-list .adr-bos { cursor: default; color: var(--grey); font-size: 13px; }
+.konum-onizleme { margin-top: 8px; height: 220px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #eef0f2; }
+.konum-onizleme iframe { width: 100%; height: 100%; border: 0; display: block; }
 .fg.span2 { grid-column: span 2; }
 .fg.span3 { grid-column: 1 / -1; }
 .fg label { font-size: 12px; font-weight: 600; color: var(--grey); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
@@ -583,8 +592,11 @@ body[data-role="editor"] .admin-only { display: none !important; }
             </div>
             <div class="fg"><label for="edSemt">Semt / Mahalle</label><input type="text" id="edSemt" list="semtDatalist"></div>
             <div class="fg"><label for="edIlce">İlçe</label><input type="text" id="edIlce" value="Kadıköy"></div>
-            <div class="fg span3"><label for="edAdres">Açık adres <span style="font-weight:400;color:var(--grey)">(sitede gösterilir; boş bırakılırsa yalnızca semt görünür)</span></label><input type="text" id="edAdres" placeholder="Örn: Bağdat Caddesi No:350, Caddebostan"></div>
-            <div class="fg span3"><label for="edKonum">Harita konumu <span style="font-weight:400;color:var(--grey)">(Google Haritalar bağlantısı ya da enlem, boylam)</span></label><input type="text" id="edKonum" inputmode="url" placeholder="https://www.google.com/maps/place/...@40.96,29.07  veya  40.9671, 29.0621"><div class="price-live" id="edKonumLive"></div></div>
+            <div class="fg span3 adr-wrap"><label for="edAdres">Açık adres <span style="font-weight:400;color:var(--grey)">(yazmaya başlayın, öneriden seçin; sitede gösterilir, boş bırakılırsa yalnızca semt görünür)</span></label>
+              <input type="text" id="edAdres" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="adrList" aria-autocomplete="list" placeholder="Örn: Bağdat Caddesi 350  veya  Fırın Sokak Erenköy">
+              <ul class="adr-list" id="adrList" role="listbox" hidden></ul></div>
+            <div class="fg span3"><label for="edKonum">Harita konumu <span style="font-weight:400;color:var(--grey)">(adres seçince otomatik dolar; dilerseniz Google Haritalar bağlantısı ya da enlem, boylam yapıştırın)</span></label><input type="text" id="edKonum" inputmode="url" placeholder="40.9671, 29.0621"><div class="price-live" id="edKonumLive"></div>
+              <div class="konum-onizleme" id="edKonumMap" hidden><iframe title="Konum önizleme" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>
             <div class="fg">
               <label for="edTip">Gayrimenkul Tipi</label>
               <select id="edTip"><option>Daire</option><option>Dubleks</option><option>İşyeri</option><option>Bina</option></select>
