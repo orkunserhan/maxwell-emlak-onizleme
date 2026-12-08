@@ -1567,5 +1567,6 @@ em.tag.firsat { font-style: normal; display: inline-flex; vertical-align: middle
 @media (max-width: 767px) { .cerez-bar { left: 12px; right: 12px; width: auto; bottom: calc(92px + env(safe-area-inset-bottom)); } .cerez-bar > div .btn { flex: 1; } }
 @media (prefers-reduced-motion: reduce) { .cerez-bar { transition: none; } }
 
-/* Uzun fiyatlar (milyar düzeyi) mobil alt çubukta kesilmeden sığar */
+/* Dar telefonlarda (360–400 px) fiyat alt çubukta kesilmeden sığar; milyar düzeyindeki fiyatlar bir tık küçülür */
+@media (max-width: 400px) { .stick { gap: 6px; padding-inline: 12px; } .stick .pr { font-size: 15px; } .stick .btn { padding: 0 11px; font-size: 13.5px; min-height: 42px; gap: 5px; } }
 @media (max-width: 767px) { .stick .pr.uzun { font-size: 13.5px; } }
