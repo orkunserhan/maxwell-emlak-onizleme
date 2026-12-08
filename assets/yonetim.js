@@ -950,7 +950,8 @@
       adres: siteMeta.adres || 'Ressam Vecihi Bereketoğlu Sok. Fardan Apt. No:7 Caddebostan, Kadıköy / İstanbul'
     });
   }
-  const dosyaPaylasilir = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] })); } catch { return false; } })();
+  // Dosyalı paylaşım yalnızca dokunmatik cihazlarda (telefon / tablet); bilgisayarda WhatsApp Web ve e-posta programı açılır
+  const dosyaPaylasilir = (() => { try { return matchMedia('(pointer: coarse)').matches && !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] })); } catch { return false; } })();
   const PY = { o: null, pdf: null, hazir: null };
   function ilanLinki(o) {
     const yayinda = o.slug && isActiveStatus(o.durum) && INITIAL_SNAPSHOT && JSON.parse(INITIAL_SNAPSHOT.listings).some(x => x.slug === o.slug && isActiveStatus(x.durum));
