@@ -1,0 +1,67 @@
+name: İlan temizliği (Pasif 10 gün, arşiv 6 ay)
+
+# Her gece İstanbul saatiyle 04:17'de çalışır; Actions sekmesinden "Run workflow" ile elle de başlatılabilir.
+#  - Pasif ilanlar 10 gün sonra, Satıldı / Kiralandı ilanlar 180 gün sonra fotoğraflarıyla birlikte silinir.
+#  - Silinen ilanların fotoğrafları Cloudflare R2'den de kaldırılır.
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: portfoy-yazma
+  cancel-in-progress: false
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+
+jobs:
+  temizlik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Süresi dolan ilanları sil, sayfaları üret ve kaydet
+        id: kaydet
+        run: |
+          git config user.name "Maxwell Otomatik Yayın"
+          git config user.email "actions@github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            node .github/temizlik/temizlik.mjs
+            if git diff --quiet -- data; then echo "Değişiklik yok."; echo "gonderildi=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+            node scripts/build.mjs
+            git add -A
+            git commit -q -m "Otomatik ilan temizliği: $(cat /tmp/temizlik-ozet.txt) [skip ci]"
+            if git push -q origin HEAD:main; then echo "gonderildi=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "Depo bu sırada güncellendi, yeniden deneniyor ($i)..."
+            sleep $((i * 5))
+          done
+          exit 1
+
+      - name: Silinen ilanların fotoğraflarını R2'den kaldır
+        if: steps.kaydet.outputs.gonderildi == '1'
+        run: |
+          if [ ! -s /tmp/silinecek-foto.txt ]; then echo "Silinecek fotoğraf yok."; exit 0; fi
+          EP="https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          n=0
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            aws s3 rm "s3://maxwell-foto/$f" --endpoint-url "$EP" --only-show-errors && n=$((n+1))
+          done < /tmp/silinecek-foto.txt
+          echo "R2'den $n fotoğraf silindi."
