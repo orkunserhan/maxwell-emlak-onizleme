@@ -651,7 +651,108 @@
     renderList();
   });
 
+  /* ==================== SIRALAMA DÜZENLEME: sürükle-bırak, en üste al, öne çıkar ==================== */
+  // Sitede ilanlar bu sırayla görünür (ilan listesi "Önerilen" sıralaması ve ana sayfa vitrini).
+  const aktifSira = () => LISTINGS.filter(o => isActiveStatus(o.durum));
+  function siraUygula(yeniAktif) {
+    // Aktif ilanların LISTINGS içindeki yerleri korunur, yalnızca kendi aralarındaki sıra değişir
+    const yerler = LISTINGS.map((o, i) => (isActiveStatus(o.durum) ? i : -1)).filter(i => i >= 0);
+    yerler.forEach((yer, k) => { LISTINGS[yer] = yeniAktif[k]; });
+    LISTINGS.forEach((x, i) => { x.sira = i + 1; });
+    markDirty();
+  }
+  function enUsteAl(o) {
+    const i = LISTINGS.indexOf(o);
+    if (i > 0) { LISTINGS.splice(i, 1); LISTINGS.unshift(o); LISTINGS.forEach((x, k) => { x.sira = k + 1; }); }
+  }
+  function renderSiralama() {
+    const liste = aktifSira();
+    const vitrinSay = liste.filter(o => o.oneCikan).length;
+    $('#admList').innerHTML = `<div class="sr-bilgi"><b>Sıralamayı düzenleyin.</b> İlanı soldaki <b>⋮⋮</b> tutamağından tutup sürükleyin ya da okları kullanın. Sitede ilanlar bu sırayla gösterilir. <b>★ Öne Çıkar</b> ilanı en üste taşır ve ana sayfa vitrinine ekler (vitrinde ilk 6 ilan görünür; şu an ${vitrinSay} ilan işaretli). Bitince "Yayına Al".</div>
+      <div class="sr-liste" id="srListe">${liste.map((o, k) => {
+        const u = resolveThumbUrl(o.kapak);
+        return `<div class="sr-row" data-k="${k}">
+          <button type="button" class="sr-tut" aria-label="${esc(o.baslik)}: sürükleyerek taşı">⋮⋮</button>
+          <span class="sr-no">${k + 1}</span>
+          ${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : '<span class="sr-ph"></span>'}
+          <div class="sr-b"><b>${esc(o.baslik)}</b><small>${Number(o.fiyat || 0).toLocaleString('tr-TR')} ${paraSembol(o.paraBirimi)} · ${esc(o.semt)}${o.firsat ? ' · ★ Fırsat' : ''}</small></div>
+          <div class="sr-act">
+            <button type="button" class="sr-yildiz${o.oneCikan ? ' on' : ''}" data-sr="yildiz" data-k="${k}" aria-pressed="${!!o.oneCikan}" title="${o.oneCikan ? 'Öne çıkarılanlardan kaldır' : 'Öne çıkar (en üste taşı, vitrine ekle)'}">★</button>
+            <button type="button" data-sr="ust" data-k="${k}" title="En üste taşı" ${k === 0 ? 'disabled' : ''}>⇈</button>
+            <button type="button" data-sr="yukari" data-k="${k}" title="Bir yukarı" aria-label="Bir yukarı" ${k === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" data-sr="asagi" data-k="${k}" title="Bir aşağı" aria-label="Bir aşağı" ${k === liste.length - 1 ? 'disabled' : ''}>↓</button>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    const cntEl = $('#admCount'); if (cntEl) cntEl.textContent = `${liste.length} aktif ilan`;
+  }
+  $('#admList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sr]'); if (!b) return;
+    e.stopPropagation();
+    const liste = aktifSira(); const k = +b.dataset.k; const o = liste[k]; if (!o) return;
+    const y = scrollY;
+    if (b.dataset.sr === 'yildiz') {
+      o.oneCikan = !o.oneCikan;
+      if (o.oneCikan) { enUsteAl(o); showToast('İlan öne çıkarıldı: listenin en üstüne taşındı ve vitrine eklendi.'); }
+      markDirty();
+    } else {
+      const hedef = b.dataset.sr === 'ust' ? 0 : b.dataset.sr === 'yukari' ? k - 1 : k + 1;
+      if (hedef < 0 || hedef >= liste.length) return;
+      liste.splice(k, 1); liste.splice(hedef, 0, o);
+      siraUygula(liste);
+    }
+    renderFilterTabs(); renderList(); scrollTo(0, y);
+  }, true);
+  // Sürükle-bırak (fare ve dokunmatik): tutamaktan tutulan satır, parmağın/imlecin geçtiği satırla yer değiştirir
+  (function surukleBirak() {
+    let satir = null, liste = null, sonY = 0, otoKaydir = 0;
+    const bitir = () => {
+      if (!satir) return;
+      cancelAnimationFrame(otoKaydir);
+      satir.classList.remove('surukleniyor');
+      const eski = aktifSira();
+      const yeni = [...liste.querySelectorAll('.sr-row')].map(r => eski[+r.dataset.k]);
+      satir = null;
+      if (yeni.some((o, i) => o !== eski[i])) { siraUygula(yeni); renderFilterTabs(); }
+      const y = scrollY; renderList(); scrollTo(0, y);
+    };
+    const yerlestir = y => {
+      const kardesler = [...liste.querySelectorAll('.sr-row:not(.surukleniyor)')];
+      const sonraki = kardesler.find(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+      if (sonraki) { if (satir.nextElementSibling !== sonraki) liste.insertBefore(satir, sonraki); }
+      else if (liste.lastElementChild !== satir) liste.appendChild(satir);
+      liste.querySelectorAll('.sr-row').forEach((r, i) => { const n = r.querySelector('.sr-no'); if (n) n.textContent = i + 1; });
+    };
+    const kaydir = () => {
+      const h = innerHeight, kenar = 80;
+      if (sonY < kenar) scrollBy(0, -Math.ceil((kenar - sonY) / 6));
+      else if (sonY > h - kenar) scrollBy(0, Math.ceil((sonY - (h - kenar)) / 6));
+      if (satir) { yerlestir(sonY); otoKaydir = requestAnimationFrame(kaydir); }
+    };
+    $('#admList').addEventListener('pointerdown', e => {
+      const t = e.target.closest('.sr-tut'); if (!t || e.button > 0) return;
+      e.preventDefault();
+      satir = t.closest('.sr-row'); liste = satir.parentElement; sonY = e.clientY;
+      satir.classList.add('surukleniyor');
+      try { t.setPointerCapture(e.pointerId); } catch { /* */ }
+      otoKaydir = requestAnimationFrame(kaydir);
+    });
+    $('#admList').addEventListener('pointermove', e => { if (satir) { sonY = e.clientY; e.preventDefault(); } });
+    $('#admList').addEventListener('pointerup', bitir);
+    $('#admList').addEventListener('pointercancel', bitir);
+    $('#admList').addEventListener('keydown', e => {
+      // Klavye: tutamak odaktayken ↑ / ↓ ile taşı
+      const t = e.target.closest('.sr-tut'); if (!t || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      e.preventDefault();
+      const k = +t.closest('.sr-row').dataset.k; const l = aktifSira(); const h = e.key === 'ArrowUp' ? k - 1 : k + 1;
+      if (h < 0 || h >= l.length) return;
+      const o = l[k]; l.splice(k, 1); l.splice(h, 0, o); siraUygula(l); renderFilterTabs(); renderList();
+      $(`#srListe .sr-row[data-k="${h}"] .sr-tut`)?.focus();
+    });
+  })();
+
   function renderList() {
+    if (activeSort === 'manual') return renderSiralama();
     const q = normTR($('#admSearch').value || '').trim();
     const filtered = LISTINGS.map((o, idx) => ({ o, idx })).filter(({ o }) => {
       if (activeFilterTab === '') { if (!isActiveStatus(o.durum)) return false; }
@@ -1521,8 +1622,11 @@
     if (isClosedStatus(draftDurum)) updated.kapanisTarihi = (isClosedStatus(oncekiD) && existing.kapanisTarihi) || bugunISO();
     else delete updated.kapanisTarihi;
 
-    if (editingIdx >= 0) LISTINGS[editingIdx] = updated;
-    else {
+    if (editingIdx >= 0) {
+      LISTINGS[editingIdx] = updated;
+      // "Öne Çıkan" yeni işaretlendiyse ilan listenin en üstüne taşınır
+      if (updated.oneCikan && !existing?.oneCikan) enUsteAl(updated);
+    } else {
       LISTINGS.unshift(updated);
       LISTINGS.forEach((x, i) => { x.sira = i + 1; });
     }

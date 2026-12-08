@@ -1306,7 +1306,7 @@ select::-ms-expand { display: none; }
 .ft-b img { height: 34px; width: auto; }
 .ft-b p { margin-top: 14px; font-size: 14px; color: var(--grey); max-width: 34ch; }
 .ft-b small { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
-.ft h3 { font: 600 12px/1 var(--font); color: var(--grey); margin-bottom: 14px; letter-spacing: .02em; text-transform: uppercase; }
+.ft h3, .ft .ft-h { font: 600 12px/1 var(--font); color: var(--grey); margin-bottom: 14px; letter-spacing: .02em; text-transform: uppercase; }
 .ft-g a { display: block; font-size: 14px; line-height: 1.55; padding: 3px 0; color: var(--ink); transition: color .2s ease; }
 @media (hover: hover) { .ft-g a:hover, .ft-s a:hover { color: var(--red); } }
 .ft-l {

@@ -323,7 +323,7 @@
     const isActive = o => !CLOSED.has(o.durum) && o.durum !== 'Taslak';
     const isClosed = o => CLOSED.has(o.durum);
 
-    const F0 = { q: '', d: '', il: '', m: '', o: '', pmin: '', pmax: '', amin: '', ag: '', s: 'new', fav: '' };
+    const F0 = { q: '', d: '', il: '', m: '', o: '', pmin: '', pmax: '', amin: '', ag: '', s: 'oner', fav: '' };
     let F = { ...F0 };
     let shown = 12;
     let view = 'grid';
@@ -341,7 +341,7 @@
       if (p.get('pmax')) F.pmax = p.get('pmax').replace(/\D/g, '');
       if (p.get('amin')) F.amin = p.get('amin').replace(/\D/g, '');
       if (p.get('ag')) F.ag = p.get('ag');
-      if (p.get('s')) F.s = p.get('s');
+      if (p.get('s')) F.s = p.get('s') === 'new' ? 'tarih' : p.get('s');
       if (p.get('fav')) F.fav = '1';
       if (p.get('p')) {
         const [a, b] = p.get('p').split('-');
@@ -361,7 +361,7 @@
       if (F.pmax) p.set('pmax', F.pmax);
       if (F.amin) p.set('amin', F.amin);
       if (F.ag) p.set('ag', F.ag);
-      if (F.s && F.s !== 'new') p.set('s', F.s);
+      if (F.s && F.s !== 'oner') p.set('s', F.s);
       if (F.fav) p.set('fav', '1');
       const qs = p.toString();
       history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
@@ -418,7 +418,9 @@
           return F.s === 'asc' ? x - y : y - x;
         }
         if (F.s === 'm2') return (b.netM2 || b.brutM2 || 0) - (a.netM2 || a.brutM2 || 0);
-        return (b.tarih || '').localeCompare(a.tarih || '') || a.sira - b.sira;
+        // Önerilen: paneldeki sıralama (sürükle-bırak / Öne Çıkar). En yeni: ilan tarihi
+        if (F.s === 'tarih') return (b.tarih || '').localeCompare(a.tarih || '') || a.sira - b.sira;
+        return a.sira - b.sira;
       });
       return r;
     }
