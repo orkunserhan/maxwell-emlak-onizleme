@@ -266,8 +266,16 @@ select {
 .adr-list li small { font-size: 12.5px; color: var(--grey); }
 .adr-list li[aria-selected="true"], .adr-list li:hover { background: #f3f4f5; }
 .adr-list .adr-bos { cursor: default; color: var(--grey); font-size: 13px; }
-.konum-onizleme { margin-top: 8px; height: 220px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #eef0f2; }
-.konum-onizleme iframe { width: 100%; height: 100%; border: 0; display: block; }
+.konum-secici { margin: 4px 0 8px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #eef0f2; }
+.ks-map { height: 300px; width: 100%; cursor: crosshair; z-index: 0; }
+.ks-map .leaflet-control-attribution { font-size: 10px; }
+.ks-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; background: #fff; border-top: 1px solid var(--line); }
+.ks-seg { display: inline-flex; background: #f1f2f4; border-radius: 999px; padding: 3px; }
+.ks-seg button { border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--grey); padding: 7px 14px; min-height: 34px; border-radius: 999px; cursor: pointer; }
+.ks-seg button[aria-pressed="true"] { background: #fff; color: var(--ink, #1d1f23); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.ks-btn { border: 1px solid var(--line); background: #fff; font: inherit; font-size: 13px; color: var(--grey); padding: 7px 12px; min-height: 34px; border-radius: 999px; cursor: pointer; }
+.ks-pin { width: 30px; height: 42px; }
+@media (max-width: 640px) { .ks-map { height: 260px; } }
 .fg.span2 { grid-column: span 2; }
 .fg.span3 { grid-column: 1 / -1; }
 .fg label { font-size: 12px; font-weight: 600; color: var(--grey); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
@@ -586,7 +594,7 @@ body[data-role="editor"] .admin-only { display: none !important; }
             <div class="fg">
               <label for="edFiyat">Fiyat</label>
               <div class="price-row">
-                <input type="number" id="edFiyat" inputmode="numeric" step="1000" placeholder="23500000">
+                <input type="text" id="edFiyat" inputmode="numeric" autocomplete="off" placeholder="23.500.000">
                 <select id="edParaBirimi" aria-label="Para birimi"><option value="TRY">₺ TL</option><option value="USD">$ Dolar</option><option value="EUR">€ Euro</option></select>
               </div>
               <div class="price-live" id="edPriceLive"></div>
@@ -596,8 +604,15 @@ body[data-role="editor"] .admin-only { display: none !important; }
             <div class="fg span3 adr-wrap"><label for="edAdres">Açık adres <span style="font-weight:400;color:var(--grey)">(yazmaya başlayın, öneriden seçin; sitede gösterilir, boş bırakılırsa yalnızca semt görünür)</span></label>
               <input type="text" id="edAdres" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="adrList" aria-autocomplete="list" placeholder="Örn: Bağdat Caddesi 350  veya  Fırın Sokak Erenköy">
               <ul class="adr-list" id="adrList" role="listbox" hidden></ul></div>
-            <div class="fg span3"><label for="edKonum">Harita konumu <span style="font-weight:400;color:var(--grey)">(adres seçince otomatik dolar; dilerseniz Google Haritalar bağlantısı ya da enlem, boylam yapıştırın)</span></label><input type="text" id="edKonum" inputmode="url" placeholder="40.9671, 29.0621"><div class="price-live" id="edKonumLive"></div>
-              <div class="konum-onizleme" id="edKonumMap" hidden><iframe title="Konum önizleme" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>
+            <div class="fg span3"><label for="edKonum">Harita konumu <span style="font-weight:400;color:var(--grey)">(haritada binaya dokunun ya da iğneyi sürükleyin; adres seçince de otomatik dolar)</span></label>
+              <div class="konum-secici" id="edKonumMap">
+                <div class="ks-map" id="edKonumHarita" role="application" aria-label="Konum seçme haritası: binanın üzerine dokunun"></div>
+                <div class="ks-bar">
+                  <div class="ks-seg" role="group" aria-label="Harita görünümü"><button type="button" data-ks="sokak" aria-pressed="true">Sokak</button><button type="button" data-ks="uydu" aria-pressed="false">Uydu</button></div>
+                  <button type="button" class="ks-btn" id="edKonumSil">Konumu temizle</button>
+                </div>
+              </div>
+              <input type="text" id="edKonum" inputmode="url" placeholder="Ya da Google Haritalar bağlantısı / 40.9671, 29.0621 yapıştırın"><div class="price-live" id="edKonumLive"></div></div>
             <div class="fg">
               <label for="edTip">Gayrimenkul Tipi</label>
               <select id="edTip"><option>Daire</option><option>Dubleks</option><option>İşyeri</option><option>Bina</option></select>
@@ -630,9 +645,10 @@ body[data-role="editor"] .admin-only { display: none !important; }
             <div class="fg"><label for="edYas">Bina Yaşı</label><input type="text" id="edYas" placeholder="0, 1-5, 6-10..."></div>
             <div class="fg"><label for="edBanyo">Banyo Sayısı</label><input type="number" id="edBanyo" inputmode="numeric"></div>
             <div class="fg"><label for="edIsitma">Isıtma Sistemi</label><input type="text" id="edIsitma" placeholder="Doğalgaz Kombi, Yerden Isıtma..."></div>
-            <div class="fg"><label for="edOtopark">Otopark</label><input type="text" id="edOtopark" placeholder="Açık ve Kapalı Otopark"></div>
-            <div class="fg"><label for="edAidat">Aidat (₺, boş bırakılabilir)</label><input type="number" id="edAidat" inputmode="numeric"></div>
-            <div class="fg span2"><label for="edTapu">Tapu Durumu</label><input type="text" id="edTapu" placeholder="Kat Mülkiyetli"></div>
+            <div class="fg"><label for="edOtopark">Otopark</label><select id="edOtopark"><option value="">Belirtilmemiş</option><option>Açık Otopark</option><option>Kapalı Otopark</option><option>Açık &amp; Kapalı Otopark</option><option>Yok</option></select></div>
+            <div class="fg"><label for="edAidat">Aidat (₺, boş bırakılabilir)</label><input type="text" id="edAidat" inputmode="numeric" autocomplete="off" placeholder="3.500"></div>
+            <div class="fg"><label for="edTapu">Tapu Durumu</label><select id="edTapu"><option value="">Belirtilmemiş</option><option>Kat Mülkiyetli</option><option>Kat İrtifaklı</option><option>Hisseli Tapu</option><option>Müstakil Tapulu</option><option>Arsa Tapulu</option><option>Kooperatif Hisseli Tapu</option><option>İntifa Hakkı Tesisli</option><option>Yurt Dışı Tapulu</option><option>Tapu Kaydı Yok</option></select></div>
+            <div class="fg"><label for="edKullanim">Kullanım Durumu</label><select id="edKullanim"><option value="">Belirtilmemiş</option><option>Boş</option><option>Kiracılı</option><option>Mülk Sahibi</option></select></div>
             <div class="fg span3">
               <div class="checks">
                 <label><input type="checkbox" id="edDeniz"> Deniz manzaralı</label>
@@ -777,7 +793,7 @@ body[data-role="editor"] .admin-only { display: none !important; }
 
 <div class="toast" id="toast"></div>
 
-<script>window.SITE_BASE=${JSON.stringify(BASE)};window.MEDYA_BASE=${JSON.stringify(site.medyaBase ? String(site.medyaBase).replace(/\/?$/, '/') : '')};window.FOTO_API=${JSON.stringify(site.fotoApi ? String(site.fotoApi).replace(/\/?$/, '/') : '')};window.INITIAL_ADMIN_STATE=${initialPayload};</script>
+<script>window.SITE_BASE=${JSON.stringify(BASE)};window.MEDYA_BASE=${JSON.stringify(site.medyaBase ? String(site.medyaBase).replace(/\/?$/, '/') : '')};window.FOTO_API=${JSON.stringify(site.fotoApi ? String(site.fotoApi).replace(/\/?$/, '/') : '')};window.SEMT_KOORD=${JSON.stringify(Object.fromEntries(site.semtler.filter(x => x.lat).map(x => [x.ad.toLocaleLowerCase('tr'), [x.lat, x.lng]])))};window.INITIAL_ADMIN_STATE=${initialPayload};</script>
 <script src="${BASE}assets/brochure.js?v=${ASSET_VER}" defer></script>
 <script src="${BASE}assets/yonetim.js?v=${ASSET_VER}" defer></script>
 </body>

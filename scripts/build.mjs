@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208h';
+const ASSET_VER = '20261208i';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -43,6 +43,19 @@ const mediaMeta = JSON.parse(fs.readFileSync(mediaMetaPath, 'utf8'));
 
 /* İlan fotoğrafları için ayrı adres (Cloudflare R2). site.json > medyaBase boşsa fotoğraflar
    eskisi gibi sitenin kendi /medya klasöründen sunulur. Danışman ve hero görselleri her zaman sitede kalır. */
+// Google Tag Manager ve Search Console: data/site.json > googleTagManager ("GTM-XXXXXXX") / googleSiteVerification
+const GTM_ID = /^GTM-[A-Z0-9]+$/i.test(String(site.googleTagManager || '').trim()) ? String(site.googleTagManager).trim().toUpperCase() : '';
+const GSV = String(site.googleSiteVerification || '').trim().replace(/^.*content="([^"]+)".*$/, '$1');
+const GTM_HEAD = GTM_ID ? `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});try{if(localStorage.getItem('cerezOnay')==='evet')gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});}catch(e){}</script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');</script>
+` : '';
+const GTM_BODY = GTM_ID ? `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+` : '';
+const CEREZ_BAR = GTM_ID ? `<div class="cerez-bar" id="cerezBar" role="region" aria-label="Çerez tercihi" hidden>
+  <p>Sitemizi geliştirmek için ziyaret istatistiklerini çerezlerle ölçüyoruz. <a href="${BASE}cerez-politikasi/">Çerez Politikası</a></p>
+  <div><button type="button" class="btn btn-soft" data-cerez="hayir">Reddet</button><button type="button" class="btn btn-dark" data-cerez="evet">Kabul et</button></div>
+</div>
+` : '';
 const MEDYA_BASE = site.medyaBase ? String(site.medyaBase).replace(/\/?$/, '/') : '';
 const isIlanMedya = rel => /^medya\/ilanlar\//.test(String(rel || ''));
 const mu = rel => (MEDYA_BASE && isIlanMedya(rel) ? MEDYA_BASE : BASE) + rel;
@@ -329,11 +342,11 @@ function layout({
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(title)}</title>
+${GTM_HEAD}<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${esc(robots)}">
 <link rel="canonical" href="${esc(canonUrl)}">
-<link rel="alternate" hreflang="tr-TR" href="${esc(canonUrl)}">
+${GSV ? `<meta name="google-site-verification" content="${esc(GSV)}">\n` : ''}<link rel="alternate" hreflang="tr-TR" href="${esc(canonUrl)}">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="geo.region" content="TR-34">
 <meta name="geo.placename" content="Kadıköy, İstanbul">
@@ -357,7 +370,7 @@ ${preloadHero ? `<link rel="preload" as="image" href="${BASE}medya/hero/salon-ad
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body${bodyClass ? ` class="${esc(bodyClass)}"` : ''}>
-${SVG_SPRITE}
+${GTM_BODY}${SVG_SPRITE}
 
 <header class="hdr" id="hdr">
   <div class="wrap">
@@ -462,7 +475,7 @@ ${bodyContent}
   <a href="tel:${esc(site.telefon)}"><svg class="i"><use href="#i-phone"/></svg><span>Ara</span></a>
 </nav>
 
-<script>window.SITE_BASE=${JSON.stringify(BASE)};window.MEDYA_BASE=${JSON.stringify(MEDYA_BASE)};</script>
+${CEREZ_BAR}<script>window.SITE_BASE=${JSON.stringify(BASE)};window.MEDYA_BASE=${JSON.stringify(MEDYA_BASE)};</script>
 ${extraScripts}
 <script src="${BASE}assets/app.js?v=${ASSET_VER}" defer></script>
 </body>
@@ -673,7 +686,7 @@ function writeOut(relPath, html) {
       <a class="svc-i" href="${BASE}ilanlar/">
         <svg class="i"><use href="#i-home"/></svg>
         <h3>Satın alın veya kiralayın</h3>
-        <p>Bağdat Caddesi'nden Boğaz'a seçkin konut ve ticari portföyler.</p>
+        <p>Bağdat Caddesi'nden İstanbul Boğazı'na satılık ve kiralık, konut ve iş yeri ilanları.</p>
       </a>
       <a class="svc-i" href="${BASE}evimi-sat/">
         <svg class="i"><use href="#i-area"/></svg>
@@ -777,7 +790,7 @@ function writeOut(relPath, html) {
   <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>İlanlar</b></nav>
   <header class="pg-h" style="margin-bottom:18px">
     <h1 class="h1">İlanlar</h1>
-    <p class="lead">Bağdat Caddesi'nden Boğaz'a seçkin satılık ve kiralık konut ile ticari gayrimenkul portföyü.</p>
+    <p class="lead">Bağdat Caddesi'nden İstanbul Boğazı'na satılık ve kiralık, konut ve iş yeri ilanları</p>
   </header>
 
   <form class="cat-search-bar" id="catSearchForm" role="search" aria-label="Anahtar kelime ile ilan ara">
@@ -850,8 +863,8 @@ function writeOut(relPath, html) {
 </div>`;
 
   writeOut('ilanlar/index.html', layout({
-    title: 'İlanlar | Maxwell Emlak — Satılık ve Kiralık Gayrimenkul Portföyü',
-    description: 'Maxwell Emlak satılık daire, dubleks, projeden konut ve ticari gayrimenkul ilanları. Anahtar kelime, semt, oda ve bütçeye göre filtreleyin.',
+    title: 'Satılık ve Kiralık Konut ve İş Yeri İlanları | Maxwell Emlak',
+    description: 'Bağdat Caddesi\'nden İstanbul Boğazı\'na satılık ve kiralık, konut ve iş yeri ilanları. Semte, oda sayısına ve bütçeye göre filtreleyin.',
     relCanonical: 'ilanlar/',
     activeNav: 'ilanlar',
     bodyContent: bodyContent + firsatBaloncuk(),
@@ -913,10 +926,9 @@ for (const o of ilanlar) {
   if (o.balkon) feats.push('Balkon');
   if (o.teras) feats.push('Teras');
   if (o.asansor) feats.push('Asansör');
-  if (o.otopark) feats.push(o.otopark);
+  if (o.otopark && o.otopark !== 'Yok') feats.push(o.otopark);
   if (o.isitma) feats.push(o.isitma);
   if (o.krediyeUygun) feats.push('Krediye uygun');
-  if (o.kullanimDurumu) feats.push(`Kullanım: ${o.kullanimDurumu}`);
 
   // Clean technical specs (never show 0 TL aidat or empty fields)
   const techRows = [
@@ -933,6 +945,7 @@ for (const o of ilanlar) {
     ['Isıtma Sistemi', o.isitma],
     ['Otopark', o.otopark],
     ['Tapu Durumu', o.tapuDurumu],
+    ['Kullanım Durumu', o.kullanimDurumu],
     ['Krediye Uygunluk', o.krediyeUygun ? 'Evet' : ''],
     ['Aidat', o.aidat ? `${o.aidat.toLocaleString('tr-TR')} ₺` : '']
   ].filter(([, v]) => v);
@@ -1460,17 +1473,22 @@ writeOut('cerez-politikasi/index.html', layout({
 <div class="wrap prose">
   <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>Çerez Politikası</b></nav>
   <header class="pg-h"><h1 class="h1">Çerez Politikası</h1></header>
-  <p>Web sitemizde reklam veya üçüncü taraf takip çerezi kullanılmamaktadır. Yalnızca favori ilanlarınızı ve liste/ızgara görünüm tercihinizi kendi tarayıcınızda hatırlamak amacıyla yerel tarayıcı belleği (localStorage) kullanılır.</p>
+  ${GTM_ID ? `<p>Favori ilanlarınızı ve görünüm tercihinizi hatırlamak için tarayıcınızın yerel belleği (localStorage) kullanılır. Bunun yanında, yalnızca onay vermeniz hâlinde, sitenin nasıl kullanıldığını anonim olarak ölçmek için Google Tag Manager üzerinden Google Analytics çerezleri çalıştırılır. Onay vermezseniz bu çerezler kullanılmaz.</p>
+  <h2>Tercihinizi Değiştirme</h2>
+  <p>Verdiğiniz onayı geri almak için <button type="button" class="lnk-btn" data-cerez-sifirla>çerez tercihinizi sıfırlayın</button>; sayfayı yenilediğinizde seçim kutusu yeniden görünür.</p>` : `<p>Web sitemizde reklam veya üçüncü taraf takip çerezi kullanılmamaktadır. Yalnızca favori ilanlarınızı ve liste/ızgara görünüm tercihinizi kendi tarayıcınızda hatırlamak amacıyla yerel tarayıcı belleği (localStorage) kullanılır.</p>`}
   <h2>Tarayıcı Ayarları</h2>
   <p>Tarayıcınızın ayarlarından dilediğiniz zaman site verilerini temizleyebilir veya engelleyebilirsiniz.</p>
 </div>`
 }));
 
+// Eski sitenin (PHP) adresleri: Google'daki ve paylaşılmış eski bağlantılar yeni sayfalara yönlenir.
+const ESKI_ADRES_JS = `<script>(function(){var B=${JSON.stringify(BASE)};var p=location.pathname.slice(B.length-1).replace(/\\/+$/,'').toLowerCase();var q=new URLSearchParams(location.search);var d={'satılık':'Satılık','satilik':'Satılık','kiralık':'Kiralık','kiralik':'Kiralık','projeden':'Projeden','firsat':'Firsat','fırsat':'Firsat','satilmis':'Satıldı','satılmış':'Satıldı'}[(q.get('durum')||'').toLocaleLowerCase('tr')];var m={'/index.php':'','/index.html':'','/anasayfa':'','/ilanlar.php':'ilanlar/'+(d?'?d='+encodeURIComponent(d):''),'/hakkimizda.php':'hakkimizda/','/iletisim.php':'iletisim/','/gizlilik.php':'gizlilik/','/gizlilik-politikasi.php':'gizlilik/','/cerez-politikasi.php':'cerez-politikasi/','/cerez.php':'cerez-politikasi/'};if(Object.prototype.hasOwnProperty.call(m,p)){location.replace(B+m[p]);return;}var il=p.match(/^\\/ilan(?:\\.php)?\\/?([a-z0-9-]*)$/);if(il){location.replace(B+'ilanlar/'+(il[1]?'?q='+encodeURIComponent(il[1].replace(/-/g,' ')):''));}})();</script>`;
 writeOut('404.html', layout({
   title: 'Sayfa Bulunamadı | Maxwell Emlak',
   description: 'Aradığınız sayfa taşınmış veya kaldırılmış olabilir.',
   relCanonical: '',
   robots: 'noindex, follow',
+  extraScripts: ESKI_ADRES_JS,
   bodyContent: `
 <div class="wrap sec-pb">
   <div class="closed-h" style="margin-top:64px">
