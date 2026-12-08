@@ -272,5 +272,7 @@
       "soru": "Yetki belgeniz ve kurumsal üyelikleriniz nelerdir?",
       "cevap": "Ofisimiz Ticaret Bakanlığı Taşınmaz Ticareti Yetki Belgesi'ne (No: 3410330) ve Seviye 5 Sorumlu Emlak Danışmanlığı belgelerine sahiptir. Güncel portföyümüz web sitemizin yanı sıra sahibinden.com, hepsiemlak ve emlakjet kurumsal mağazalarımızda ve @maxwellemlak Instagram hesabımızda yayınlanmaktadır."
     }
-  ]
+  ],
+  "medyaBase": "https://maxwell-foto.esakyurek.workers.dev/",
+  "fotoApi": "https://maxwell-foto.esakyurek.workers.dev/"
 }
