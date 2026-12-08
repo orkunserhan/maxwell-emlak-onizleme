@@ -1633,3 +1633,20 @@ em.tag.firsat { font-style: normal; display: inline-flex; vertical-align: middle
 .stabs button:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; border-radius: 8px; }
 @media (max-width: 440px) { .stabs { padding: 2px 4px 0; } .stabs button { flex: 1; padding: 12px 6px 13px; font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .stabs button, .stabs button::after { transition: none; } }
+
+/* Semt sayfaları */
+.semt-oz { display: flex; flex-wrap: wrap; gap: 10px; margin: -8px 0 34px; }
+.semt-oz > div { padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; min-width: 140px; }
+.semt-oz dt { font-size: 12px; color: var(--grey); }
+.semt-oz dd { margin: 3px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.semt-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 40px 0 8px; }
+.semt-not, .semt-sss, .semt-kom { margin-top: clamp(44px, 6vw, 72px); max-width: 820px; }
+.semt-not p { margin-top: 14px; font-size: 16px; line-height: 1.7; color: var(--ink-2); max-width: 68ch; }
+.semt-sss .faq-l { margin-top: 18px; }
+.semt-kom div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.semt-kom a { padding: 9px 15px; border-radius: 999px; background: var(--soft); font-size: 14px; color: var(--ink-2); transition: background-color .2s ease, color .2s ease; }
+@media (hover: hover) { .semt-kom a:hover { background: var(--ink); color: #fff; } }
+@media (max-width: 640px) {
+  .semt-oz > div { flex: 1 1 calc(50% - 5px); min-width: 0; }
+  .semt-cta .btn { flex: 1 1 100%; }
+}
