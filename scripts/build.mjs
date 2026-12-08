@@ -172,6 +172,7 @@ const semtStats = mergedSemtDefs.map(s => {
 /* ==================== KONUM (harita + 360° sokak görünümü) ====================
    İlanda konum (enlem/boylam) girilmişse tam nokta iğneyle gösterilir; girilmemişse semt gösterilir.
    Sokak görünümü: ilan konumu > semtin kayıtlı panoraması > semt merkezi. */
+function semtSlugOf(ad) { return String(ad).toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 const semtDefOf = ad => site.semtler.find(x => x.ad.toLocaleLowerCase('tr') === String(ad || '').toLocaleLowerCase('tr'));
 const svEmbed = (lat, lng, h = 0) => `https://maps.google.com/maps?q=&layer=c&cbll=${lat},${lng}&cbp=11,${h},0,0,0&output=svembed&hl=tr`;
 const panoEmbed = (p, h = 0) => `https://www.google.com/maps/embed?pb=!4v1!6m8!1m7!1s${p[0]}!2m2!1d${p[1]}!2d${p[2]}!3f${h}!4f0!5f0.8`;
@@ -451,6 +452,8 @@ ${bodyContent}
         <a href="${BASE}ilanlar/">Tüm İlanlar</a>
         <a href="${BASE}ilanlar/?d=Sat%C4%B1l%C4%B1k">Satılık Daireler</a>
         <a href="${BASE}ilanlar/?d=Projeden">Projeden Portföyler</a>
+        <a href="${BASE}bagdat-caddesi/">Bağdat Caddesi İlanları</a>
+        <a href="${BASE}semtler/caddebostan/">Caddebostan İlanları</a>
         <a href="${BASE}semtler/">Semtler</a>
       </nav>
       <nav aria-label="Kurumsal">
@@ -556,7 +559,10 @@ function writeOut(relPath, html) {
         addressCountry: 'TR'
       },
       geo: { '@type': 'GeoCoordinates', latitude: site.adres.lat, longitude: site.adres.lng },
-      sameAs: [site.sosyal.instagram, site.sosyal.sahibinden]
+      sameAs: [site.sosyal.instagram, site.sosyal.sahibinden],
+      hasMap: site.adres.yolTarifiUrl,
+      areaServed: ['Bağdat Caddesi', 'Caddebostan', 'Suadiye', 'Erenköy', 'Göztepe', 'Şaşkınbakkal', 'Bostancı', 'Feneryolu', 'Fenerbahçe', 'Moda', 'Kadıköy'].map(n => ({ '@type': 'Place', name: `${n}, İstanbul` })),
+      knowsAbout: site.hakkimizda.hizmetler
     },
     {
       '@context': 'https://schema.org',
@@ -1019,7 +1025,7 @@ for (const o of ilanlar) {
   <nav class="crumbs" aria-label="Sayfa yolu">
     <a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg>
     <a href="${BASE}ilanlar/">İlanlar</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg>
-    <a href="${BASE}ilanlar/?m=${encodeURIComponent(o.semt)}">${esc(o.semt)}</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg>
+    <a href="${BASE}semtler/${semtSlugOf(o.semt)}/">${esc(o.semt)}</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg>
     <b>${esc(o.oda || o.tip)}</b>
   </nav>
 
@@ -1255,7 +1261,7 @@ for (const o of ilanlar) {
       const countText = s.total
         ? [s.satCnt ? `${s.satCnt} satılık` : '', s.kirCnt ? `${s.kirCnt} kiralık` : ''].filter(Boolean).join(' · ')
         : 'Portföy güncelleniyor';
-      return `<a class="mh" href="${BASE}ilanlar/?m=${encodeURIComponent(s.ad)}">
+      return `<a class="mh" href="${BASE}semtler/${semtSlugOf(s.ad)}/">
         <div class="mh-ph">
           <img loading="lazy" decoding="async" src="${esc(mu(th.src))}" srcset="${esc(mu(th.src))} 640w, ${esc(mu(th.full))} 1440w" sizes="(max-width:540px) 92vw, (max-width:960px) 46vw, 31vw" width="${th.w}" height="${th.h}" alt="${esc(s.ad)} satılık ve kiralık ilanlar">
         </div>
@@ -1280,6 +1286,154 @@ for (const o of ilanlar) {
 
   // Clean alias at /mahalleler/ so any legacy bookmarks return HTTP 200 and redirect cleanly
   writeOut('mahalleler/index.html', `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=${BASE}semtler/"><link rel="canonical" href="${esc(fullUrl('semtler/'))}"><title>Semtler | Maxwell Emlak</title></head><body><script>location.replace(${JSON.stringify(BASE + 'semtler/')});</script></body></html>`);
+}
+
+/* ==================== 4b. SEMT SAYFALARI (/semtler/<semt>/) + BAĞDAT CADDESİ (/bagdat-caddesi/) ====================
+   Her semt için Google'ın "Caddebostan satılık daire", "Caddebostan kiralık daire" gibi aramalarda gösterebileceği
+   kalıcı bir sayfa. İçerik tamamen portföy verisinden üretilir; ilan eklendikçe/kalktıkça kendiliğinden güncellenir. */
+const semtSlug = ad => String(ad).toLocaleLowerCase('tr')
+  .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const SEMT_NOT = {
+  'Caddebostan': "Bağdat Caddesi ile Marmara sahili arasında uzanan Caddebostan; sahil parkı, Caddebostan Kültür Merkezi ve caddeye yürüme mesafesindeki sakin sokaklarıyla Kadıköy'ün en çok talep gören semtlerinden biridir. Maxwell Emlak ofisi de Caddebostan'dadır.",
+  'Erenköy': "Erenköy, Bağdat Caddesi'nin iki yakasında köşkleri, yeşil sokakları ve Marmaray istasyonuyla ailelerin tercih ettiği köklü bir semttir.",
+  'Göztepe': "Göztepe; Bağdat Caddesi, Göztepe Parkı ve Marmaray bağlantısıyla hem merkeze hem sahile yakın, yeni yapılaşmanın yoğun olduğu bir semttir.",
+  'Suadiye': "Suadiye, Bağdat Caddesi'nin en canlı bölümü, sahil şeridi ve Marmaray istasyonuyla denize yakın yaşam arayanların öncelikli adreslerindendir.",
+  'Şaşkınbakkal': "Şaşkınbakkal, Bağdat Caddesi ile sahil arasında, deniz manzaralı yüksek katlı yapıları ve sahil yürüyüş yoluyla bilinir.",
+  'Bostancı': "Bostancı; iskelesi, Marmaray istasyonu ve sahiliyle Anadolu Yakası'nın ulaşım düğümlerinden biridir; Bağdat Caddesi burada sona erer.",
+  'Moda': "Moda, Kadıköy merkezine yürüme mesafesinde, sahili, tarihi apartmanları ve kafeleriyle İstanbul'un en karakterli semtlerinden biridir.",
+  'Fenerbahçe': "Fenerbahçe; Fenerbahçe Parkı, Kalamış Marina ve sahil yürüyüş yoluyla denize en yakın Kadıköy semtlerindendir.",
+  'Feneryolu': "Feneryolu, Bağdat Caddesi'nin başlangıcında, Marmaray istasyonu ve Fenerbahçe'ye yakınlığıyla merkezi bir konumdadır.",
+  'Kozyatağı': "Kozyatağı, D-100 ve metro bağlantısıyla iş merkezlerine yakın, yeni projelerin yoğunlaştığı bir bölgedir.",
+  'Büyükada': "Büyükada, Adalar'ın en büyüğü; vapurla ulaşılan, tarihi köşkleri ve sakin yaşamıyla benzersiz bir İstanbul adresidir.",
+  'Çiftehavuzlar': "Çiftehavuzlar, Bağdat Caddesi ile sahil arasında, Caddebostan ve Suadiye'ye komşu sakin bir yaşam bölgesidir.",
+  'Kadıköy': "Kadıköy, Anadolu Yakası'nın merkezi; vapur, metro ve Marmaray bağlantılarıyla İstanbul'un en erişilebilir ilçesidir."
+};
+const BAGDAT_SEMTLER = ['Feneryolu', 'Göztepe', 'Çiftehavuzlar', 'Erenköy', 'Caddebostan', 'Şaşkınbakkal', 'Suadiye', 'Bostancı'];
+const kisaltMeta = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const k = t.slice(0, n - 1); return k.slice(0, Math.max(k.lastIndexOf(' '), n * 0.6)).replace(/[\s,.;:—-]+$/, '') + '…'; };
+const IYELIK = { 'Kozyatağı': "Kozyatağı'nda", 'Feneryolu': "Feneryolu'nda", 'Bağdat Caddesi': "Bağdat Caddesi'nde" };
+function bulunma(ad) {
+  if (IYELIK[ad]) return IYELIK[ad];
+  const k = String(ad).toLocaleLowerCase('tr');
+  const sesli = [...k].reverse().find(c => 'aeıioöuü'.includes(c)) || 'a';
+  const ek = 'aıou'.includes(sesli) ? 'a' : 'e';
+  const sert = 'çfhkpsşt'.includes(k.slice(-1));
+  return `${ad}'${sert ? 't' : 'd'}${ek}`;
+}
+const fmtTL = n => Math.round(n).toLocaleString('tr-TR') + ' TL';
+const kisaTL = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toLocaleString('tr-TR') + ' milyon TL' : fmtTL(n);
+function portfoyOzeti(ls) {
+  const sat = ls.filter(o => o.durum === 'Satılık' || o.durum === 'Projeden');
+  const kir = ls.filter(o => o.durum === 'Kiralık');
+  const tl = a => a.filter(o => Number(o.fiyat) > 0 && (o.paraBirimi || 'TRY') === 'TRY');
+  const satTL = tl(sat), kirTL = tl(kir);
+  const m2 = satTL.filter(o => Number(o.netM2) > 20).map(o => Number(o.fiyat) / Number(o.netM2)).sort((a, b) => a - b);
+  const med = m2.length ? m2[Math.floor(m2.length / 2)] : 0;
+  const oda = {};
+  ls.forEach(o => { if (o.oda) oda[o.oda] = (oda[o.oda] || 0) + 1; });
+  const odaSira = Object.entries(oda).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
+  const aralik = a => a.length ? [Math.min(...a.map(o => +o.fiyat)), Math.max(...a.map(o => +o.fiyat))] : null;
+  return { sat, kir, satAralik: aralik(satTL), kirAralik: aralik(kirTL), m2Med: med, odaSira };
+}
+const semtSayfalari = [];
+function semtSayfasi({ ad, ilce, rel, ls, baslikH1, title, giris, not, geo, komsular, kirilim }) {
+  const oz = portfoyOzeti(ls);
+  const sirali = [...ls].sort((a, b) => (a.sira || 9999) - (b.sira || 9999));
+  const sss = [];
+  if (oz.satAralik) sss.push({ s: `${bulunma(ad)} satılık daire fiyatları ne kadar?`, c: `Maxwell Emlak portföyündeki ${oz.sat.length} satılık ilanda fiyatlar ${kisaTL(oz.satAralik[0])} ile ${kisaTL(oz.satAralik[1])} arasında${oz.m2Med ? `; net metrekare başına ortanca fiyat yaklaşık ${fmtTL(oz.m2Med)}` : ''}. Rakamlar portföy güncellendikçe kendiliğinden yenilenir.` });
+  sss.push({ s: `${bulunma(ad)} kiralık daire var mı?`, c: oz.kir.length
+    ? `Şu anda ${bulunma(ad)} ${oz.kir.length} kiralık ilanımız var${oz.kirAralik ? `; aylık kira ${kisaTL(oz.kirAralik[0])}${oz.kirAralik[1] !== oz.kirAralik[0] ? ` ile ${kisaTL(oz.kirAralik[1])} arasında` : ''}` : ''}. Aradığınız özellikleri WhatsApp'tan iletirseniz portföye girmeden önce size haber veririz.`
+    : `Kiralık portföyümüz hızla el değiştirdiği için şu an ${bulunma(ad)} yayında kiralık ilan bulunmuyor. Aradığınız oda sayısı ve bütçeyi WhatsApp'tan iletirseniz, uygun daire portföye girdiğinde ilk size haber veririz.` });
+  sss.push({ s: `${bulunma(ad)}ki evimi satmak ya da kiraya vermek istiyorum, nasıl ilerliyoruz?`, c: `Ücretsiz değerleme için bize ulaşın; danışmanımız gayrimenkulünüzü yerinde görür, bölgedeki güncel satış ve kira verileriyle fiyatlandırır, profesyonel fotoğrafla portföye alır. Taşınmaz Ticareti Yetki Belgesi No: ${site.yetkiBelgeNo}.` });
+  sss.push({ s: `Maxwell Emlak ofisi nerede?`, c: `Ofisimiz ${site.adres.sokak}, ${site.adres.mahalle}, ${site.adres.ilce} / ${site.adres.il} adresindedir. Telefon: ${site.telefonGosterim}.` });
+
+  const kartlar = sirali.map(renderCardStatic).join('');
+  const bilgi = [
+    oz.sat.length ? `<div><dt>Satılık</dt><dd>${oz.sat.length} ilan</dd></div>` : '',
+    oz.kir.length ? `<div><dt>Kiralık</dt><dd>${oz.kir.length} ilan</dd></div>` : '',
+    oz.satAralik ? `<div><dt>Satılık fiyat aralığı</dt><dd>${esc(kisaTL(oz.satAralik[0]))} – ${esc(kisaTL(oz.satAralik[1]))}</dd></div>` : '',
+    oz.m2Med ? `<div><dt>Ortanca m² fiyatı (net)</dt><dd>${esc(fmtTL(oz.m2Med))}</dd></div>` : '',
+    oz.odaSira.length ? `<div><dt>En çok bulunan</dt><dd>${esc(oz.odaSira.join(', '))}</dd></div>` : ''
+  ].join('');
+  const bodyContent = `
+<div class="wrap sec-pb">
+  <nav class="crumbs" aria-label="Sayfa yolu"><a href="${BASE}">Ana sayfa</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><a href="${BASE}semtler/">Semtler</a><svg class="i" style="width:14px;height:14px"><use href="#i-right"/></svg><b>${esc(ad)}</b></nav>
+  <header class="pg-h">
+    <h1 class="h1">${esc(baslikH1)}</h1>
+    <p class="lead">${esc(giris)}</p>
+  </header>
+  ${bilgi ? `<dl class="semt-oz">${bilgi}</dl>` : ''}
+  ${ls.length ? `<div class="grid">${kartlar}</div>` : `<p class="lead">Bu bölgede yayında ilan bulunmuyor. Aradığınız gayrimenkulü bize iletin, portföye girdiğinde ilk size haber verelim.</p>`}
+  <div class="semt-cta">
+    <a class="btn btn-red" href="${BASE}ilanlar/${kirilim ? '' : `?m=${encodeURIComponent(ad)}`}">Filtreleyerek ara</a>
+    <a class="btn btn-wa" href="${esc(waLink(`Merhaba, ${ad} bölgesinde gayrimenkul arıyorum.`))}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>Aradığımı ilet</a>
+    <a class="btn btn-line" href="${BASE}evimi-sat/">Evimi sat / kiraya ver</a>
+  </div>
+  ${not ? `<section class="semt-not"><h2 class="h2">${esc(ad)} hakkında</h2><p>${esc(not)}</p></section>` : ''}
+  <section class="semt-sss">
+    <h2 class="h2">Sık sorulan sorular</h2>
+    <div class="faq-l">${sss.map(f => `<details><summary>${esc(f.s)}</summary><p>${esc(f.c)}</p></details>`).join('')}</div>
+  </section>
+  ${komsular.length ? `<nav class="semt-kom" aria-label="Diğer semtler"><h2 class="h2">Yakın semtler</h2><div>${komsular.map(k => `<a href="${BASE}${k.rel}">${esc(k.ad)}</a>`).join('')}</div></nav>` : ''}
+</div>`;
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, url: fullUrl(rel), inLanguage: 'tr-TR',
+      about: { '@type': 'Place', name: `${ad}, ${ilce}, İstanbul`, ...(geo ? { geo: { '@type': 'GeoCoordinates', latitude: geo[0], longitude: geo[1] } } : {}) },
+      provider: { '@id': fullUrl('#ofis') },
+      mainEntity: { '@type': 'ItemList', numberOfItems: sirali.length, itemListElement: sirali.slice(0, 30).map((o, i) => ({ '@type': 'ListItem', position: i + 1, url: fullUrl(`ilan/${o.slug}/`), name: o.baslik })) }
+    },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Ana sayfa', item: fullUrl('') },
+      { '@type': 'ListItem', position: 2, name: 'Semtler', item: fullUrl('semtler/') },
+      { '@type': 'ListItem', position: 3, name: ad, item: fullUrl(rel) }
+    ] },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: sss.map(f => ({ '@type': 'Question', name: f.s, acceptedAnswer: { '@type': 'Answer', text: f.c } })) }
+  ];
+  const ozetMetin = [oz.sat.length ? `${oz.sat.length} satılık` : '', oz.kir.length ? `${oz.kir.length} kiralık` : ''].filter(Boolean).join(', ');
+  writeOut(`${rel}index.html`, layout({
+    title,
+    description: kisaltMeta(`${ad} satılık ve kiralık daire ilanları${ozetMetin ? ` (${ozetMetin})` : ''}: güncel fiyatlar, m² değerleri ve bölge bilgisi. Maxwell Emlak, Caddebostan.`, 156),
+    relCanonical: rel,
+    ogImage: (sirali[0] && sirali[0].kapak) || 'medya/hero/salon-adalar-1600.webp',
+    robots: ls.length ? ROBOTS_DEFAULT : 'noindex, follow',
+    activeNav: 'semtler',
+    jsonLd,
+    bodyContent
+  }));
+  if (ls.length) semtSayfalari.push({ rel, lastmod: sirali.map(o => o.tarih).filter(Boolean).sort().pop() });
+}
+{
+  const semtRel = ad => `semtler/${semtSlug(ad)}/`;
+  const tumSemtler = semtStats.map(s => ({ ad: s.ad, rel: semtRel(s.ad), total: s.total }));
+  for (const s of semtStats) {
+    const ls = activeListings.filter(o => o.semt === s.ad);
+    const oz = portfoyOzeti(ls);
+    const def = semtDefOf(s.ad);
+    const komsular = tumSemtler.filter(k => k.ad !== s.ad && k.total > 0).slice(0, 8);
+    const sayilar = [oz.sat.length ? `${oz.sat.length} satılık` : '', oz.kir.length ? `${oz.kir.length} kiralık` : ''].filter(Boolean).join(' ve ');
+    semtSayfasi({
+      ad: s.ad, ilce: s.ilce || 'Kadıköy', rel: semtRel(s.ad), ls,
+      baslikH1: `${s.ad} Satılık ve Kiralık Daireler`,
+      title: `${s.ad} Satılık ve Kiralık Daire İlanları | Maxwell Emlak`,
+      giris: `${s.ad} (${s.ilce || 'Kadıköy'}) bölgesindeki ${sayilar ? `${sayilar} ilanımız` : 'portföyümüz'}; güncel fiyatlar, metrekare değerleri ve danışmanımıza doğrudan ulaşma imkânıyla.`,
+      not: SEMT_NOT[s.ad] || '',
+      geo: def && def.lat ? [def.lat, def.lng] : null,
+      komsular
+    });
+  }
+  // Bağdat Caddesi: caddenin geçtiği semtlerdeki tüm ilanlar
+  const bls = activeListings.filter(o => BAGDAT_SEMTLER.includes(o.semt));
+  semtSayfasi({
+    ad: 'Bağdat Caddesi', ilce: 'Kadıköy', rel: 'bagdat-caddesi/', ls: bls,
+    baslikH1: "Bağdat Caddesi Satılık ve Kiralık Daireler",
+    title: "Bağdat Caddesi Satılık ve Kiralık Daire İlanları | Maxwell Emlak",
+    giris: `Feneryolu'ndan Bostancı'ya Bağdat Caddesi üzerindeki ve caddeye yürüme mesafesindeki ${bls.length} ilanımız: ${BAGDAT_SEMTLER.join(', ')}.`,
+    not: "Bağdat Caddesi, Kızıltoprak'tan Bostancı'ya yaklaşık 6 kilometre boyunca uzanan, mağazaları, kafeleri ve caddeye paralel sakin konut sokaklarıyla İstanbul'un en prestijli adreslerinden biridir. Caddeye ve sahile yakınlık, bölgede fiyatı belirleyen en önemli etkenlerdir.",
+    geo: [40.9670975, 29.0621515],
+    komsular: BAGDAT_SEMTLER.map(a => ({ ad: a, rel: semtRel(a) })).filter(k => activeListings.some(o => o.semt === k.ad)),
+    kirilim: true
+  });
 }
 
 /* ==================== 5. BUILD DANIŞMANLAR PAGE (danismanlar/index.html) ==================== */
@@ -1541,6 +1695,7 @@ writeOut('404.html', layout({
 const staticRoutes = ['', 'ilanlar/', 'semtler/', 'danismanlar/', 'hakkimizda/', 'evimi-sat/', 'iletisim/'];
 const sitemapUrls = [
   ...staticRoutes.map(r => ({ loc: fullUrl(r), prio: r === '' ? '1.0' : '0.8' })),
+  ...semtSayfalari.map(p => ({ loc: fullUrl(p.rel), lastmod: p.lastmod, prio: '0.9' })),
   ...activeListings.map(o => ({ loc: fullUrl(`ilan/${o.slug}/`), lastmod: o.tarih, prio: '0.7' })),
   ...['gizlilik/', 'cerez-politikasi/'].map(r => ({ loc: fullUrl(r), prio: '0.2' }))
 ];
@@ -1556,6 +1711,40 @@ const robotsTxt = isProd
   ? `User-agent: *\nAllow: /\nDisallow: /yonetim/\nSitemap: ${fullUrl('sitemap.xml')}\n`
   : `User-agent: *\nDisallow: /\n`;
 writeOut('robots.txt', robotsTxt);
+// llms.txt: yapay zekâ arama motorlarına (ChatGPT, Gemini, Perplexity, Claude) siteyi özetleyen dosya
+if (isProd) {
+  const satir = o => `- [${o.baslik}](${fullUrl(`ilan/${o.slug}/`)}): ${o.durum}, ${o.semt}/${o.ilce}${o.oda ? `, ${o.oda}` : ''}${o.netM2 ? `, ${o.netM2} m² net` : ''}${Number(o.fiyat) > 0 ? `, ${fmtPrice(o.fiyat, o.paraBirimi)}` : ''}`;
+  const llms = `# ${site.tamAd}
+
+> ${site.kurumsalAciklama} İstanbul Kadıköy Caddebostan'da faaliyet gösteren, Taşınmaz Ticareti Yetki Belgesi (No: ${site.yetkiBelgeNo}) sahibi emlak ofisi. Bağdat Caddesi ve çevresinde (${BAGDAT_SEMTLER.join(', ')}) satılık ve kiralık daire, villa, iş yeri ve ticari işletme devri danışmanlığı verir.
+
+- Adres: ${site.adres.sokak}, ${site.adres.mahalle}, ${site.adres.ilce} / ${site.adres.il} ${site.adres.postaKodu}
+- Telefon / WhatsApp: ${site.telefonGosterim}
+- E-posta: ${site.eposta}
+- Hizmetler: ${site.hakkimizda.hizmetler.join('; ')}
+- sahibinden.com mağazası: ${site.sosyal.sahibinden}
+- Instagram: ${site.sosyal.instagram}
+
+## Ana sayfalar
+- [Tüm ilanlar](${fullUrl('ilanlar/')}): ${activeListings.length} güncel satılık ve kiralık ilan
+- [Bağdat Caddesi ilanları](${fullUrl('bagdat-caddesi/')})
+- [Semtler](${fullUrl('semtler/')})
+- [Evimi sat / kiraya ver](${fullUrl('evimi-sat/')}): ücretsiz değerleme
+- [Danışmanlarımız](${fullUrl('danismanlar/')})
+- [Hakkımızda](${fullUrl('hakkimizda/')})
+- [İletişim](${fullUrl('iletisim/')})
+
+## Semt sayfaları
+${semtStats.filter(x => x.total).map(x => `- [${x.ad} satılık ve kiralık daireler](${fullUrl(`semtler/${semtSlugOf(x.ad)}/`)}): ${x.satCnt} satılık, ${x.kirCnt} kiralık`).join('\n')}
+
+## Güncel ilanlar
+${[...activeListings].sort((a, b) => (a.sira || 9999) - (b.sira || 9999)).map(satir).join('\n')}
+
+## Sık sorulan sorular
+${site.sss.map(f => `- ${f.soru} ${f.cevap}`).join('\n')}
+`;
+  writeOut('llms.txt', llms);
+}
 writeOut('.nojekyll', '');
 if (isProd) writeOut('CNAME', 'maxwellemlak.com\n');
 writeOut('yonetim/index.html', buildYonetimHtml({ BASE, ORIGIN, ASSET_VER, site, ilanlar, mediaMeta }));
