@@ -376,6 +376,7 @@
 
   addEventListener('popstate', () => {
     if ($('#onzModal') && !$('#onzModal').hidden) return onizlemeKapat();
+    if ($('#paylasModal')?.classList.contains('open')) return paylasKapat();
     if ($('#zoomModal')?.classList.contains('open')) return closeZoom(true);
     if ($('#confirmModal')?.classList.contains('open')) return closeConfirm(true);
     if ($('#edModal')?.classList.contains('open')) return closeEditor(true);
@@ -831,7 +832,7 @@
             ? `<button type="button" class="qa-sold" data-qact="sold" data-idx="${idx}">${soldBtnLabel}</button>`
             : `<button type="button" class="qa-reopen" data-qact="reopen" data-idx="${idx}">↺ ${pasif ? 'Aktife Al' : 'Yayına Al'}</button>`}
           ${active ? `<button type="button" class="qa-pasif" data-qact="pasif" data-idx="${idx}" title="İlanı geçici olarak siteden kaldır">⏸ Pasife Al</button>` : ''}
-          <button type="button" class="qa-pdf" data-qact="pdf" data-idx="${idx}" title="Kurumsal A4 PDF Broşür İndir">PDF</button>
+          <button type="button" class="qa-pdf" data-qact="pdf" data-idx="${idx}" title="PDF broşürü indir veya WhatsApp / e-posta ile gönder">📤 Paylaş</button>
           <button type="button" class="qa-del" data-qact="del" data-idx="${idx}" aria-label="İlanı sil">Sil</button>
         </div>
       </article>`;
@@ -853,7 +854,7 @@
       if (act === 'sold') return quickMarkSold(idx);
       if (act === 'reopen') return quickReopen(idx);
       if (act === 'pasif') return quickPasif(idx);
-      if (act === 'pdf') return triggerListingBrochure(LISTINGS[idx], qbtn);
+      if (act === 'pdf') return paylasAc(LISTINGS[idx]);
       if (act === 'del') return confirmDeleteListing(idx);
       return;
     }
@@ -929,6 +930,98 @@
       .then(res => showToast(`✓ Kurumsal PDF broşür indirildi (${res.fileName})`))
       .catch(err => showToast('PDF oluşturulamadı: ' + err.message));
   }
+
+  /* ==================== BROŞÜR PAYLAŞMA: WhatsApp, e-posta, PDF indir, link ====================
+     Telefonda PDF broşür doğrudan mesaja eklenir (paylaşım menüsünden WhatsApp / Posta seçilir).
+     Bilgisayarda WhatsApp Web / e-posta ilan bilgisi ve linkiyle açılır, PDF aynı anda indirilir. */
+  function brosurUret(o) {
+    if (!window.MaxwellBrochure?.generateBrochurePdf) return Promise.reject(new Error('PDF modülü yüklenemedi'));
+    const siteMeta = (SEED && SEED.siteMeta) || {};
+    const ag = (siteMeta.danismanlar || []).find(d => d.ad === o.danisman) || null;
+    return window.MaxwellBrochure.generateBrochurePdf({
+      ...o,
+      danismanUnvan: ag ? ag.unvan : 'Gayrimenkul Danışmanı',
+      danismanTel: o.danismanTel || siteMeta.telefon || '05335673720',
+      danismanGorsel: ag && ag.gorsel ? BASE + ag.gorsel : '',
+      photoUrls: (o.fotograflar || []).map(resolveFullImgUrl)
+    }, {
+      base: BASE, logoUrl: `${BASE}maxwell-logo.svg`, yetkiBelgeNo: siteMeta.yetkiBelgeNo || '3410330',
+      telefon: siteMeta.telefon || '05335673720',
+      adres: siteMeta.adres || 'Ressam Vecihi Bereketoğlu Sok. Fardan Apt. No:7 Caddebostan, Kadıköy / İstanbul'
+    });
+  }
+  const dosyaPaylasilir = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] })); } catch { return false; } })();
+  const PY = { o: null, pdf: null, hazir: null };
+  function ilanLinki(o) {
+    const yayinda = o.slug && isActiveStatus(o.durum) && INITIAL_SNAPSHOT && JSON.parse(INITIAL_SNAPSHOT.listings).some(x => x.slug === o.slug && isActiveStatus(x.durum));
+    return yayinda ? `${location.origin}${BASE}ilan/${encodeURIComponent(o.slug)}/` : '';
+  }
+  function paylasMetni(o) {
+    const fiyat = o.fiyat ? `${Number(o.fiyat).toLocaleString('tr-TR')} ${paraSembol(o.paraBirimi)}${o.durum === 'Kiralık' ? ' / ay' : ''}` : 'Fiyat için arayınız';
+    const ozet = [o.oda, o.netM2 ? `${o.netM2} m² net` : '', o.tip].filter(Boolean).join(' · ');
+    const link = ilanLinki(o);
+    const tel = String(o.danismanTel || '').replace(/\D/g, '').replace(/^0/, '90');
+    const telG = tel.length === 12 ? `+${tel.slice(0, 2)} ${tel.slice(2, 5)} ${tel.slice(5, 8)} ${tel.slice(8, 10)} ${tel.slice(10)}` : (o.danismanTel || '');
+    return [o.baslik, `${fiyat} · ${o.semt}, ${o.ilce}`, ozet, link ? `İlan sayfası: ${link}` : '', '', `Maxwell Emlak · ${o.danisman}${telG ? ' · ' + telG : ''}`].filter((x, i) => x || i === 4).join('\n');
+  }
+  function pdfIndir() {
+    if (!PY.pdf) return false;
+    const url = URL.createObjectURL(PY.pdf.blob);
+    const a = document.createElement('a'); a.href = url; a.download = PY.pdf.fileName; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    return true;
+  }
+  function paylasAc(o) {
+    if (!o) return;
+    PY.o = o; PY.pdf = null;
+    $('#pyIlan').textContent = o.baslik || 'İlan';
+    const d = $('#pyDurum'); d.className = 'py-durum'; d.textContent = 'PDF broşür hazırlanıyor…';
+    $$('#paylasModal [data-py]').forEach(b => { b.disabled = b.dataset.py !== 'link'; });
+    $('#paylasModal [data-py="link"]').disabled = !ilanLinki(o);
+    $('#pyNot').textContent = dosyaPaylasilir
+      ? 'WhatsApp veya e-postaya bastığınızda PDF broşür mesaja eklenmiş olarak paylaşım menüsü açılır; listeden WhatsApp ya da Posta uygulamasını seçin.'
+      : 'Bilgisayarda WhatsApp Web veya e-posta programınız ilan bilgisi ve linkiyle açılır; PDF broşür aynı anda indirilir, mesaja ekleyebilirsiniz.';
+    if (!ilanLinki(o)) $('#pyNot').textContent += ' Bu ilan henüz yayında olmadığı için mesajda site linki yer almaz.';
+    $('#paylasModal').classList.add('open'); pushModalHistory('paylas'); syncBodyLock();
+    const benim = o;
+    PY.hazir = brosurUret(o).then(r => {
+      if (PY.o !== benim) return;
+      PY.pdf = r;
+      d.className = 'py-durum ok'; d.textContent = `✓ PDF broşür hazır (${Math.max(1, Math.round(r.blob.size / 1024)).toLocaleString('tr-TR')} KB)`;
+      $$('#paylasModal [data-py]').forEach(b => { if (b.dataset.py !== 'link') b.disabled = false; });
+    }).catch(err => {
+      d.textContent = 'PDF oluşturulamadı: ' + err.message + ' — mesaj yine de ilan bilgisiyle gönderilebilir.';
+      $$('#paylasModal [data-py="wa"], #paylasModal [data-py="mail"]').forEach(b => { b.disabled = false; });
+    });
+  }
+  function paylasKapat() { $('#paylasModal').classList.remove('open'); syncBodyLock(); }
+  $('#pyKapat')?.addEventListener('click', paylasKapat);
+  $('#paylasModal')?.addEventListener('click', async e => {
+    if (e.target === $('#paylasModal')) return paylasKapat();
+    const b = e.target.closest('[data-py]'); if (!b || b.disabled || !PY.o) return;
+    const o = PY.o, metin = paylasMetni(o), konu = `${o.baslik} | Maxwell Emlak`;
+    const eylem = b.dataset.py;
+    if (eylem === 'indir') { if (pdfIndir()) showToast(`✓ PDF broşür indirildi (${PY.pdf.fileName})`); return; }
+    if (eylem === 'link') {
+      try { await navigator.clipboard.writeText(ilanLinki(o)); showToast('✓ İlan linki kopyalandı.'); } catch { showToast(ilanLinki(o)); }
+      return;
+    }
+    // Telefon: PDF ekli olarak sistem paylaşım menüsü (WhatsApp / Posta seçilir)
+    if (dosyaPaylasilir && PY.pdf) {
+      try {
+        await navigator.share({ files: [new File([PY.pdf.blob], PY.pdf.fileName, { type: 'application/pdf' })], title: konu, text: metin });
+        return;
+      } catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    // Bilgisayar (veya dosya paylaşımı desteklenmiyorsa): bağlantı + PDF indirme
+    if (eylem === 'wa') {
+      window.open(`https://wa.me/?text=${encodeURIComponent(metin)}`, '_blank', 'noopener');
+      if (pdfIndir()) showToast('WhatsApp açıldı; PDF broşür indirildi, mesaja ekleyebilirsiniz.');
+    } else {
+      location.href = `mailto:?subject=${encodeURIComponent(konu)}&body=${encodeURIComponent(metin + '\n\nPDF broşür ektedir.')}`;
+      if (pdfIndir()) showToast('E-posta açıldı; PDF broşür indirildi, e-postaya ekleyin.');
+    }
+  });
 
   /* ==================== LIFECYCLE ACTIONS (SOLD ARCHIVE & DELETE) ==================== */
   function trimSoldGallery(listing) {
@@ -1464,7 +1557,7 @@
     };
     return draftObj;
   }
-  $('#edPdfBtn')?.addEventListener('click', () => triggerListingBrochure(taslakNesnesi(), $('#edPdfBtn')));
+  $('#edPdfBtn')?.addEventListener('click', () => paylasAc(taslakNesnesi()));
 
   /* ==================== ÖNİZLEME: ilanın sitede nasıl görüneceği (telefon / masaüstü) ====================
      Sitedeki gerçek bir ilan sayfası şablon olarak açılır ve içi düzenleyicideki bilgilerle doldurulur;
