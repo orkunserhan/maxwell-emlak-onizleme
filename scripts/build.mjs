@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208d';
+const ASSET_VER = '20261208e';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -969,6 +969,13 @@ for (const o of ilanlar) {
     </button>
   </div>
 
+  <nav class="dt-tabs" aria-label="İlan bölümleri">
+    <button type="button" data-mtab="bilgi" aria-pressed="true">İlan Bilgileri</button>
+    <button type="button" data-mtab="aciklama" aria-pressed="false">Açıklama</button>
+    <button type="button" data-mtab="konum" aria-pressed="false"><svg class="i"><use href="#i-pin"/></svg>Konumu</button>
+    <button class="fav" type="button" data-s="${esc(o.slug)}" aria-pressed="false" aria-label="Favorilere ekle"><svg class="i"><use href="#i-heart"/></svg></button>
+  </nav>
+
   <div class="gal n${nGal}">
     ${imgs.length
       ? imgs.slice(0, 5).map((rel, idx, arr) => {
@@ -1025,7 +1032,7 @@ for (const o of ilanlar) {
         </div>
       </section>
 
-      <section class="dsec">
+      <section class="dsec dsec-aciklama">
         <h2>İlan açıklaması</h2>
         <p class="desc">${esc(o.aciklama || 'Detaylı bilgi ve yer gösterimi için danışmanımızla iletişime geçebilirsiniz.')}</p>
       </section>
