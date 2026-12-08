@@ -1295,10 +1295,24 @@ select::-ms-expand { display: none; }
 .ct-g { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(28px, 6vw, 84px); align-items: stretch; }
 .ct-i address { font-style: normal; font-size: 19px; line-height: 1.55; }
 .ct-i dl { margin-top: 26px; }
-.ct-i dl div { display: grid; grid-template-columns: 118px 1fr; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.ct-i dl div { display: grid; grid-template-columns: 124px 1fr; column-gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .ct-i dl div:last-child { border-bottom: 1px solid var(--line); }
 .ct-i dt { color: var(--grey); }
 .ct-i dd a:hover { text-decoration: underline; }
+.ct-i dl div.ct-gp { align-items: center; }
+.g-puan { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); transition: border-color .2s ease, box-shadow .2s ease; }
+.g-puan b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1; font-feature-settings: 'tnum'; }
+.g-yildiz { font-size: 15px; letter-spacing: 1px; line-height: 1; background: linear-gradient(90deg, #E7A300 var(--p), #D9DBDF var(--p)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.g-say { font-size: 13px; color: var(--grey); white-space: nowrap; }
+.ct-i dd a.g-puan:hover { text-decoration: none; }
+@media (max-width: 420px) {
+  .ct-i dl div { grid-template-columns: 104px 1fr; column-gap: 10px; }
+  .g-puan { gap: 7px; padding: 7px 11px 7px 10px; }
+  .g-puan b { font-size: 18px; }
+  .g-yildiz { font-size: 13px; letter-spacing: 0; }
+  .g-say { font-size: 12px; }
+}
+@media (hover: hover) { .g-puan:hover { border-color: #C9CCD1; box-shadow: 0 4px 14px rgba(20, 22, 26, .06); } }
 .ct-m { position: relative; min-height: 420px; border-radius: var(--r-lg); overflow: hidden; background: var(--soft); border: 1px solid var(--line); }
 .ct-m iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 2; }
 .ct-m-fb { position: absolute; inset: 0; z-index: 1; }
