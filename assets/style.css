@@ -305,10 +305,10 @@ select::-ms-expand { display: none; }
 }
 .hero-kw i { display: block; width: 32px; height: 1.5px; background: var(--red); flex: none; }
 .hero-title {
-  font: 500 clamp(32px, 4.6vw, 62px)/1.06 var(--font);
-  letter-spacing: -.038em;
+  font: 500 clamp(30px, 3.9vw, 54px)/1.08 var(--font);
+  letter-spacing: -.035em;
   text-shadow: 0 2px 24px rgba(0, 0, 0, .28);
-  max-width: 20ch;
+  max-width: 24ch;
   text-wrap: balance;
 }
 .hero-bar {
@@ -345,7 +345,7 @@ select::-ms-expand { display: none; }
 @media (max-width: 767px) {
   .hero { height: auto; min-height: 336px; }
   .hero-in { padding-top: 52px; padding-bottom: 44px; }
-  .hero-title { font-size: clamp(26px, 7.8vw, 38px); }
+  .hero-title { font-size: clamp(24px, 6.9vw, 34px); max-width: none; }
   .hero-bar { margin-top: 16px; }
   .hero-cap { display: none; }
 }
@@ -361,7 +361,7 @@ select::-ms-expand { display: none; }
 }
 .sbar {
   display: grid;
-  grid-template-columns: 1.5fr 0.85fr 1.15fr 0.9fr auto;
+  grid-template-columns: 1.7fr 1.15fr 0.9fr auto;
   align-items: stretch;
 }
 .sbar-kw {
@@ -481,7 +481,6 @@ select::-ms-expand { display: none; }
   .sbar { grid-template-columns: 1fr 1fr; }
   .sbar-kw { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 12px 12px; }
   .sbar label:nth-of-type(2) { border-right: 0; }
-  .sbar label:nth-of-type(3) { grid-column: 1 / -1; border-right: 0; border-top: 1px solid var(--line); }
   .sbar .btn { grid-column: 1 / -1; margin: 8px 0 0; min-height: 48px; }
 }
 @media (max-width: 440px) {
@@ -1570,3 +1569,14 @@ em.tag.firsat { font-style: normal; display: inline-flex; vertical-align: middle
 /* Dar telefonlarda (360–400 px) fiyat alt çubukta kesilmeden sığar; milyar düzeyindeki fiyatlar bir tık küçülür */
 @media (max-width: 400px) { .stick { gap: 6px; padding-inline: 12px; } .stick .pr { font-size: 15px; } .stick .btn { padding: 0 11px; font-size: 13.5px; min-height: 42px; gap: 5px; } }
 @media (max-width: 767px) { .stick .pr.uzun { font-size: 13.5px; } }
+
+/* Ana sayfa arama: Satılık / Kiralık / Ticari sekmeleri */
+.stabs { display: flex; gap: 4px; padding: 4px 8px 0; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.stabs button { position: relative; padding: 10px 14px 12px; font: 500 15px/1 var(--font); color: var(--grey); background: none; border: 0; cursor: pointer; transition: color .15s ease; }
+.stabs button::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--red); transform: scaleX(0); transition: transform .2s ease; }
+.stabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+.stabs button[aria-selected="true"]::after { transform: scaleX(1); }
+@media (hover: hover) { .stabs button:hover { color: var(--ink); } }
+.stabs button:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; border-radius: 8px; }
+@media (max-width: 440px) { .stabs { padding: 2px 4px 0; } .stabs button { flex: 1; padding: 12px 6px 13px; font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .stabs button, .stabs button::after { transition: none; } }

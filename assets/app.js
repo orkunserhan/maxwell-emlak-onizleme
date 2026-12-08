@@ -215,6 +215,18 @@
       });
     }
 
+    // Satılık / Kiralık / Ticari sekmeleri: seçilen tür aramaya eklenir
+    const qTabs = [...document.querySelectorAll('.stabs [data-qd]')];
+    qTabs.forEach(t => t.addEventListener('click', () => {
+      qTabs.forEach(x => x.setAttribute('aria-selected', String(x === t)));
+      const h = $('#qDurum'); if (h) h.value = t.dataset.qd;
+    }));
+    document.querySelector('.stabs')?.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = qTabs.findIndex(x => x.getAttribute('aria-selected') === 'true');
+      const n = qTabs[(i + (e.key === 'ArrowRight' ? 1 : qTabs.length - 1)) % qTabs.length];
+      n.click(); n.focus();
+    });
     quickForm.addEventListener('submit', e => {
       e.preventDefault();
       const base = quickForm.dataset.target || 'ilanlar/';
