@@ -7,14 +7,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
 const args = process.argv.slice(2);
-const isProd = process.env.SITE_MODE === 'production' || args.includes('--prod');
+// Canlı site (maxwellemlak.com) varsayılandır; önizleme derlemesi için SITE_MODE=preview ya da --preview.
+const isProd = !(process.env.SITE_MODE === 'preview' || args.includes('--preview'));
 const outIdx = args.indexOf('--out');
 const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outIdx + 1]) : ROOT;
 
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208v';
+const ASSET_VER = '20261208w';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
@@ -1554,6 +1555,7 @@ const robotsTxt = isProd
   : `User-agent: *\nDisallow: /\n`;
 writeOut('robots.txt', robotsTxt);
 writeOut('.nojekyll', '');
+if (isProd) writeOut('CNAME', 'maxwellemlak.com\n');
 writeOut('yonetim/index.html', buildYonetimHtml({ BASE, ORIGIN, ASSET_VER, site, ilanlar, mediaMeta }));
 
 if (OUT_DIR !== ROOT) {
