@@ -15,7 +15,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208z';
+const ASSET_VER = '20261209a';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
@@ -303,19 +303,19 @@ function renderCardStatic(o) {
   </article>`;
 }
 
-function renderConsultantCard(d) {
+function renderConsultantRow(d) {
   const n = agentCountMap[d.ad] || 0;
-  const m = mediaMeta[d.gorsel] || { w: 640, h: 800 };
   const waHref = waLink(`Merhaba ${d.ad.split(' ')[0]} Hanım/Bey, Maxwell Emlak web sitesinden ulaşıyorum. Bilgi almak istiyorum.`, d.whatsapp);
-  return `<article class="ag-card">
-    <a class="ag-ph" href="${BASE}ilanlar/?ag=${encodeURIComponent(d.ad)}" aria-label="${esc(d.ad)} — ${n} aktif ilan">
-      <img loading="lazy" decoding="async" src="${esc(mu(d.gorsel))}" width="${m.w}" height="${m.h}" alt="${esc(d.ad)} — Maxwell Emlak Gayrimenkul Danışmanı">
-      <span class="ag-count">${n} ilan</span>
-      <div class="ag-info"><b>${esc(d.ad)}</b><small>${esc(d.unvan)}</small></div>
-    </a>
-    <div class="ag-acts">
-      <a class="btn btn-wa" href="${esc(waHref)}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp</a>
-      <a class="btn btn-soft" href="tel:${esc(d.telefon)}"><svg class="i"><use href="#i-phone"/></svg>Ara</a>
+  const ilanHref = `${BASE}ilanlar/?ag=${encodeURIComponent(d.ad)}`;
+  return `<article class="ag-row">
+    <a class="ag-av" href="${ilanHref}" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" src="${esc(mu(d.gorsel))}" width="72" height="72" alt=""></a>
+    <div class="ag-tx">
+      <a href="${ilanHref}"><b>${esc(d.ad)}</b></a>
+      <small>${esc(d.unvan)}${n ? `<span class="ag-n"> · ${n} ilan</span>` : ''}</small>
+    </div>
+    <div class="ag-btns">
+      <a class="ag-ic ag-wa" href="${esc(waHref)}" target="_blank" rel="noopener" aria-label="${esc(d.ad)} ile WhatsApp'tan yazışın"><svg class="i-fill"><use href="#i-wa"/></svg></a>
+      <a class="ag-ic" href="tel:${esc(d.telefon)}" aria-label="${esc(d.ad)}'ı arayın"><svg class="i"><use href="#i-phone"/></svg></a>
     </div>
   </article>`;
 }
@@ -727,7 +727,7 @@ function writeOut(relPath, html) {
   </div>
 </section>
 
-<section class="sec" aria-labelledby="ekipH">
+<section class="sec home-ekip" aria-labelledby="ekipH">
   <div class="wrap">
     <div class="sec-h">
       <div>
@@ -736,8 +736,8 @@ function writeOut(relPath, html) {
       </div>
       <a class="link-u" href="${BASE}danismanlar/">Tüm danışmanlar <svg class="i"><use href="#i-arrow"/></svg></a>
     </div>
-    <div class="ag-grid">
-      ${site.danismanlar.map(renderConsultantCard).join('')}
+    <div class="ag-list">
+      ${site.danismanlar.map(renderConsultantRow).join('')}
     </div>
   </div>
 </section>
@@ -1448,8 +1448,8 @@ function semtSayfasi({ ad, ilce, rel, ls, baslikH1, title, giris, not, geo, koms
     <h1 class="h1">Danışmanlarımız</h1>
     <p class="lead">Bölgeyi yakından tanıyan, doğrudan ulaşabileceğiniz uzman danışman kadromuz.</p>
   </header>
-  <div class="ag-grid">
-    ${site.danismanlar.map(renderConsultantCard).join('')}
+  <div class="ag-list">
+    ${site.danismanlar.map(renderConsultantRow).join('')}
   </div>
 </div>`;
 
