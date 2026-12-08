@@ -15,7 +15,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208y';
+const ASSET_VER = '20261208z';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
@@ -1614,7 +1614,7 @@ function semtSayfasi({ ad, ilce, rel, ls, baslikH1, title, giris, not, geo, koms
         <div><dt>Kurumsal Mağaza</dt><dd><a href="${esc(site.sosyal.sahibinden)}" target="_blank" rel="noopener">sahibinden.com</a></dd></div>
         <div><dt>Yetki Belgesi</dt><dd>No: ${esc(site.yetkiBelgeNo)}</dd></div>
         ${(site.calismaSaatleri || []).length ? `<div><dt>Çalışma saatleri</dt><dd>${site.calismaSaatleri.map(c => `${esc(c.gun)}: ${esc(c.saat)}`).join('<br>')}</dd></div>` : ''}
-        ${site.googleProfil ? `<div><dt>Google yorumları</dt><dd><a href="${esc(site.googleProfil.url)}" target="_blank" rel="noopener">${String(site.googleProfil.puan).replace('.', ',')} ★ · ${esc(site.googleProfil.yorumSayisi)} yorum</a></dd></div>` : ''}
+        ${site.googleProfil ? `<div class="ct-gp"><dt>Yorumlar</dt><dd><a class="g-puan" href="${esc(site.googleProfil.url)}" target="_blank" rel="noopener" aria-label="Google'da ${String(site.googleProfil.puan).replace('.', ',')} puan, ${esc(site.googleProfil.yorumSayisi)} yorum"><b>${String(site.googleProfil.puan).replace('.', ',')}</b><span class="g-yildiz" style="--p:${Math.round(site.googleProfil.puan / 5 * 100)}%" aria-hidden="true">★★★★★</span><span class="g-say">${esc(site.googleProfil.yorumSayisi)} Google yorumu</span></a></dd></div>` : ''}
       </dl>
       <div class="ct-b">
         <a class="btn btn-wa" href="${esc(waMsg)}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp</a>
