@@ -29,6 +29,33 @@
   const mu = rel => ((MEDYA_BASE && /^medya\/ilanlar\//.test(rel)) ? MEDYA_BASE : BASE) + rel;
   const mimeOf = p => /\.webp$/i.test(p) ? 'image/webp' : /\.png$/i.test(p) ? 'image/png' : 'image/jpeg';
 
+  // Harita konumu: Google Haritalar bağlantısından veya "enlem, boylam" yazısından koordinat çıkarır
+  function parseKonum(v) {
+    const t = String(v || '').trim();
+    if (!t) return null;
+    const pats = [/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/, /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,
+      /[?&](?:q|query|ll|destination|center|cbll)=(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i, /^(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)$/];
+    for (const re of pats) {
+      const m = t.match(re);
+      if (m) {
+        const lat = +(+m[1]).toFixed(6), lng = +(+m[2]).toFixed(6);
+        if (lat > 35 && lat < 43 && lng > 25 && lng < 45) return { lat, lng };
+      }
+    }
+    return null;
+  }
+  function konumYardim() {
+    const el = $('#edKonumLive'); if (!el) return;
+    const v = ($('#edKonum').value || '').trim();
+    const k = parseKonum(v);
+    if (!v) { el.style.color = 'var(--grey)'; el.textContent = 'Boş bırakılırsa haritada semt gösterilir.'; return; }
+    if (k) { el.style.color = 'var(--ok)'; el.textContent = `✓ Konum bulundu: ${k.lat}, ${k.lng} — ilan sayfasında iğneyle ve 360° sokak görünümüyle gösterilecek.`; return; }
+    el.style.color = 'var(--red)';
+    el.textContent = /goo\.gl|maps\.app/i.test(v)
+      ? 'Kısa bağlantı okunamıyor. Bağlantıyı tarayıcıda açın ve adres çubuğundaki uzun adresi yapıştırın (ya da haritada noktaya sağ tıklayıp çıkan sayıları kopyalayın).'
+      : 'Konum okunamadı. Google Haritalar uzun bağlantısını veya "40.9671, 29.0621" biçiminde enlem, boylam girin.';
+  }
+
   const PARA_SEMBOL = { TRY: '₺', USD: '$', EUR: '€' };
   const PARA_AD = { TRY: 'TL', USD: 'Dolar', EUR: 'Euro' };
   const paraSembol = c => PARA_SEMBOL[c] || '₺';
@@ -941,6 +968,7 @@
   }
   $('#edFiyat').addEventListener('input', () => { formatPriceHelper(); updateSeoPreview(); });
   $('#edParaBirimi')?.addEventListener('change', () => { formatPriceHelper(); updateSeoPreview(); });
+  $('#edKonum')?.addEventListener('input', konumYardim);
 
   function updateSeoPreview() {
     const baslik = ($('#edBaslik').value || '').trim() || 'İlan Başlığı';
@@ -1119,6 +1147,8 @@
     if ($('#edParaBirimi')) $('#edParaBirimi').value = PARA_AD[o.paraBirimi] ? o.paraBirimi : 'TRY';
     $('#edSemt').value = o.semt || '';
     $('#edIlce').value = o.ilce || 'Kadıköy';
+    if ($('#edAdres')) $('#edAdres').value = o.adres || '';
+    if ($('#edKonum')) { $('#edKonum').value = o.konum ? `${o.konum.lat}, ${o.konum.lng}` : ''; konumYardim(); }
     $('#edTip').value = o.tip || 'Daire';
     $('#edOda').value = o.oda || '';
     $('#edNet').value = o.netM2 ?? '';
@@ -1220,6 +1250,8 @@
       paraBirimi: $('#edParaBirimi')?.value || 'TRY',
       ilce: $('#edIlce').value.trim() || 'Kadıköy',
       semt: $('#edSemt').value.trim() || 'Caddebostan',
+      adres: ($('#edAdres')?.value || '').trim() || undefined,
+      konum: parseKonum($('#edKonum')?.value) || undefined,
       oda: $('#edOda').value.trim(),
       netM2: parseInt($('#edNet').value, 10) || null,
       brutM2: parseInt($('#edBrut').value, 10) || null,

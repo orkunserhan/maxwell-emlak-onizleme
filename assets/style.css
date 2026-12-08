@@ -1446,3 +1446,36 @@ select::-ms-expand { display: none; }
   .side { position: static !important; padding: 16px !important; break-inside: avoid; }
   .dsec { padding: 14px 0 !important; break-inside: avoid; }
 }
+
+/* ==================== KONUM: harita + 360° sokak görünümü ==================== */
+a.dt-loc { text-decoration: none; width: fit-content; }
+a.dt-loc:hover { color: var(--ink); }
+.dt-loc-go { margin-left: 4px; font-size: 12.5px; font-weight: 600; color: var(--red); border-bottom: 1px solid currentColor; line-height: 1.2; }
+.dsec.konum { scroll-margin-top: 96px; }
+.konum-h { display: grid; gap: 6px; margin-bottom: 16px; }
+.konum-h h2 { margin: 0; }
+.konum-adr { display: flex; align-items: flex-start; gap: 10px; margin: 0; }
+.konum-adr .i { width: 22px; height: 22px; color: var(--red); flex: none; margin-top: 1px; }
+.konum-adr b { display: block; font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+.konum-adr small { display: block; font-size: 14px; color: var(--grey); margin-top: 2px; }
+.konum-not { margin: 2px 0 0 32px; font-size: 13.5px; color: var(--grey); line-height: 1.5; }
+.konum-box { position: relative; height: clamp(360px, 46vw, 480px); border-radius: 16px; overflow: hidden; background: #eef0f2; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(29,31,35,.04); }
+.konum-f { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.konum-tabs { position: absolute; left: 12px; bottom: 12px; z-index: 3; display: inline-flex; gap: 4px; padding: 4px; background: rgba(255,255,255,.96); border-radius: 999px; box-shadow: 0 6px 24px rgba(29,31,35,.18), 0 1px 2px rgba(29,31,35,.08); backdrop-filter: blur(8px); }
+.konum-tabs button { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 600 14px/1 var(--font); cursor: pointer; transition: background-color .18s ease, color .18s ease; white-space: nowrap; }
+.konum-tabs button .i { width: 18px; height: 18px; }
+.konum-tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.konum-tabs button:not([aria-pressed="true"]):hover { background: #f1f2f3; }
+.konum-tabs button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.konum-act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.konum-act .btn .i { width: 18px; height: 18px; }
+.ct-m .konum-box { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; z-index: 2; }
+@media (max-width: 767px) {
+  .konum-box { height: min(68vh, 520px); border-radius: 14px; margin: 0 -2px; }
+  .konum-tabs { left: 50%; transform: translateX(-50%); bottom: 14px; }
+  .konum-tabs button { height: 44px; padding: 0 14px; font-size: 13.5px; }
+  .konum-act { display: grid; grid-template-columns: 1fr 1fr; }
+  .konum-act .btn { justify-content: center; }
+  .dt-loc-go { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .konum-tabs button { transition: none; } }

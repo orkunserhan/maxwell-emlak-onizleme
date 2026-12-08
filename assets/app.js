@@ -7,6 +7,18 @@
   const MEDYA_BASE = window.MEDYA_BASE || '';
   const mu = p => ((MEDYA_BASE && /^medya\/ilanlar\//.test(p)) ? MEDYA_BASE : (window.SITE_BASE || '/')) + p;
 
+  /* Konum kutusu: Harita <-> 360° sokak görünümü */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.konum-tabs [data-kv]');
+    if (!b) return;
+    const box = b.closest('.konum-box');
+    const f = box && box.querySelector('iframe');
+    const url = b.dataset.kv === 'sv' ? box.dataset.sv : box.dataset.map;
+    if (!f || !url) return;
+    if (f.getAttribute('src') !== url) f.setAttribute('src', url);
+    box.querySelectorAll('[data-kv]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+
   /* Turkish-insensitive text normalizer so "deniz manzarali", "saskinbakkal", "dubleks" match cleanly */
   const normTR = s => String(s || '')
     .toLocaleLowerCase('tr')
