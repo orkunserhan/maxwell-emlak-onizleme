@@ -1,0 +1,62 @@
+name: İlan fotoğraflarını Cloudflare R2'ye kopyala
+
+# medya/ilanlar klasörünü R2'deki maxwell-foto kovasına birebir kopyalar ve doğrular.
+# Siteyi değiştirmez; yalnızca kopyalar. Tekrar çalıştırmak güvenlidir (değişmeyen dosyalar atlanır).
+# Gerekli depo sırları: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BUCKET: maxwell-foto
+  PUBLIC_BASE: https://pub-434dbd49869f46678c650346e7570745.r2.dev
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+
+jobs:
+  kopyala:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Sırlar tanımlı mı?
+        run: |
+          if [ -z "${{ secrets.R2_ACCOUNT_ID }}" ] || [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::error::R2 sırları eksik (Settings > Secrets and variables > Actions)."; exit 1
+          fi
+
+      - name: Fotoğrafları kopyala
+        run: |
+          EP="https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          CC="public, max-age=31536000, immutable"
+          aws s3 sync medya/ilanlar "s3://$BUCKET/medya/ilanlar" --endpoint-url "$EP" --only-show-errors \
+            --exclude "*" --include "*.webp" --content-type image/webp --cache-control "$CC"
+          aws s3 sync medya/ilanlar "s3://$BUCKET/medya/ilanlar" --endpoint-url "$EP" --only-show-errors \
+            --exclude "*" --include "*.jpg" --include "*.jpeg" --content-type image/jpeg --cache-control "$CC"
+          aws s3 sync medya/ilanlar "s3://$BUCKET/medya/ilanlar" --endpoint-url "$EP" --only-show-errors \
+            --exclude "*" --include "*.png" --content-type image/png --cache-control "$CC"
+
+      - name: Doğrula (adet + herkese açık erişim)
+        run: |
+          EP="https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          LOCAL=$(find medya/ilanlar -type f | wc -l)
+          REMOTE=$(aws s3 ls "s3://$BUCKET/medya/ilanlar/" --endpoint-url "$EP" --recursive | wc -l)
+          echo "Depoda: $LOCAL dosya, R2'de: $REMOTE dosya"
+          MISSING=0
+          aws s3 ls "s3://$BUCKET/medya/ilanlar/" --endpoint-url "$EP" --recursive | awk '{print $4}' | sed 's#^medya/ilanlar/##' | sort > uzak.txt
+          (cd medya/ilanlar && ls -1 | sort) > yerel.txt
+          comm -23 yerel.txt uzak.txt > eksik.txt
+          if [ -s eksik.txt ]; then echo "::error::R2'de eksik dosyalar:"; cat eksik.txt; exit 1; fi
+          for f in $(shuf -n 5 yerel.txt); do
+            code=$(curl -s -o /dev/null -w "%{http_code} %{content_type}" "$PUBLIC_BASE/medya/ilanlar/$f")
+            echo "$f -> $code"
+            case "$code" in 200*) ;; *) echo "::error::Herkese açık adresten okunamadı: $f"; exit 1;; esac
+          done
+          echo "Tüm dosyalar R2'de ve herkese açık adresten erişilebilir."
