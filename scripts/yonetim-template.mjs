@@ -104,6 +104,8 @@ select {
 .sort-pills { display: flex; gap: 4px; background: var(--soft); padding: 3px; border-radius: 9px; flex: none; }
 .sort-pills button { font-size: 12px; font-weight: 500; color: var(--grey); padding: 6px 10px; border-radius: 7px; white-space: nowrap; }
 .sort-pills button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.sort-pills button.sr-ac { color: var(--ink); font-weight: 600; }
+.sort-pills button.sr-ac.active { background: var(--ink); color: #fff; }
 
 .ftabs {
   display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; align-items: center;
@@ -442,6 +444,8 @@ body[data-role="editor"] .admin-only { display: none !important; }
   .search-box { flex: none; width: 100%; }
   .sort-pills { width: 100%; justify-content: space-between; }
   .sort-pills button { flex: 1; text-align: center; }
+  .sort-pills { flex-wrap: wrap; }
+  .sort-pills button.sr-ac { flex-basis: 100%; }
   .adm-cnt { display: none; }
   .list { grid-template-columns: 1fr; }
   .modal { padding: 0; }

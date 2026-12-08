@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208l';
+const ASSET_VER = '20261208m';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
@@ -1013,7 +1013,7 @@ for (const o of ilanlar) {
   <div class="dt-h">
     <div>
       <a class="dt-loc" href="#konum"><svg class="i" style="width:16px;height:16px;color:var(--red)"><use href="#i-pin"/></svg>${esc(K.baslik)}<span class="dt-loc-go">Haritada gör</span></a>
-      <h1 class="dt-t">${esc(o.baslik)}</h1>
+      <h1 class="dt-t${o.baslik.length > 70 ? ' uzun' : ''}">${esc(o.baslik)}</h1>
     </div>
     <button class="fav" type="button" style="position:static;box-shadow:inset 0 0 0 1px var(--line)" data-s="${esc(o.slug)}" aria-pressed="false" aria-label="Favorilere ekle">
       <svg class="i"><use href="#i-heart"/></svg>
@@ -1027,7 +1027,7 @@ for (const o of ilanlar) {
     <button class="fav" type="button" data-s="${esc(o.slug)}" aria-pressed="false" aria-label="Favorilere ekle"><svg class="i"><use href="#i-heart"/></svg></button>
   </nav>
 
-  <div class="gal n${nGal}">
+  <div class="gal n${imgs.length ? nGal : 0}">
     ${imgs.length
       ? imgs.slice(0, 5).map((rel, idx, arr) => {
           const th = getThumb(rel);
@@ -1108,9 +1108,10 @@ for (const o of ilanlar) {
     <aside class="side" aria-label="Danışman iletişim">
       <p class="pr">${esc(priceStr)}${o.durum === 'Kiralık' ? ' <small>/ ay</small>' : ''}</p>
       <p class="st">${firsatMi(o) ? '<span class="tag firsat">★ Haftanın Fırsatı</span> ' : ''}${esc(o.durum)} ${esc(o.tip)}</p>
+      <p class="ag-etiket">İlan danışmanı</p>
       <div class="agrow">
         ${ag ? `<img src="${esc(mu(ag.gorsel))}" width="52" height="52" alt="${esc(ag.ad)}">` : ''}
-        <div><b>${esc(o.danisman)}</b><small>${esc(ag ? ag.unvan : 'Gayrimenkul Danışmanı')}</small></div>
+        <div><b>${esc(o.danisman)}</b><small>${esc(ag ? ag.unvan : 'Gayrimenkul Danışmanı')}</small>${ag && (agentCountMap[ag.ad] || 0) > 1 ? `<a class="ag-tum" href="${BASE}ilanlar/?ag=${encodeURIComponent(ag.ad)}">Danışmanın tüm ilanları (${agentCountMap[ag.ad]})</a>` : ''}</div>
       </div>
       <a class="btn btn-wa" href="${esc(waLink(msgInfo, agTel))}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp'tan Bilgi Al</a>
       <a class="btn btn-dark" href="tel:+${esc(agTel)}"><svg class="i"><use href="#i-phone"/></svg>${esc(fmtTelPretty(agTel))}</a>
@@ -1138,7 +1139,7 @@ for (const o of ilanlar) {
 </div>
 
 <div class="stick">
-  <span class="pr">${esc(priceStr)}${o.durum === 'Kiralık' ? '<small>/ ay</small>' : `<small>${esc(o.semt)} · ${esc(o.oda || o.tip)}</small>`}</span>
+  <span class="pr${priceStr.length > 13 ? ' uzun' : ''}">${esc(priceStr)}${o.durum === 'Kiralık' ? '<small>/ ay</small>' : `<small>${esc(o.semt)} · ${esc(o.oda || o.tip)}</small>`}</span>
   <a class="btn btn-wa" href="${esc(waLink(msgInfo, agTel))}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp</a>
   <a class="btn btn-dark" href="tel:+${esc(agTel)}"><svg class="i"><use href="#i-phone"/></svg>Ara</a>
 </div>
