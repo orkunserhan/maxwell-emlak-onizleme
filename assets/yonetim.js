@@ -378,6 +378,7 @@
   }
 
   addEventListener('popstate', () => {
+    if ($('#onzModal') && !$('#onzModal').hidden) return onizlemeKapat();
     if ($('#zoomModal')?.classList.contains('open')) return closeZoom(true);
     if ($('#confirmModal')?.classList.contains('open')) return closeConfirm(true);
     if ($('#edModal')?.classList.contains('open')) return closeEditor(true);
@@ -1423,7 +1424,8 @@
     showToast('Başlık ve açıklama kurumsal dile çevrildi.');
   });
 
-  $('#edPdfBtn')?.addEventListener('click', () => {
+  // Düzenleyicideki (henüz kaydedilmemiş) bilgilerden ilan nesnesi: PDF broşür ve önizleme bunu kullanır
+  function taslakNesnesi() {
     const selOpt = $('#edDanisman').selectedOptions[0];
     const draftObj = {
       slug: slugify($('#edSlug').value.trim() || $('#edBaslik').value.trim()) || 'portfoy',
@@ -1454,10 +1456,147 @@
       aciklama: $('#edAciklama').value.trim(),
       danisman: $('#edDanisman').value,
       danismanTel: selOpt ? selOpt.dataset.tel : '05335673720',
-      fotograflar: [...draftPhotos]
+      fotograflar: [...draftPhotos],
+      adres: ($('#edAdres')?.value || '').trim(),
+      konum: parseKonum($('#edKonum')?.value),
+      firsat: isActiveStatus(draftDurum) && !!$('#edFirsat')?.checked
     };
-    triggerListingBrochure(draftObj, $('#edPdfBtn'));
-  });
+    return draftObj;
+  }
+  $('#edPdfBtn')?.addEventListener('click', () => triggerListingBrochure(taslakNesnesi(), $('#edPdfBtn')));
+
+  /* ==================== ÖNİZLEME: ilanın sitede nasıl görüneceği (telefon / masaüstü) ====================
+     Sitedeki gerçek bir ilan sayfası şablon olarak açılır ve içi düzenleyicideki bilgilerle doldurulur;
+     böylece önizleme sitenin kendi tasarımı ve CSS'iyle birebir aynıdır. */
+  let onzMod = innerWidth > 900 ? 'masa' : 'tel';
+  function onzBoyutla() {
+    const sahne = $('#onzSahne'), c = $('#onzCerceve'); if (!sahne || !c) return;
+    const sw = sahne.clientWidth, sh = sahne.clientHeight;
+    $('#onzModal').classList.toggle('tel', onzMod === 'tel');
+    $('#onzModal').classList.toggle('masa', onzMod === 'masa');
+    $$('#onzModal [data-onz]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.onz === onzMod)));
+    if (onzMod === 'tel') {
+      const kucuk = innerWidth <= 640;
+      c.style.transform = ''; c.style.width = (kucuk ? sw : 390 + 20) + 'px'; c.style.height = (kucuk ? sh : Math.min(844 + 20, sh - 32)) + 'px'; c.style.marginBottom = '';
+    } else {
+      const W = 1366, olcek = Math.min(1, (sw - (innerWidth <= 640 ? 0 : 32)) / W);
+      const H = Math.max(400, (sh - (innerWidth <= 640 ? 0 : 32)) / olcek);
+      c.style.width = W + 'px'; c.style.height = H + 'px'; c.style.transform = `scale(${olcek})`;
+      c.style.marginBottom = `${-(H * (1 - olcek))}px`;
+      sahne.style.justifyContent = olcek < 1 ? 'flex-start' : 'center';
+      c.style.transformOrigin = olcek < 1 ? 'top left' : 'top center';
+    }
+  }
+  function onizlemeUygula(d, w, o) {
+    const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fiyatStr = o.fiyat ? `${Number(o.fiyat).toLocaleString('tr-TR')} ${paraSembol(o.paraBirimi)}` : 'Fiyat sorunuz';
+    const kira = o.durum === 'Kiralık';
+    const firsat = !!o.firsat;
+    const bolge = `${o.semt}, ${o.ilce} / İstanbul`;
+    const imgs = (o.fotograflar || []).filter(Boolean);
+    const tam = imgs.map(resolveFullImgUrl), kucuk = imgs.map(r => resolveThumbUrl(r) || resolveFullImgUrl(r));
+    const q = sel => d.querySelector(sel);
+    // Önizlemeye ait olmayan parçalar
+    ['#firsatPop', '#cerezBar'].forEach(sel => q(sel)?.remove());
+    [...d.querySelectorAll('main section.sec')].forEach(x => { if (/Benzer/.test(x.textContent)) x.remove(); });
+    q('.ag-tum')?.remove();
+    // Bağlantılar önizlemede çalışmaz (yanlışlıkla siteye gidilmesin)
+    d.addEventListener('click', ev => { const a = ev.target.closest('a[href]'); if (a && !a.getAttribute('href').startsWith('#')) ev.preventDefault(); }, true);
+    const serit = d.createElement('div');
+    serit.setAttribute('style', 'background:#FFC83D;color:#1D1F23;font:600 13px/1.4 inherit;text-align:center;padding:8px 12px');
+    serit.textContent = 'Önizleme · bu ilan henüz yayında değil';
+    d.body.insertBefore(serit, d.body.firstChild);
+    d.title = `${o.baslik} | Önizleme`;
+    // Başlık bölümü
+    const loc = q('.dt-loc'); if (loc) { const t = [...loc.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (t) t.textContent = o.adres || bolge; }
+    const h1 = q('.dt-t'); if (h1) { h1.textContent = o.baslik; h1.classList.toggle('uzun', o.baslik.length > 70); }
+    const kr = d.querySelectorAll('.crumbs a, .crumbs b'); if (kr.length >= 4) { kr[2].textContent = o.semt; kr[kr.length - 1].textContent = o.oda || o.tip; }
+    // Galeri (masaüstü ızgara + mobil kaydırmalı)
+    const gal = q('.gal');
+    if (gal) {
+      gal.className = `gal n${imgs.length ? Math.min(Math.max(imgs.length, 1), 5) : 0}`;
+      gal.innerHTML = imgs.length ? imgs.slice(0, 5).map((_, i, arr) => `<button type="button" data-gal-idx="${i}"><img src="${e(i === 0 ? tam[i] : kucuk[i])}" alt="">${i === arr.length - 1 && imgs.length > 1 ? `<span class="gal-all"><svg class="i"><use href="#i-grid"/></svg>Tüm fotoğraflar (${imgs.length})</span>` : ''}</button>`).join('')
+        : '<button type="button"><span class="noimg"><svg class="i"><use href="#i-area"/></svg>Bu portföyün fotoğrafları hazırlanmaktadır. Detaylı bilgi için danışmanımızla iletişime geçebilirsiniz.</span></button>';
+    }
+    const galm = q('.gal-m');
+    if (galm) {
+      galm.className = `gal-m n${imgs.length ? Math.min(imgs.length, 2) : 1}`;
+      galm.innerHTML = imgs.length ? tam.map((u, i) => `<button type="button" data-gal-idx="${i}"><img src="${e(u)}" alt=""><span class="n">${i + 1} / ${imgs.length}</span></button>`).join('')
+        : '<button type="button"><span class="noimg"><svg class="i"><use href="#i-area"/></svg>Fotoğraf hazırlanıyor</span></button>';
+    }
+    w.GALLERY_IMGS = tam;
+    // Fiyat ve durum
+    const etiket = `${firsat ? '<span class="tag firsat">★ Haftanın Fırsatı</span> ' : ''}${e(o.durum)} ${e(o.tip)}`;
+    const mp = q('.dt-mob-price'); if (mp) mp.innerHTML = `<strong>${e(fiyatStr)}${kira ? ' <span style="font-weight:400">/ ay</span>' : ''}</strong><span>${etiket.replace('span class="tag', 'em class="tag').replace('</span> ', '</em> ')}</span>`;
+    const sp = q('.side .pr'); if (sp) sp.innerHTML = `${e(fiyatStr)}${kira ? ' <small>/ ay</small>' : ''}`;
+    const st = q('.side .st'); if (st) st.innerHTML = etiket;
+    const sk = q('.stick .pr'); if (sk) { sk.innerHTML = `${e(fiyatStr)}${kira ? '<small>/ ay</small>' : `<small>${e(o.semt)} · ${e(o.oda || o.tip)}</small>`}`; sk.classList.toggle('uzun', fiyatStr.length > 13); }
+    // Öne çıkan bilgiler
+    const sb = q('.specbar');
+    if (sb) sb.innerHTML = [
+      o.oda && `<div><svg class="i"><use href="#i-bed"/></svg><span><b>${e(o.oda)}</b><small>oda planı</small></span></div>`,
+      o.netM2 && `<div><svg class="i"><use href="#i-area"/></svg><span><b>${o.netM2} m²</b><small>net alan</small></span></div>`,
+      o.brutM2 && `<div><svg class="i"><use href="#i-area"/></svg><span><b>${o.brutM2} m²</b><small>brüt alan</small></span></div>`,
+      o.banyo && `<div><svg class="i"><use href="#i-bath"/></svg><span><b>${o.banyo}</b><small>banyo</small></span></div>`,
+      o.bulunduguKat && `<div><svg class="i"><use href="#i-floor"/></svg><span><b>${e(o.bulunduguKat)}${o.katSayisi ? ' / ' + e(o.katSayisi) : ''}</b><small>kat</small></span></div>`,
+      (o.binaYasi !== '' && o.binaYasi != null) && `<div><svg class="i"><use href="#i-age"/></svg><span><b>${e(o.binaYasi === '0' ? 'Sıfır' : o.binaYasi)}</b><small>bina yaşı</small></span></div>`
+    ].filter(Boolean).join('');
+    const ac = q('.dsec-aciklama .desc'); if (ac) ac.textContent = o.aciklama || 'Detaylı bilgi ve yer gösterimi için danışmanımızla iletişime geçebilirsiniz.';
+    const ozellik = [o.denizManzarasi && 'Deniz manzarası', o.balkon && 'Balkon', o.teras && 'Teras', o.asansor && 'Asansör', o.otopark && o.otopark !== 'Yok' && o.otopark, o.isitma, o.krediyeUygun && 'Krediye uygun'].filter(Boolean);
+    const ft = q('.feat'); if (ft) ft.innerHTML = ozellik.map(f => `<div><svg class="i"><use href="#i-check"/></svg><span>${e(f)}</span></div>`).join('');
+    const tech = q('.tech');
+    if (tech) tech.innerHTML = [
+      ['İlan Durumu', o.durum], ['Gayrimenkul Tipi', o.tip], ['İlçe / Semt', `${o.ilce} / ${o.semt}`], ['Oda Planı', o.oda],
+      ['Net Kullanım Alanı', o.netM2 ? `${o.netM2} m²` : ''], ['Brüt Alan', o.brutM2 ? `${o.brutM2} m²` : ''], ['Bulunduğu Kat', o.bulunduguKat], ['Kat Sayısı', o.katSayisi],
+      ['Bina Yaşı', o.binaYasi === '0' ? 'Sıfır Bina' : o.binaYasi], ['Banyo Sayısı', o.banyo ? String(o.banyo) : ''], ['Isıtma Sistemi', o.isitma], ['Otopark', o.otopark],
+      ['Tapu Durumu', o.tapuDurumu], ['Kullanım Durumu', o.kullanimDurumu], ['Krediye Uygunluk', o.krediyeUygun ? 'Evet' : ''], ['Aidat', o.aidat ? `${Number(o.aidat).toLocaleString('tr-TR')} ₺` : '']
+    ].filter(([, v]) => v).map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('');
+    // Konum
+    const kb = q('.konum-box');
+    if (kb) {
+      const k = o.konum;
+      const harita = k ? `https://maps.google.com/maps?q=${k.lat},${k.lng}&z=17&hl=tr&output=embed`
+        : `https://maps.google.com/maps?q=${encodeURIComponent(o.adres ? `${o.adres}, ${o.ilce}, İstanbul` : `${o.semt}, ${o.ilce}, İstanbul`)}&z=${o.adres ? 16 : 14}&hl=tr&output=embed`;
+      kb.dataset.map = harita;
+      if (k) kb.dataset.sv = `https://maps.google.com/maps?q=&layer=c&cbll=${k.lat},${k.lng}&cbp=11,0,0,0,0&output=svembed&hl=tr`;
+      const f = kb.querySelector('iframe'); if (f) f.setAttribute('src', harita);
+      kb.querySelectorAll('.konum-tabs [data-kv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kv !== 'sv')));
+    }
+    const kadr = q('.konum-adr span'); if (kadr) kadr.innerHTML = `<b>${e(o.adres || bolge)}</b>${o.adres ? `<small>${e(bolge)}</small>` : ''}`;
+    const knot = q('.konum-not'); if (knot) knot.hidden = !!(o.konum || o.adres);
+    // Danışman
+    const sm = (SEED && SEED.siteMeta) || {};
+    const ag = (sm.danismanlar || []).find(x => x.ad === o.danisman);
+    const row = q('.agrow');
+    if (row) row.innerHTML = `${ag?.gorsel ? `<img src="${e(BASE + ag.gorsel)}" width="52" height="52" alt="">` : ''}<div><b>${e(o.danisman)}</b><small>${e(ag ? ag.unvan : 'Gayrimenkul Danışmanı')}</small></div>`;
+    const tel = String(o.danismanTel || '').replace(/\D/g, '').replace(/^0/, '90');
+    const telGoster = tel.length === 12 ? `+${tel.slice(0, 2)} ${tel.slice(2, 5)} ${tel.slice(5, 8)} ${tel.slice(8, 10)} ${tel.slice(10)}` : o.danismanTel;
+    const ara = q('.side .btn-dark'); if (ara) ara.lastChild.textContent = telGoster;
+  }
+  function onizlemeAc() {
+    const o = taslakNesnesi();
+    if (!$('#edBaslik').value.trim()) { switchEditorTab('basic'); $('#edBaslik').focus(); showToast('Önizleme için önce ilan başlığını girin.'); return; }
+    const aktif = LISTINGS.filter(x => isActiveStatus(x.durum) && x.slug && (x.fotograflar || []).length);
+    const mevcut = editingIdx >= 0 ? LISTINGS[editingIdx] : null;
+    const sablon = mevcut && isActiveStatus(mevcut.durum) && INITIAL_SNAPSHOT && JSON.parse(INITIAL_SNAPSHOT.listings).some(x => x.slug === mevcut.slug && isActiveStatus(x.durum)) ? mevcut.slug : aktif[0]?.slug;
+    if (!sablon) { showToast('Önizleme şablonu bulunamadı.'); return; }
+    const m = $('#onzModal'); m.hidden = false; $('#onzYuk').hidden = false;
+    pushModalHistory('onizleme');
+    onzBoyutla();
+    const f = $('#onzFrame');
+    f.onload = () => {
+      try { onizlemeUygula(f.contentDocument, f.contentWindow, o); } catch (err) { console.error(err); }
+      $('#onzYuk').hidden = true;
+    };
+    f.src = `${BASE}ilan/${encodeURIComponent(sablon)}/?onizleme=${Date.now()}`;
+  }
+  function onizlemeKapat() { $('#onzModal').hidden = true; $('#onzFrame').src = 'about:blank'; }
+  $('#edOnizle')?.addEventListener('click', onizlemeAc);
+  $('#onzKapat')?.addEventListener('click', onizlemeKapat);
+  $$('#onzModal [data-onz]').forEach(b => b.addEventListener('click', () => { onzMod = b.dataset.onz; onzBoyutla(); }));
+  addEventListener('resize', () => { if (!$('#onzModal').hidden) onzBoyutla(); });
+  addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#onzModal').hidden) { ev.stopImmediatePropagation(); onizlemeKapat(); } }, true);
+
 
   function openEditor(idx) {
     editingIdx = idx;
