@@ -319,9 +319,6 @@
     if (chip) {
       chip.textContent = userObj.role === 'admin' ? `🛡️ ${userObj.displayName}` : `👤 ${userObj.displayName}`;
     }
-    if (userObj.role !== 'admin') {
-      $('#ghModal')?.classList.remove('open');
-    }
   }
 
   async function restoreStoredSession() {
@@ -478,21 +475,25 @@
     const archCnt = LISTINGS.filter(o => isClosedStatus(o.durum)).length;
     const refs = getReferencedMediaSet();
     const fileCnt = refs.size * 2;
-    const estMB = Math.max(2.5, (refs.size * 0.3) + 2.5); // fotoğraf başına ~0,3 MB (büyük + önizleme)
-    const pct = Math.min(100, (estMB / 1000) * 100);
+    // Fotoğraflar Cloudflare R2'de: büyük + önizleme çifti ortalama ~0,18 MB; ücretsiz kota 10 GB
+    const KOTA = FOTO_API ? 10000 : 1000;
+    const estMB = FOTO_API ? refs.size * 0.18 : Math.max(2.5, (refs.size * 0.3) + 2.5);
+    const pct = Math.min(100, (estMB / KOTA) * 100);
     const removedFiles = getRemovedRepoFiles().length;
 
     const pill = $('#capPill');
     if (pill) pill.textContent = `~${estMB.toFixed(0)} MB`;
     if ($('#stActive')) $('#stActive').textContent = `${activeCnt} ilan`;
     if ($('#stArchived')) $('#stArchived').textContent = `${archCnt} ilan`;
-    if ($('#stFiles')) $('#stFiles').textContent = `${fileCnt} WebP`;
-    if ($('#stSize')) $('#stSize').textContent = `~${estMB.toFixed(1)} / 1000 MB`;
+    if ($('#stFiles')) $('#stFiles').textContent = `${fileCnt.toLocaleString('tr-TR')} dosya`;
+    if ($('#stSize')) $('#stSize').textContent = `~${Math.round(estMB).toLocaleString('tr-TR')} / ${KOTA.toLocaleString('tr-TR')} MB`;
     if ($('#stBar')) $('#stBar').style.width = `${Math.max(2, pct).toFixed(1)}%`;
     if ($('#stNote')) {
       $('#stNote').textContent = removedFiles > 0
         ? `Yayına aldığınızda kullanılmayan ${removedFiles} fotoğraf dosyası sunucudan otomatik silinecek.`
-        : `GitHub Pages 1.000 MB yayın limitinin yalnızca %${pct.toFixed(1)} kadarı kullanılıyor.`;
+        : FOTO_API
+          ? `Fotoğraf deposunun 10 GB ücretsiz alanının yaklaşık %${pct.toFixed(1)} kadarı kullanılıyor.`
+          : `Yayın alanının yaklaşık %${pct.toFixed(1)} kadarı kullanılıyor.`;
     }
   }
 
@@ -1831,13 +1832,67 @@
     );
   });
 
+  // Yedek: ilanlar + sıralama + fotoğraf bilgileri tek dosyada (eski "ilanlar.json" yedekleri de geri yüklenebilir)
   function exportJSON() {
-    const blob = new Blob([JSON.stringify(LISTINGS, null, 2)], { type: 'application/json' });
+    const temizListe = JSON.parse(JSON.stringify(LISTINGS, (k, x) => (k === '__k' ? undefined : x)));
+    const yedek = { tur: 'maxwell-portfoy-yedegi', surum: 1, tarih: new Date().toISOString(), ilanSayisi: temizListe.length, ilanlar: temizListe, medyaMeta: MEDIA_META };
+    const blob = new Blob([JSON.stringify(yedek, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'ilanlar.json';
+    a.download = `maxwell-portfoy-yedegi-${bugunISO()}.json`;
     a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    showToast(`✓ Yedek indirildi (${temizListe.length} ilan). Dosyayı bilgisayarınızda saklayın.`);
   }
+
+  $('#btnImportBackup')?.addEventListener('click', () => { $('#importBackupInput').value = ''; $('#importBackupInput').click(); });
+  $('#importBackupInput')?.addEventListener('change', async e => {
+    const dosya = e.target.files && e.target.files[0];
+    if (!dosya) return;
+    let veri;
+    try { veri = JSON.parse(await dosya.text()); } catch { showToast('Bu dosya okunamadı. Panelden indirilen yedek dosyasını seçin.'); return; }
+    const liste = Array.isArray(veri) ? veri : (veri && Array.isArray(veri.ilanlar) ? veri.ilanlar : null);
+    const gecerli = liste && liste.length && liste.every(o => o && typeof o.slug === 'string' && o.slug && typeof o.baslik === 'string');
+    if (!gecerli) { showToast('Bu dosya bir Maxwell portföy yedeği değil.'); return; }
+    const yedekMeta = (!Array.isArray(veri) && veri.medyaMeta && typeof veri.medyaMeta === 'object') ? veri.medyaMeta : {};
+    const tarih = !Array.isArray(veri) && veri.tarih ? new Date(veri.tarih).toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' }) : 'tarihi bilinmiyor';
+    const aktifSay = liste.filter(o => isActiveStatus(o.durum)).length;
+    askConfirm(
+      'Yedekten Geri Yükle',
+      `Yedek: ${tarih} · ${liste.length} ilan (${aktifSay} aktif). Paneldeki liste yedekteki hâline döner; yedekte olmayan ilanlar listeden çıkar. "Yayına Al"a basana kadar sitede hiçbir şey değişmez, vazgeçmek için "Geri Al"ı kullanabilirsiniz.`,
+      'Geri Yükle',
+      async () => {
+        showToast('Yedek kontrol ediliyor, fotoğraflar doğrulanıyor...');
+        const yeni = JSON.parse(JSON.stringify(liste));
+        // Fotoğraf bilgisi: önce mevcut kayıt, yoksa yedekteki kayıt. Sunucuda artık bulunmayan fotoğraflar listeden çıkarılır.
+        const kontrol = new Set();
+        yeni.forEach(o => (o.fotograflar || []).forEach(p => { if (p && !MEDIA_META[p]) kontrol.add(p); }));
+        const yok = new Set();
+        const dizi = [...kontrol];
+        for (let i = 0; i < dizi.length; i += 8) {
+          await Promise.all(dizi.slice(i, i + 8).map(async p => {
+            if (!yedekMeta[p]) { yok.add(p); return; }
+            try { const r = await fetch(mu(p), { cache: 'no-store' }); if (!r.ok) yok.add(p); } catch { yok.add(p); }
+          }));
+        }
+        let cikan = 0;
+        yeni.forEach(o => {
+          const once = (o.fotograflar || []).length;
+          o.fotograflar = (o.fotograflar || []).filter(p => p && !yok.has(p));
+          cikan += once - o.fotograflar.length;
+          if (!o.fotograflar.includes(o.kapak)) o.kapak = o.fotograflar[0] || '';
+          o.fotograflar.forEach(p => { if (!MEDIA_META[p] && yedekMeta[p]) MEDIA_META[p] = yedekMeta[p]; });
+        });
+        yeni.forEach((o, i) => { o.sira = i + 1; });
+        LISTINGS = anahtarla(yeni);
+        markDirty();
+        renderFilterTabs();
+        renderList();
+        $('#ghModal').classList.remove('open'); syncBodyLock();
+        showToast(`✓ Yedek yüklendi: ${yeni.length} ilan${cikan ? ` (sunucuda artık bulunmayan ${cikan} fotoğraf çıkarıldı)` : ''}. Kontrol edip "Yayına Al" ile siteye uygulayın.`);
+      }
+    );
+  });
   $('#btnExportTop').addEventListener('click', exportJSON);
   $('#btnExportModal').addEventListener('click', exportJSON);
 
@@ -1860,13 +1915,18 @@
   }
 
   $('#btnSettings').addEventListener('click', () => {
-    if (!currentUser || currentUser.role !== 'admin') return;
-    const cfg = loadGH();
-    $('#ghRepo').value = cfg.repo || 'orkunserhan/maxwell-emlak-onizleme';
-    $('#ghBranch').value = cfg.branch || 'main';
-    $('#ghToken').value = cfg.token || '';
+    if (!currentUser) return;
+    // GitHub bağlantı bilgileri yalnızca yöneticinin ekranına doldurulur
+    if (currentUser.role === 'admin') {
+      const cfg = loadGH();
+      $('#ghRepo').value = cfg.repo || 'orkunserhan/maxwell-emlak-onizleme';
+      $('#ghBranch').value = cfg.branch || 'main';
+      $('#ghToken').value = cfg.token || '';
+      updateVaultStatusUI();
+    } else {
+      $('#ghToken').value = '';
+    }
     updateStorageStats();
-    updateVaultStatusUI();
     $('#ghModal').classList.add('open');
     pushModalHistory('settings');
     syncBodyLock();
@@ -2038,7 +2098,7 @@
 
     try {
       const refRes = await fetch(`${apiBase}/git/ref/heads/${cfg.branch}`, { headers, cache: 'no-store' });
-      if (!refRes.ok) throw new Error(`GitHub yetkisi doğrulanamadı (${refRes.status})`);
+      if (!refRes.ok) throw new Error(`Yayın sunucusuna bağlanılamadı (${refRes.status}). Biraz sonra tekrar deneyin; sorun sürerse yöneticiye haber verin.`);
       const refData = await refRes.json();
       const baseCommitSha = refData.object.sha;
 
