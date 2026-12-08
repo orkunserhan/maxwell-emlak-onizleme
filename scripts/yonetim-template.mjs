@@ -156,7 +156,7 @@ select {
 .item-m { font-size: 12px; color: var(--grey); margin-top: auto; padding-top: 6px; }
 
 .item-acts {
-  display: grid; grid-template-columns: 1fr 1.2fr auto auto; gap: 5px;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
   padding: 8px 10px 10px; border-top: 1px solid var(--soft); background: #FAFAFB;
 }
 .item-acts button {
@@ -168,6 +168,16 @@ select {
 .item-acts button.qa-reopen { background: #F1F2F5; color: var(--ink-2); }
 .item-acts button.qa-pdf { background: #F5F6F9; color: var(--ink-2); }
 .item-acts button.qa-del { color: var(--red); border-color: #F4D0D4; padding: 0 10px; }
+.item-acts > button { grid-column: span 2; }
+.item-acts > button[data-qact="edit"], .item-acts > button.qa-sold, .item-acts > button.qa-reopen { grid-column: span 3; }
+.item-acts button.qa-pasif { background: #FFF8EB; border-color: #F5DFB3; color: #8A5A00; }
+.item:not(:has(.qa-pasif)) .item-acts > button.qa-pdf, .item:not(:has(.qa-pasif)) .item-acts > button.qa-del { grid-column: span 3; }
+.item-not { font-size: 12px; font-weight: 600; color: var(--grey); margin-top: 6px; }
+.item-not.uyari { color: #8A5A00; }
+.item.is-pasif .item-ph img { filter: grayscale(.85); opacity: .65; }
+.st-pill.pasif { background: #8A5A00; color: #fff; }
+.durum-not { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--soft); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.durum-not.uyari { background: #FFF8EB; color: #6B4600; border: 1px solid #F5DFB3; }
 
 /* Mobile Sticky Bottom Publish Bar */
 .mob-pub {
@@ -551,8 +561,9 @@ body[data-role="editor"] .admin-only { display: none !important; }
       <div class="ed-pane active" data-epane="photos">
         <div class="sec-box">
           <h3>Durum ve Vitrin Ayarı</h3>
-          <p class="hint">Satıldı veya Kiralandı seçilen ilanlar vitrinden iner; eski WhatsApp linkleri kırılmasın diye "Satıldı" bilgilendirmesiyle arşivde kalır.</p>
+          <p class="hint">Satıldı / Kiralandı: sitede arşive geçer, 6 ay sonra otomatik kaldırılır. Pasif: siteden hemen kalkar, 10 gün içinde geri alınabilir, sonra otomatik silinir. Yanlış girilen ilan için "İlanı Sil".</p>
           <div class="status-pills" id="edDurumPills"></div>
+          <p class="durum-not" id="edDurumNot" hidden></p>
           <div class="checks" style="margin-top:12px;flex-direction:column;gap:10px">
             <label><input type="checkbox" id="edVitrin"> <span><b>Ana Sayfa "Öne Çıkan İlanlar" vitrininde göster</b></span></label>
             <label><input type="checkbox" id="edFirsat"> <span><b>★ Haftanın Fırsatı</b> — ilanda dikkat çekici "Fırsat" etiketi çıkar, ilan listesinde "Haftanın Fırsatı" sekmesinde görünür ve sitede altta bildirim baloncuğu açılır</span></label>

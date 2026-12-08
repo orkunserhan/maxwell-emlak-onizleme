@@ -14,7 +14,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261208j';
+const ASSET_VER = '20261208k';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -115,7 +115,9 @@ const waLink = (text, phone = site.whatsapp) => `https://wa.me/${fmtTelClean(pho
 const fullUrl = relPath => `${ORIGIN}${BASE}${relPath.replace(/^\/+/, '')}`;
 
 const CLOSED_SET = new Set(['Satıldı', 'Kiralandı']);
-const isActive = o => !CLOSED_SET.has(o.durum) && o.durum !== 'Taslak';
+// Taslak (hiç yayınlanmamış) ve Pasif (geçici kaldırılmış, 10 gün sonra silinir) ilanlar sitede yer almaz
+const GIZLI_SET = new Set(['Taslak', 'Pasif']);
+const isActive = o => !CLOSED_SET.has(o.durum) && !GIZLI_SET.has(o.durum);
 const isClosed = o => CLOSED_SET.has(o.durum);
 
 const activeListings = ilanlar.filter(isActive);
@@ -196,7 +198,7 @@ function konumKutusu(K, title) {
 /* ==================== HAFTANIN FIRSATI ====================
    Panelde "Haftanın Fırsatı" işaretlenen aktif ilanlar: kartta ★ Fırsat etiketi, ilan listesinde
    ayrı sekme, ana sayfa ve ilan listesinde altta kapatılabilir bildirim baloncuğu. */
-const firsatMi = o => !!o.firsat && !CLOSED_SET.has(o.durum) && o.durum !== 'Taslak';
+const firsatMi = o => !!o.firsat && isActive(o);
 const FIRSAT_BASLIK = site.firsatBaslik || 'Haftanın Fırsatı İlanları';
 const FIRSAT_METIN = site.firsatMetin || 'Kaçırılmayacak fiyatlarla en gözde ilanlarımızı hemen keşfedin!';
 function firsatBaloncuk() {
@@ -744,7 +746,7 @@ function writeOut(relPath, html) {
 
 /* ==================== 2. BUILD CATALOG PAGE (ilanlar/index.html) ==================== */
 {
-  const catalogPayload = ilanlar.filter(o => o.durum !== 'Taslak').map(o => {
+  const catalogPayload = ilanlar.filter(o => !GIZLI_SET.has(o.durum)).map(o => {
     const th = getThumb(o.kapak);
     const altTh = o.fotograflar[1] ? getThumb(o.fotograflar[1]) : null;
     return {
@@ -875,7 +877,7 @@ function writeOut(relPath, html) {
 /* ==================== 3. BUILD INDIVIDUAL LISTING PAGES (ilan/<slug>/index.html) ==================== */
 fs.rmSync(path.join(OUT_DIR, 'ilan'), { recursive: true, force: true });
 for (const o of ilanlar) {
-  if (o.durum === 'Taslak') continue;
+  if (GIZLI_SET.has(o.durum)) continue;
   const relCanon = `ilan/${o.slug}/`;
   const pageUrl = fullUrl(relCanon);
   const priceStr = fmtPrice(o.fiyat, curOf(o));
@@ -1194,9 +1196,9 @@ for (const o of ilanlar) {
 }
 
 // Generate SEO-safe automatic redirect pages for any renamed slugs (o.eskiSluglar)
-const activeSlugSet = new Set(ilanlar.filter(o => o.durum !== 'Taslak').map(o => o.slug));
+const activeSlugSet = new Set(ilanlar.filter(o => !GIZLI_SET.has(o.durum)).map(o => o.slug));
 for (const o of ilanlar) {
-  if (o.durum === 'Taslak' || !Array.isArray(o.eskiSluglar)) continue;
+  if (GIZLI_SET.has(o.durum) || !Array.isArray(o.eskiSluglar)) continue;
   const targetRel = `ilan/${o.slug}/`;
   const targetAbs = fullUrl(targetRel);
   const targetHref = `${BASE}${targetRel}`;
