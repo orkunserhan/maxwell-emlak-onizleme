@@ -5670,5 +5670,33 @@
     "sm": "medya/ilanlar/1796902348782_116-sm.jpg",
     "smW": 720,
     "smH": 405
+  },
+  "medya/ilanlar/1796905533192_547.jpg": {
+    "w": 1600,
+    "h": 900,
+    "sm": "medya/ilanlar/1796905533192_547-sm.jpg",
+    "smW": 720,
+    "smH": 405
+  },
+  "medya/ilanlar/1796905533283_658.jpg": {
+    "w": 1600,
+    "h": 781,
+    "sm": "medya/ilanlar/1796905533283_658-sm.jpg",
+    "smW": 720,
+    "smH": 351
+  },
+  "medya/ilanlar/1796905533341_708.jpg": {
+    "w": 1600,
+    "h": 887,
+    "sm": "medya/ilanlar/1796905533341_708-sm.jpg",
+    "smW": 720,
+    "smH": 399
+  },
+  "medya/ilanlar/1796905533423_340.jpg": {
+    "w": 1600,
+    "h": 900,
+    "sm": "medya/ilanlar/1796905533423_340-sm.jpg",
+    "smW": 720,
+    "smH": 405
   }
 }
