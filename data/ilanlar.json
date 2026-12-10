@@ -30,7 +30,7 @@
     "krediyeUygun": true,
     "tapuDurumu": "Kat Mülkiyetli",
     "kullanimDurumu": "Boş",
-    "mutfak": "Açık Mutfak",
+    "mutfak": "Kapalı Mutfak",
     "aidat": null,
     "denizManzarasi": false,
     "tarih": "2026-12-10",
@@ -117,7 +117,8 @@
       "medya/ilanlar/1796907215158_777.jpg",
       "medya/ilanlar/1796907215276_506.jpg",
       "medya/ilanlar/1796907215393_587.jpg"
-    ]
+    ],
+    "mutfak": "Açık Mutfak"
   },
   {
     "sira": 3,
