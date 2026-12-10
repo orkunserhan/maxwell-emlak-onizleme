@@ -345,7 +345,7 @@ function layout({
   bodyContent = '',
   extraScripts = ''
 }) {
-  const canonUrl = fullUrl(relCanonical);
+  const canonUrl = fullUrl(relCanonical ?? '');
   const ogImgUrl = ogImage.startsWith('http') ? ogImage : (isIlanMedya(ogImage) && MEDYA_BASE ? mu(ogImage) : fullUrl(ogImage));
   const waGenel = waLink('Merhaba Maxwell Emlak, web sitenizden ulaşıyorum. Bilgi almak istiyorum.');
 
@@ -366,8 +366,7 @@ function layout({
 ${GTM_HEAD}<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${esc(robots)}">
-<link rel="canonical" href="${esc(canonUrl)}">
-${GSV ? `<meta name="google-site-verification" content="${esc(GSV)}">\n` : ''}<link rel="alternate" hreflang="tr-TR" href="${esc(canonUrl)}">
+${relCanonical === null ? '' : `<link rel="canonical" href="${esc(canonUrl)}">\n`}${GSV ? `<meta name="google-site-verification" content="${esc(GSV)}">\n` : ''}${relCanonical === null ? '' : `<link rel="alternate" hreflang="tr-TR" href="${esc(canonUrl)}">`}
 <meta name="theme-color" content="#FFFFFF">
 <meta name="geo.region" content="TR-34">
 <meta name="geo.placename" content="Kadıköy, İstanbul">
@@ -1648,7 +1647,7 @@ const ESKI_ADRES_JS = `<script>(function(){var B=${JSON.stringify(BASE)};var p=l
 writeOut('404.html', layout({
   title: 'Sayfa Bulunamadı | Maxwell Emlak',
   description: 'Aradığınız sayfa taşınmış veya kaldırılmış olabilir.',
-  relCanonical: '',
+  relCanonical: null, // 404: canonical yok (Google ana sayfanın kopyası sanmasın)
   robots: 'noindex, follow',
   extraScripts: ESKI_ADRES_JS,
   bodyContent: `
