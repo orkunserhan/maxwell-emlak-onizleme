@@ -11,6 +11,11 @@
     "paraBirimi": "TRY",
     "ilce": "Kadıköy",
     "semt": "Göztepe",
+    "adres": "Cengizhan Sokağı, Kadıköy",
+    "konum": {
+      "lat": 40.975258,
+      "lng": 29.059804
+    },
     "oda": "3+1",
     "netM2": 88,
     "brutM2": 118,
@@ -31,8 +36,18 @@
     "danisman": "Serdar Yaşar Şapoğlu",
     "danismanTel": "+905335673720",
     "aciklama": "",
-    "kapak": "",
-    "fotograflar": []
+    "kapak": "medya/ilanlar/1796914451528_590.jpg",
+    "fotograflar": [
+      "medya/ilanlar/1796914451528_590.jpg",
+      "medya/ilanlar/1796914451605_944.jpg",
+      "medya/ilanlar/1796914451673_795.jpg",
+      "medya/ilanlar/1796914451740_666.jpg",
+      "medya/ilanlar/1796914451805_412.jpg",
+      "medya/ilanlar/1796914451863_407.jpg",
+      "medya/ilanlar/1796914451935_136.jpg",
+      "medya/ilanlar/1796914451993_871.jpg",
+      "medya/ilanlar/1796914452050_147.jpg"
+    ]
   },
   {
     "sira": 2,
