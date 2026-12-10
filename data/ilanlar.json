@@ -11,6 +11,10 @@
     "paraBirimi": "TRY",
     "ilce": "Kadıköy",
     "semt": "Caddebostan",
+    "konum": {
+      "lat": 40.980323,
+      "lng": 29.067808
+    },
     "oda": "3+1",
     "netM2": 102,
     "brutM2": 128,
