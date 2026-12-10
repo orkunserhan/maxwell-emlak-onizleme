@@ -706,26 +706,8 @@
   }
 })();
 
-/* İlan videosu: kapağa basılınca video bu sayfada oynar (önceden yüklenmez) */
+/* İlan videosu: Instagram Reels'e gider; tıklama ölçülür */
 document.addEventListener('click', e => {
-  const b = e.target.closest('.ivid-oyn');
-  if (!b) return;
-  const v = document.createElement('video');
-  v.src = b.dataset.video;
-  v.controls = true; v.playsInline = true; v.preload = 'auto';
-  v.setAttribute('playsinline', ''); v.setAttribute('controlsList', 'nodownload');
-  v.poster = b.querySelector('img')?.src || '';
-  b.replaceWith(v);
-  v.play().catch(() => {});
-  try { window.dataLayer && window.dataLayer.push({ event: 'video_oynat', sayfa_yolu: location.pathname }); } catch {}
-});
-document.addEventListener('click', e => {
-  const a = e.target.closest('a.vid-chip');
-  if (!a) return;
-  const s = document.getElementById('video');
-  if (!s) return;
-  e.preventDefault();
-  document.documentElement.removeAttribute('data-mtab');
-  document.querySelectorAll('.dt-tabs [data-mtab]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mtab === 'bilgi')));
-  s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  if (!e.target.closest('[data-reel]')) return;
+  try { window.dataLayer && window.dataLayer.push({ event: 'video_tiklama', sayfa_yolu: location.pathname }); } catch {}
 });
