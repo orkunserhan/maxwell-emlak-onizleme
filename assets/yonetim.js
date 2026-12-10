@@ -1574,6 +1574,7 @@
       otopark: $('#edOtopark').value.trim(),
       tapuDurumu: $('#edTapu').value.trim(),
       kullanimDurumu: ($('#edKullanim')?.value || '').trim() || undefined,
+      mutfak: ($('#edMutfak')?.value || '').trim() || undefined,
       krediyeUygun: $('#edKredi').checked,
       aidat: rakam('#edAidat') || null,
       denizManzarasi: $('#edDeniz').checked,
@@ -1676,7 +1677,7 @@
       ['İlan Durumu', o.durum], ['Gayrimenkul Tipi', o.tip], ['İlçe / Semt', `${o.ilce} / ${o.semt}`], ['Oda Planı', o.oda],
       ['Net Kullanım Alanı', o.netM2 ? `${o.netM2} m²` : ''], ['Brüt Alan', o.brutM2 ? `${o.brutM2} m²` : ''], ['Bulunduğu Kat', o.bulunduguKat], ['Kat Sayısı', o.katSayisi],
       ['Bina Yaşı', o.binaYasi === '0' ? 'Sıfır Bina' : o.binaYasi], ['Banyo Sayısı', o.banyo ? String(o.banyo) : ''], ['Isıtma Sistemi', o.isitma], ['Otopark', o.otopark],
-      ['Tapu Durumu', o.tapuDurumu], ['Kullanım Durumu', o.kullanimDurumu], ['Krediye Uygunluk', o.krediyeUygun ? 'Evet' : ''], ['Aidat', o.aidat ? `${Number(o.aidat).toLocaleString('tr-TR')} ₺` : '']
+      ['Tapu Durumu', o.tapuDurumu], ['Kullanım Durumu', o.kullanimDurumu], ['Mutfak', o.mutfak], ['Krediye Uygunluk', o.krediyeUygun ? 'Evet' : ''], ['Aidat', o.aidat ? `${Number(o.aidat).toLocaleString('tr-TR')} ₺` : '']
     ].filter(([, v]) => v).map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('');
     // Konum
     const kb = q('.konum-box');
@@ -1776,6 +1777,7 @@
     $('#edIsitma').value = o.isitma || '';
     secimAyarla('#edOtopark', o.otopark);
     secimAyarla('#edKullanim', o.kullanimDurumu);
+    secimAyarla('#edMutfak', o.mutfak);
     $('#edDanisman').value = o.danisman || 'Serdar Yaşar Şapoğlu';
     $('#edAidat').value = rakamYaz(o.aidat);
     secimAyarla('#edTapu', o.tapuDurumu);
@@ -1887,6 +1889,7 @@
       krediyeUygun: $('#edKredi').checked,
       tapuDurumu: $('#edTapu').value.trim(),
       kullanimDurumu: ($('#edKullanim')?.value || '').trim() || undefined,
+      mutfak: ($('#edMutfak')?.value || '').trim() || undefined,
       aidat: rakam('#edAidat') || null,
       denizManzarasi: $('#edDeniz').checked,
       tarih: existing?.tarih || new Date().toISOString().slice(0, 10),
