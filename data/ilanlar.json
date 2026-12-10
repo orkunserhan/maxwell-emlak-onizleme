@@ -122,9 +122,9 @@
       "lat": 40.974832,
       "lng": 29.059482
     },
-    "oda": "3+1",
-    "netM2": null,
-    "brutM2": null,
+    "oda": "6+2",
+    "netM2": 380,
+    "brutM2": 480,
     "banyo": 6,
     "bulunduguKat": "8",
     "katSayisi": "8",
