@@ -11,6 +11,10 @@
     "paraBirimi": "TRY",
     "ilce": "Kadıköy",
     "semt": "Erenköy",
+    "konum": {
+      "lat": 40.970812,
+      "lng": 29.069567
+    },
     "oda": "3+1",
     "netM2": 85,
     "brutM2": 105,
