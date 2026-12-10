@@ -1489,7 +1489,7 @@
   {
     "sira": 28,
     "slug": "suadiye-de-butik-binada-satilik-3-1-daire",
-    "durum": "Satılık",
+    "durum": "Satıldı",
     "tip": "Daire",
     "oneCikan": false,
     "baslik": "Suadiye Sahil Tarafında Butik Binada Kapalı Otoparklı 3+1 Daire",
@@ -1519,30 +1519,13 @@
     "sahileMesafeM": null,
     "tarih": "2026-07-09",
     "danisman": "Serdar Yaşar Şapoğlu",
-    "danismanTel": "05335673720",
+    "danismanTel": "+905335673720",
     "aciklama": "Suadiye'de Bağdat Caddesi'nin sahil tarafında, 5 katlı butik binanın 3. katında yer alan 95 m² net 3+1 daire.\n\nAydınlık salonu, ebeveyn banyosu ve kapalı otopark olanaklarıyla sahile yürüme mesafesinde huzurlu bir yaşam sunar.",
     "kapak": "medya/ilanlar/1783607470_235.webp",
     "fotograflar": [
-      "medya/ilanlar/1783607470_235.webp",
-      "medya/ilanlar/1783607470_190.webp",
-      "medya/ilanlar/1783607470_215.webp",
-      "medya/ilanlar/1783607470_667.webp",
-      "medya/ilanlar/1783607470_421.webp",
-      "medya/ilanlar/1783607470_438.webp",
-      "medya/ilanlar/1783607470_722.webp",
-      "medya/ilanlar/1783607470_957.webp",
-      "medya/ilanlar/1783607470_347.webp",
-      "medya/ilanlar/1783607470_822.webp",
-      "medya/ilanlar/1783607470_305.webp",
-      "medya/ilanlar/1783607470_394.webp",
-      "medya/ilanlar/1783607470_463.webp",
-      "medya/ilanlar/1783607470_361.webp",
-      "medya/ilanlar/1783607470_147.webp",
-      "medya/ilanlar/1783607470_450.webp",
-      "medya/ilanlar/1783607470_894.webp",
-      "medya/ilanlar/1783607470_270.webp",
-      "medya/ilanlar/1783607470_456.webp"
-    ]
+      "medya/ilanlar/1783607470_235.webp"
+    ],
+    "kapanisTarihi": "2026-12-10"
   },
   {
     "sira": 29,
