@@ -684,6 +684,13 @@ body:not([data-role="admin"]) .admin-only { display: none !important; }
               </div>
               <div class="price-live" id="edPriceLive"></div>
             </div>
+            <div class="fg">
+              <label for="edTip">Gayrimenkul Tipi</label>
+              <select id="edTip"><option>Daire</option><option>Dubleks</option><option>İşyeri</option><option>Bina</option></select>
+            </div>
+            <div class="fg"><label for="edOda">Oda Sayısı / Oda Planı (örn. 3+1)</label><input type="text" id="edOda" placeholder="3+1"></div>
+            <div class="fg"><label for="edNet">Net m²</label><input type="number" id="edNet" inputmode="numeric"></div>
+            <div class="fg"><label for="edBrut">Brüt m²</label><input type="number" id="edBrut" inputmode="numeric"></div>
             <div class="fg"><label for="edSemt">Semt / Mahalle</label><input type="text" id="edSemt" list="semtDatalist"></div>
             <div class="fg"><label for="edIlce">İlçe</label><input type="text" id="edIlce" value="Kadıköy"></div>
             <div class="fg span3 adr-wrap"><label for="edAdres">Açık adres <span style="font-weight:400;color:var(--grey)">(yazmaya başlayın, öneriden seçin; sitede gösterilir, boş bırakılırsa yalnızca semt görünür)</span></label>
@@ -698,13 +705,6 @@ body:not([data-role="admin"]) .admin-only { display: none !important; }
                 </div>
               </div>
               <input type="text" id="edKonum" inputmode="url" placeholder="Ya da Google Haritalar bağlantısı / 40.9671, 29.0621 yapıştırın"><div class="price-live" id="edKonumLive"></div></div>
-            <div class="fg">
-              <label for="edTip">Gayrimenkul Tipi</label>
-              <select id="edTip"><option>Daire</option><option>Dubleks</option><option>İşyeri</option><option>Bina</option></select>
-            </div>
-            <div class="fg"><label for="edOda">Oda Planı (örn. 3+1)</label><input type="text" id="edOda"></div>
-            <div class="fg"><label for="edNet">Net m²</label><input type="number" id="edNet" inputmode="numeric"></div>
-            <div class="fg"><label for="edBrut">Brüt m²</label><input type="number" id="edBrut" inputmode="numeric"></div>
             <div class="fg span3">
               <label for="edDanisman">Sorumlu Gayrimenkul Danışmanı</label>
               <select id="edDanisman">
