@@ -15,7 +15,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261209a';
+const ASSET_VER = '20261210a';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
@@ -1137,13 +1137,11 @@ for (const o of ilanlar) {
       <a class="btn btn-wa" href="${esc(waLink(msgInfo, agTel))}" target="_blank" rel="noopener"><svg class="i-fill"><use href="#i-wa"/></svg>WhatsApp'tan Bilgi Al</a>
       <a class="btn btn-dark" href="tel:+${esc(agTel)}"><svg class="i"><use href="#i-phone"/></svg>${esc(fmtTelPretty(agTel))}</a>
       <a class="btn btn-line" href="${esc(waLink(msgVisit, agTel))}" target="_blank" rel="noopener"><svg class="i"><use href="#i-cal"/></svg>Gösterim Randevusu İste</a>
-      <button type="button" class="btn btn-soft" id="btnPdfBrochure"><svg class="i"><use href="#i-doc"/></svg>PDF İlan Broşürü İndir</button>
       <hr>
-      <p style="font-size:13px;color:var(--grey)">İlanı paylaş ve yazdır</p>
+      <p style="font-size:13px;color:var(--grey)">İlanı paylaş</p>
       <div class="share">
         <a href="${esc(shareWa)}" target="_blank" rel="noopener">WhatsApp</a>
         <button type="button" id="copyLink" data-url="${esc(pageUrl)}">Linki Kopyala</button>
-        <button type="button" id="btnPrintBrochure">Yazdır</button>
       </div>
       <p class="note" id="copyNote" aria-live="polite"></p>
     </aside>
@@ -1179,48 +1177,6 @@ for (const o of ilanlar) {
   const ozellikOzeti = [o.oda, o.netM2 ? `${o.netM2} m²` : '', `${String(o.durum || '').toLocaleLowerCase('tr')} ${String(o.tip || '').toLocaleLowerCase('tr')}`].filter(Boolean).join(' ');
   const metaDesc = (o.seoAciklama || '').trim() || kisalt(`${o.semt}, ${o.ilce}: ${ozellikOzeti}, ${priceStr}. ${descClean || 'Detaylı bilgi ve yer gösterimi için Maxwell Emlak danışmanlarıyla iletişime geçin.'}`, 156);
 
-  const brochurePayload = JSON.stringify({
-    item: {
-      slug: o.slug,
-      durum: o.durum,
-      tip: o.tip,
-      baslik: o.baslik,
-      fiyat: o.fiyat,
-      paraBirimi: curOf(o),
-      semt: o.semt,
-      ilce: o.ilce,
-      oda: o.oda,
-      netM2: o.netM2,
-      brutM2: o.brutM2,
-      bulunduguKat: o.bulunduguKat,
-      katSayisi: o.katSayisi,
-      binaYasi: o.binaYasi,
-      banyo: o.banyo,
-      isitma: o.isitma,
-      otopark: o.otopark,
-      tapuDurumu: o.tapuDurumu,
-      krediyeUygun: o.krediyeUygun,
-      aidat: o.aidat,
-      denizManzarasi: o.denizManzarasi,
-      teras: o.teras,
-      balkon: o.balkon,
-      asansor: o.asansor,
-      aciklama: o.aciklama,
-      danisman: o.danisman,
-      danismanUnvan: ag ? ag.unvan : 'Gayrimenkul Danışmanı',
-      danismanTel: o.danismanTel || site.telefon,
-      danismanGorsel: ag && ag.gorsel ? mu(ag.gorsel) : '',
-      photoUrls: fullGalleryUrls
-    },
-    opts: {
-      base: BASE,
-      logoUrl: `${BASE}maxwell-logo.svg`,
-      yetkiBelgeNo: site.yetkiBelgeNo,
-      telefon: site.telefon,
-      adres: `${site.adres.sokak} ${site.adres.mahalle}, ${site.adres.ilce} / ${site.adres.il}`
-    }
-  }).replace(/</g, '\\u003c');
-
   writeOut(`ilan/${o.slug}/index.html`, layout({
     title: seoTitle,
     description: metaDesc,
@@ -1231,7 +1187,7 @@ for (const o of ilanlar) {
     bodyClass: 'has-stick',
     jsonLd: listingJsonLd,
     bodyContent,
-    extraScripts: `${imgs.length ? `<script>window.GALLERY_IMGS=${JSON.stringify(fullGalleryUrls)};</script>` : ''}<script>window.LISTING_BROCHURE_DATA=${brochurePayload};</script><script src="${BASE}assets/brochure.js?v=${ASSET_VER}" defer></script>`
+    extraScripts: `${imgs.length ? `<script>window.GALLERY_IMGS=${JSON.stringify(fullGalleryUrls)};</script>` : ''}`
   }));
 }
 
