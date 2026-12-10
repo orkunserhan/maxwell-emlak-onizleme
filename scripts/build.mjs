@@ -15,9 +15,11 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261210a';
+const ASSET_VER = '20261210b';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
+// İlan videoları (Reels): slug → { dosya, kapak, sure (sn), instagram }
+const videolar = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'videolar.json'), 'utf8')); } catch { return {}; } })();
 // Sıralamanın tek kaynağı dosyadaki sıra (panelde sürükle-bırak / Öne Çıkar ile belirlenir)
 ilanlar.forEach((o, i) => { o.sira = i + 1; });
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'site.json'), 'utf8'));
@@ -948,6 +950,7 @@ for (const o of ilanlar) {
   const fullGalleryUrls = imgs.map(rel => mu(rel));
 
   // Feature highlights
+  const vid = videolar[o.slug] && videolar[o.slug].dosya ? videolar[o.slug] : null;
   const feats = [];
   if (o.denizManzarasi) feats.push('Deniz manzarası');
   if (o.balkon) feats.push('Balkon');
@@ -1061,6 +1064,7 @@ for (const o of ilanlar) {
           </button>`;
         }).join('')
       : `<button type="button" aria-label="Fotoğraf hazırlanıyor"><span class="noimg"><svg class="i"><use href="#i-area"/></svg>Bu portföyün fotoğrafları hazırlanmaktadır. Detaylı bilgi için danışmanımızla iletişime geçebilirsiniz.</span></button>`}
+    ${vid ? '<a class="vid-chip" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Videoyu izle</a>' : ''}
   </div>
 
   <div class="gal-m n${imgs.length ? Math.min(imgs.length, 2) : 1}">
@@ -1074,6 +1078,7 @@ for (const o of ilanlar) {
         }).join('')
       : `<button type="button"><span class="noimg"><svg class="i"><use href="#i-area"/></svg>Fotoğraf hazırlanıyor</span></button>`}
   </div>
+  ${vid ? '<a class="vid-chip vid-chip-m" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Video</a>' : ''}
 
   <div class="dt-mob-price">
     <strong>${esc(priceStr)}${o.durum === 'Kiralık' ? ' <span style="font-weight:400">/ ay</span>' : ''}</strong>
@@ -1090,6 +1095,22 @@ for (const o of ilanlar) {
         ${o.bulunduguKat ? `<div><svg class="i"><use href="#i-floor"/></svg><span><b>${esc(o.bulunduguKat)}${o.katSayisi ? ' / ' + esc(o.katSayisi) : ''}</b><small>kat</small></span></div>` : ''}
         ${o.binaYasi !== '' && o.binaYasi != null ? `<div><svg class="i"><use href="#i-age"/></svg><span><b>${esc(o.binaYasi === '0' ? 'Sıfır' : o.binaYasi)}</b><small>bina yaşı</small></span></div>` : ''}
       </div>
+
+      ${vid ? `
+      <section class="dsec ivid" id="video" aria-labelledby="videoBaslik">
+        <div class="ivid-k">
+          <button type="button" class="ivid-oyn" data-video="${esc(BASE + vid.dosya)}" aria-label="İlan videosunu oynat">
+            <img src="${esc(BASE + vid.kapak)}" width="540" height="960" loading="lazy" alt="${esc(o.baslik)} — ilan videosu">
+            <span class="ivid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+            ${vid.sure ? `<span class="ivid-sure">${Math.floor(vid.sure / 60)}:${String(vid.sure % 60).padStart(2, '0')}</span>` : ''}
+          </button>
+        </div>
+        <div class="ivid-t">
+          <h2 id="videoBaslik">İlan videosu</h2>
+          <p>Daireyi ve binayı kısa bir videoyla gezin. Video bu sayfada oynar.</p>
+          ${vid.instagram ? `<a class="ivid-ig" href="${esc(vid.instagram)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-ig"/></svg>Instagram'da da izleyin</a>` : ''}
+        </div>
+      </section>` : ''}
 
       <section class="dsec konum" id="konum" aria-labelledby="konumBaslik">
         <div class="konum-h">
