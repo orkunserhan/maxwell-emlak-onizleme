@@ -12,7 +12,7 @@
 - Instagram: https://www.instagram.com/maxwellemlak
 
 ## Ana sayfalar
-- [Tüm ilanlar](https://maxwellemlak.com/ilanlar/): 56 güncel satılık ve kiralık ilan
+- [Tüm ilanlar](https://maxwellemlak.com/ilanlar/): 52 güncel satılık ve kiralık ilan
 - [Bağdat Caddesi ilanları](https://maxwellemlak.com/bagdat-caddesi/)
 - [Semtler](https://maxwellemlak.com/semtler/)
 - [Evimi sat / kiraya ver](https://maxwellemlak.com/evimi-sat/): ücretsiz değerleme
@@ -21,14 +21,14 @@
 - [İletişim](https://maxwellemlak.com/iletisim/)
 
 ## Semt sayfaları
-- [Caddebostan satılık ve kiralık daireler](https://maxwellemlak.com/semtler/caddebostan/): 18 satılık, 0 kiralık
-- [Erenköy satılık ve kiralık daireler](https://maxwellemlak.com/semtler/erenkoy/): 12 satılık, 0 kiralık
-- [Göztepe satılık ve kiralık daireler](https://maxwellemlak.com/semtler/goztepe/): 7 satılık, 0 kiralık
-- [Bostancı satılık ve kiralık daireler](https://maxwellemlak.com/semtler/bostanci/): 2 satılık, 1 kiralık
-- [Suadiye satılık ve kiralık daireler](https://maxwellemlak.com/semtler/suadiye/): 2 satılık, 1 kiralık
+- [Caddebostan satılık ve kiralık daireler](https://maxwellemlak.com/semtler/caddebostan/): 16 satılık, 0 kiralık
+- [Erenköy satılık ve kiralık daireler](https://maxwellemlak.com/semtler/erenkoy/): 11 satılık, 0 kiralık
+- [Göztepe satılık ve kiralık daireler](https://maxwellemlak.com/semtler/goztepe/): 8 satılık, 0 kiralık
 - [Şaşkınbakkal satılık ve kiralık daireler](https://maxwellemlak.com/semtler/saskinbakkal/): 3 satılık, 0 kiralık
+- [Bostancı satılık ve kiralık daireler](https://maxwellemlak.com/semtler/bostanci/): 2 satılık, 0 kiralık
 - [Feneryolu satılık ve kiralık daireler](https://maxwellemlak.com/semtler/feneryolu/): 2 satılık, 0 kiralık
 - [Moda satılık ve kiralık daireler](https://maxwellemlak.com/semtler/moda/): 2 satılık, 0 kiralık
+- [Suadiye satılık ve kiralık daireler](https://maxwellemlak.com/semtler/suadiye/): 2 satılık, 0 kiralık
 - [Büyükada satılık ve kiralık daireler](https://maxwellemlak.com/semtler/buyukada/): 1 satılık, 0 kiralık
 - [Çiftehavuzlar satılık ve kiralık daireler](https://maxwellemlak.com/semtler/ciftehavuzlar/): 1 satılık, 0 kiralık
 - [Fenerbahçe satılık ve kiralık daireler](https://maxwellemlak.com/semtler/fenerbahce/): 1 satılık, 0 kiralık
@@ -37,7 +37,7 @@
 - [Maltepe satılık ve kiralık daireler](https://maxwellemlak.com/semtler/maltepe/): 1 satılık, 0 kiralık
 
 ## Güncel ilanlar
-- [CADDEBOSTAN’DA 240 M2 4+2 SATILIK DUBLEKS](https://maxwellemlak.com/ilan/caddebostan-da-240-m2-4-2-satilik-dubleks/): Satılık, Caddebostan/Kadıköy, 3+1, 240 m² net, 65.000.000 ₺
+- [GÖZTEPE BAĞDAT CADDESİ'NDE ÖZEL DEKORE EDİLMİŞ 6+2 ULTRA LÜKS DUBLEKS](https://maxwellemlak.com/ilan/goztepe-bagdat-caddesi-nde-ozel-dekore-edilmis-6-2-ultra-luks-dubleks/): Satılık, Göztepe/Kadıköy, 3+1, 99.000.000 ₺
 - [Feneryolu'nda 55 m² Net 1+1 Daire](https://maxwellemlak.com/ilan/feneryolu-nda-55-m2-net-1-1-satilik-daire/): Satılık, Feneryolu/Kadıköy, 1+1, 55 m² net, 14.500.000 ₺
 - [Caddebostan Sahil Parselinde Sıfır 240 m² Net 4+2 Dubleks](https://maxwellemlak.com/ilan/caddebostan-da-240-m2-4-2-sifir-satilik-dubleks/): Satılık, Caddebostan/Kadıköy, 4+2, 240 m² net, 65.000.000 ₺
 - [Çiftehavuzlar Sahilde 210 m² Kapanmaz Deniz Manzaralı 4+2 Dubleks](https://maxwellemlak.com/ilan/ciftehavuzlar-sahil-de-210-m2-kapanmaz-deniz-manzarali-satilik-dubleks/): Satılık, Çiftehavuzlar/Kadıköy, 4+2, 210 m² net, 75.000.000 ₺
@@ -84,12 +84,8 @@
 - [Göztepe Okullar Bölgesi'nde Komple Yenilenmiş 123 m² Net 3+1 Daire](https://maxwellemlak.com/ilan/goztepe-okullar-bolgesi-nde-3-1-daire/): Satılık, Göztepe/Kadıköy, 3+1, 123 m² net, 25.000.000 ₺
 - [Caddebostan Sahilde Kısmi Deniz Manzaralı, Yerden Isıtmalı 3+1](https://maxwellemlak.com/ilan/caddebostan-sahilde-3-1-daire/): Satılık, Caddebostan/Kadıköy, 3+1, 120 m² net, 42.000.000 ₺
 - [Moda Sahile Yakın Projeden Satılık 1+1 Daire](https://maxwellemlak.com/ilan/moda-sahile-yakin-projeden-1-1-satilik-daire/): Projeden, Moda/Kadıköy, 1+1, 45 m² net, 12.000.000 ₺
-- [Erenköy Merkezde 2018 Yapımı Kapalı Otoparklı 3+1 Daire](https://maxwellemlak.com/ilan/erenkoy-de-2018-yapimi-3-1-firsat-daire/): Satılık, Erenköy/Kadıköy, 3+1, 100 m² net, 21.950.000 ₺
 - [Maltepe Bağlarbaşı'nda Metro ve Marmaray'a Yakın Bakımlı 2+1](https://maxwellemlak.com/ilan/maltepe-de-masrafsiz-bakimli-2-1/): Satılık, Maltepe/Maltepe, 2+1, 75 m² net, 6.500.000 ₺
 - [Kadıköy Merkez İş Hanında Yatırımlık 55 m² Satılık Dükkân](https://maxwellemlak.com/ilan/kadikoy-un-en-bilinen-is-haninda-yatirimlik-dukkan/): Satılık, Kadıköy/Kadıköy, 55 m² net, 6.300.000 ₺
-- [Suadiye'de Merkezi Konumda 90 m² Devren Kiralık Kafe](https://maxwellemlak.com/ilan/suadiye-de-devren-kiralik-kafe/): Kiralık, Suadiye/Kadıköy, 90 m² net, 250.000 ₺
-- [Bostancı Metro Yanında Katta Tek 440 m² Kiralık Ofis Katı](https://maxwellemlak.com/ilan/bostancida-katta-tek-440m2-ofis-buroya-uygun/): Kiralık, Bostancı/Kadıköy, Katta Tek, 440 m² net, 105.000 ₺
-- [Caddebostan'da Sahil ve Parka Yakın Projeden 3+1 Daire](https://maxwellemlak.com/ilan/caddebostan-da-3-1-projeden-daire/): Projeden, Caddebostan/Kadıköy, 3+1, 105 m² net, 30.000.000 ₺
 - [Caddebostan Sahilde Deniz Manzaralı Projeden 4+1 Daire](https://maxwellemlak.com/ilan/caddebostan-sahilde-4-1-140-m2-net/): Projeden, Caddebostan/Kadıköy, 4+1, 130 m² net, 45.000.000 ₺
 - [Caddebostan'da Bahçe Kullanımlı Projeden 1+1 Daire](https://maxwellemlak.com/ilan/caddebostan-da-1-1-projeden-firsat-daire/): Projeden, Caddebostan/Kadıköy, 1+1, 42 m² net, 13.450.000 ₺
 - [Bostancı'da Deniz ve Adalar Manzaralı Teraslı 4+2 Dubleks](https://maxwellemlak.com/ilan/deniz-ve-adalar-manzarali-175-m2-net-dubleks/): Projeden, Bostancı/Kadıköy, 4+2, 175 m² net, 38.000.000 ₺
