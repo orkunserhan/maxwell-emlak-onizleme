@@ -1006,6 +1006,21 @@
     const o = PY.o, metin = paylasMetni(o), konu = `${o.baslik} | Maxwell Emlak`;
     const eylem = b.dataset.py;
     if (eylem === 'indir') { if (pdfIndir()) showToast(`✓ PDF broşür indirildi (${PY.pdf.fileName})`); return; }
+    if (eylem === 'yazdir') {
+      if (!PY.pdf) return;
+      const url = URL.createObjectURL(PY.pdf.blob);
+      if (matchMedia('(pointer: coarse)').matches) { window.open(url, '_blank'); showToast('Broşür açıldı; paylaş menüsünden Yazdır\'ı seçin.'); return; }
+      const fr = document.createElement('iframe');
+      fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+      fr.src = url; document.body.appendChild(fr);
+      fr.onload = () => {
+        try { fr.contentWindow.focus(); fr.contentWindow.print(); }
+        catch { window.open(url, '_blank'); }
+        setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 60000);
+      };
+      showToast('Yazdırma penceresi açılıyor…');
+      return;
+    }
     if (eylem === 'link') {
       try { await navigator.clipboard.writeText(ilanLinki(o)); showToast('✓ İlan linki kopyalandı.'); } catch { showToast(ilanLinki(o)); }
       return;
