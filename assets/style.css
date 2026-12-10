@@ -1716,6 +1716,7 @@ em.tag.firsat { font-style: normal; display: inline-flex; vertical-align: middle
   .gal-reel:hover .reel-play { background: rgba(255,255,255,.3); transform: translate(-50%, -50%) scale(1.06); }
 }
 .vid-chip-m { display: none; }
+.vid-chip-m.her-ekran { max-width: 360px; }
 @media (max-width: 767px) {
   .vid-chip-m {
     display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 12px 16px;
@@ -1724,4 +1725,7 @@ em.tag.firsat { font-style: normal; display: inline-flex; vertical-align: middle
   .vid-chip-m svg { width: 18px; height: 18px; fill: currentColor; }
   .vid-chip-m small { margin-left: auto; font-size: 13px; opacity: .7; }
 }
+.vid-chip-m.her-ekran { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff; font: 500 15px/1 var(--font); text-decoration: none; }
+.vid-chip-m.her-ekran svg { width: 18px; height: 18px; fill: currentColor; }
+.vid-chip-m.her-ekran small { margin-left: auto; font-size: 13px; opacity: .7; }
 @media (prefers-reduced-motion: reduce) { .gal-reel img, .reel-play { transition: none; } }

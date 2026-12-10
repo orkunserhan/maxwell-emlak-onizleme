@@ -937,6 +937,20 @@
   /* ==================== BROŞÜR PAYLAŞMA: WhatsApp, e-posta, PDF indir, link ====================
      Telefonda PDF broşür doğrudan mesaja eklenir (paylaşım menüsünden WhatsApp / Posta seçilir).
      Bilgisayarda WhatsApp Web / e-posta ilan bilgisi ve linkiyle açılır, PDF aynı anda indirilir. */
+  // Instagram Reels linkini tek biçime getirir; geçersizse boş döner
+  function reelsLinki(v) {
+    const m = String(v || '').trim().match(/^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/(?:[A-Za-z0-9._]+\/)?(?:reel|reels|p)\/([A-Za-z0-9_-]{5,})/i);
+    return m ? `https://www.instagram.com/reel/${m[1]}/` : '';
+  }
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'edReels') return;
+    const v = e.target.value.trim(), n = $('#edReelsNot');
+    if (!n) return;
+    if (!v) { n.style.color = '#667'; n.textContent = 'Link eklenirse ilan sayfasının galerisinde video kartı çıkar; ziyaretçi oynat\'a basınca Reels Instagram\'da açılır.'; return; }
+    const ok = reelsLinki(v);
+    n.style.color = ok ? '#1a7f37' : '#c0392b';
+    n.textContent = ok ? '✓ Reels linki geçerli.' : 'Bu bir Instagram Reels linki değil. Reels\'te Paylaş → Bağlantıyı kopyala ile alın.';
+  });
   function brosurUret(o) {
     if (!window.MaxwellBrochure?.generateBrochurePdf) return Promise.reject(new Error('PDF modülü yüklenemedi'));
     const siteMeta = (SEED && SEED.siteMeta) || {};
@@ -1771,6 +1785,7 @@
     $('#edAsansor').checked = !!o.asansor;
     $('#edKredi').checked = !!o.krediyeUygun;
     $('#edAciklama').value = o.aciklama || '';
+    if ($('#edReels')) $('#edReels').value = o.reels || '';
     $('#edSlug').value = o.slug || '';
     $('#edSeoTitle').value = o.seoBaslik || '';
     $('#edSeoDesc').value = o.seoAciklama || '';
@@ -1856,6 +1871,7 @@
       semt: $('#edSemt').value.trim() || 'Caddebostan',
       adres: ($('#edAdres')?.value || '').trim() || undefined,
       konum: parseKonum($('#edKonum')?.value) || undefined,
+      reels: reelsLinki($('#edReels')?.value) || undefined,
       oda: $('#edOda').value.trim(),
       netM2: parseInt($('#edNet').value, 10) || null,
       brutM2: parseInt($('#edBrut').value, 10) || null,
