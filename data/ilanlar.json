@@ -2,7 +2,7 @@
   {
     "sira": 1,
     "slug": "suadiye-de-bagdat-caddesi-ne-1-dk-mesafede-182-m2-net-5-1",
-    "durum": "Satılık",
+    "durum": "Projeden",
     "tip": "Daire",
     "oneCikan": false,
     "baslik": "SUADİYE'DE BAĞDAT CADDESİ'NE 1 DK MESAFEDE 182 M2 NET 5+1",
@@ -16,9 +16,9 @@
       "lat": 40.962478,
       "lng": 29.073783
     },
-    "oda": "3+1",
-    "netM2": null,
-    "brutM2": null,
+    "oda": "5+1",
+    "netM2": 182,
+    "brutM2": 230,
     "banyo": 3,
     "bulunduguKat": "14",
     "katSayisi": "12",
@@ -36,7 +36,7 @@
     "tarih": "2026-12-10",
     "danisman": "Serdar Yaşar Şapoğlu",
     "danismanTel": "+905335673720",
-    "aciklama": "Bağdat Caddesi’nin merkezinde, katta tek daire ayrıcalığı\n\nModern mimarisiyle öne çıkan bu butik rezidans, Bağdat Caddesi’ne 1 dakika, sahile 3 dakika ve Suadiye Marmaray İstasyonu’na 7 dakika mesafede.\n\nMutfakta ocak, fırın, davlumbaz ve bulaşık makinesinden oluşan Siemens iQ700 ankastre set bulunuyor. Dairede REHAU yerden ısıtma sistemi ve doğramalar, salon ve tüm odalarda multisistem klima ve elektrikli panjurlar yer alıyor.\n\nİç mekânda Lantana plank lamine parke, Villeroy & Boch seramikler ve VitrA ile Duravit vitrifiye ürünleri kullanılmış.\n\nRezidansta 7/24 güvenlik hizmeti, daireye ait 3 araçlık kapalı ve 1 araçlık açık otopark alanı bulunuyor.",
+    "aciklama": "Bağdat Caddesi’nin merkezinde, katta tek daire ayrıcalığı\n\nModern mimarisiyle öne çıkan bu butik dairemiz, Bağdat Caddesi’ne 1 dakika, sahile 3 dakika ve Suadiye Marmaray İstasyonu’na 7 dakika mesafede.\n\nMutfakta ocak, fırın, davlumbaz ve bulaşık makinesinden oluşan Siemens iQ700 ankastre set bulunuyor. Dairede REHAU yerden ısıtma sistemi ve doğramalar, salon ve tüm odalarda multisistem klima ve elektrikli panjurlar yer alıyor.\n\nİç mekânda Lantana plank lamine parke, Villeroy & Boch seramikler ve VitrA ile Duravit vitrifiye ürünleri kullanılmış.\n\nDairemizde, 7/24 güvenlik hizmeti, 3 araçlık kapalı ve 1 araçlık açık otopark alanı bulunuyor.",
     "kapak": "medya/ilanlar/1796905533423_340.jpg",
     "fotograflar": [
       "medya/ilanlar/1796905533423_340.jpg",
