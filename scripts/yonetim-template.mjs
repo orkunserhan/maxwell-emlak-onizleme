@@ -744,6 +744,7 @@ body:not([data-role="admin"]) .admin-only { display: none !important; }
               </div>
             </div>
             <div class="fg span3"><label for="edAciklama">İlan Açıklaması</label><textarea id="edAciklama"></textarea></div>
+            <div class="fg span3"><label for="edReels">Instagram Reels videosu (isteğe bağlı)</label><input id="edReels" type="url" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/reel/…  (Reels'te Paylaş → Bağlantıyı kopyala)"><small id="edReelsNot" class="hint" style="display:block;margin-top:6px;color:#667">Link eklenirse ilan sayfasının galerisinde video kartı çıkar; ziyaretçi oynat'a basınca Reels Instagram'da açılır.</small></div>
           </div>
         </div>
       </div>

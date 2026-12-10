@@ -15,7 +15,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261210b';
+const ASSET_VER = '20261210c';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // İlan videoları (Reels): slug → { dosya, kapak, sure (sn), instagram }
@@ -959,7 +959,7 @@ for (const o of ilanlar) {
   const fullGalleryUrls = imgs.map(rel => mu(rel));
 
   // Feature highlights
-  const vid = videolar[o.slug] && videolar[o.slug].instagram ? videolar[o.slug] : null;
+  const vid = o.reels ? { ...(videolar[o.slug] || {}), instagram: o.reels } : (videolar[o.slug] && videolar[o.slug].instagram ? videolar[o.slug] : null);
   const feats = [];
   if (o.denizManzarasi) feats.push('Deniz manzarası');
   if (o.balkon) feats.push('Balkon');
@@ -1087,7 +1087,7 @@ for (const o of ilanlar) {
         }).join('')
       : `<button type="button"><span class="noimg"><svg class="i"><use href="#i-area"/></svg>Fotoğraf hazırlanıyor</span></button>`}
   </div>
-  ${vid ? `<a class="vid-chip-m" href="${esc(vid.instagram)}" target="_blank" rel="noopener" data-reel><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>İlan videosunu izle${vid.sure ? ` <small>${Math.floor(vid.sure / 60)}:${String(vid.sure % 60).padStart(2, '0')}</small>` : ''}</a>` : ''}
+  ${vid ? `<a class="vid-chip-m${imgs.length < 3 ? ' her-ekran' : ''}" href="${esc(vid.instagram)}" target="_blank" rel="noopener" data-reel><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>İlan videosunu izle${vid.sure ? ` <small>${Math.floor(vid.sure / 60)}:${String(vid.sure % 60).padStart(2, '0')}</small>` : ''}</a>` : ''}
 
   <div class="dt-mob-price">
     <strong>${esc(priceStr)}${o.durum === 'Kiralık' ? ' <span style="font-weight:400">/ ay</span>' : ''}</strong>
