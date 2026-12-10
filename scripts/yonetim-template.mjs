@@ -734,6 +734,7 @@ body:not([data-role="admin"]) .admin-only { display: none !important; }
             <div class="fg"><label for="edAidat">Aidat (₺, boş bırakılabilir)</label><input type="text" id="edAidat" inputmode="numeric" autocomplete="off" placeholder="3.500"></div>
             <div class="fg"><label for="edTapu">Tapu Durumu</label><select id="edTapu"><option value="">Belirtilmemiş</option><option>Kat Mülkiyetli</option><option>Kat İrtifaklı</option><option>Hisseli Tapu</option><option>Müstakil Tapulu</option><option>Arsa Tapulu</option><option>Kooperatif Hisseli Tapu</option><option>İntifa Hakkı Tesisli</option><option>Yurt Dışı Tapulu</option><option>Tapu Kaydı Yok</option></select></div>
             <div class="fg"><label for="edKullanim">Kullanım Durumu</label><select id="edKullanim"><option value="">Belirtilmemiş</option><option>Boş</option><option>Kiracılı</option><option>Mülk Sahibi</option></select></div>
+            <div class="fg"><label for="edMutfak">Mutfak</label><select id="edMutfak"><option value="">Belirtilmemiş</option><option>Açık Mutfak</option><option>Kapalı Mutfak</option></select></div>
             <div class="fg span3">
               <div class="checks">
                 <label><input type="checkbox" id="edDeniz"> Deniz manzaralı</label>
