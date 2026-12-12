@@ -12,7 +12,7 @@
 - Instagram: https://www.instagram.com/maxwellemlak
 
 ## Ana sayfalar
-- [Tüm ilanlar](https://maxwellemlak.com/ilanlar/): 60 güncel satılık ve kiralık ilan
+- [Tüm ilanlar](https://maxwellemlak.com/ilanlar/): 61 güncel satılık ve kiralık ilan
 - [Bağdat Caddesi ilanları](https://maxwellemlak.com/bagdat-caddesi/)
 - [Semtler](https://maxwellemlak.com/semtler/)
 - [Evimi sat / kiraya ver](https://maxwellemlak.com/evimi-sat/): ücretsiz değerleme
@@ -23,7 +23,7 @@
 ## Semt sayfaları
 - [Caddebostan satılık ve kiralık daireler](https://maxwellemlak.com/semtler/caddebostan/): 18 satılık, 0 kiralık
 - [Erenköy satılık ve kiralık daireler](https://maxwellemlak.com/semtler/erenkoy/): 13 satılık, 0 kiralık
-- [Göztepe satılık ve kiralık daireler](https://maxwellemlak.com/semtler/goztepe/): 11 satılık, 0 kiralık
+- [Göztepe satılık ve kiralık daireler](https://maxwellemlak.com/semtler/goztepe/): 12 satılık, 0 kiralık
 - [Şaşkınbakkal satılık ve kiralık daireler](https://maxwellemlak.com/semtler/saskinbakkal/): 3 satılık, 0 kiralık
 - [Bostancı satılık ve kiralık daireler](https://maxwellemlak.com/semtler/bostanci/): 2 satılık, 0 kiralık
 - [Fenerbahçe satılık ve kiralık daireler](https://maxwellemlak.com/semtler/fenerbahce/): 2 satılık, 0 kiralık
@@ -37,6 +37,7 @@
 - [Maltepe satılık ve kiralık daireler](https://maxwellemlak.com/semtler/maltepe/): 1 satılık, 0 kiralık
 
 ## Güncel ilanlar
+- [BAĞDAT CADDESİ GÖZTEPE'DE 95 M2 NET 3+1 SATILIK DAİRE](https://maxwellemlak.com/ilan/bagdat-caddesi-goztepe-de-95-m2-net-3-1-satilik-daire/): Satılık, Göztepe/Kadıköy, 3+1, 95 m² net, 37.950.000 ₺
 - [FENERBAHÇE'DE KAPANMAZ DENİZ VE MARİNA MANZARALI 3+1 SATILIK DAİRE](https://maxwellemlak.com/ilan/fenerbahce-de-kapanmaz-deniz-ve-marina-manzarali-3-1-satilik-daire/): Satılık, Fenerbahçe/Kadıköy, 3+1, 120 m² net, 62.500.000 ₺
 - [CADDEBOSTAN SAHİL PARSELİ'NDE GENÇ BİNADA 3+1 SATILIK DAİRE](https://maxwellemlak.com/ilan/caddebostan-sahil-parseli-nde/): Satılık, Caddebostan/Kadıköy, 3+1, 100 m² net, 29.800.000 ₺
 - [GÖZTEPE OKULLAR BÖLGESİ'NDE FIRSAT FİYATA SATILIK 3+1 DAİRE](https://maxwellemlak.com/ilan/goztepe-okullar-bolgesi-nde-firsat-fiyata-satilik-3-1-daire/): Projeden, Göztepe/Kadıköy, 3+1, 88 m² net, 24.950.000 ₺
