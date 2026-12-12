@@ -15,12 +15,12 @@
     "netM2": 95,
     "brutM2": 125,
     "banyo": 2,
-    "bulunduguKat": "",
-    "katSayisi": "",
-    "binaYasi": "",
+    "bulunduguKat": "10",
+    "katSayisi": "19",
+    "binaYasi": "6-10",
     "isitma": "Doğalgaz Kombi",
     "otopark": "Açık & Kapalı Otopark",
-    "balkon": true,
+    "balkon": false,
     "teras": false,
     "asansor": true,
     "krediyeUygun": true,
@@ -30,7 +30,7 @@
     "tarih": "2026-12-12",
     "danisman": "Serdar Yaşar Şapoğlu",
     "danismanTel": "+905335673720",
-    "aciklama": "",
+    "aciklama": "Bağdat Caddesi’ne, sahile ve parka yakın, iki banyolu 3+1 daire\n\nBağdat Caddesi’nin keyfine, sahil yürüyüşlerine ve parkın yeşiline yakın bir konumda yer alan dairemiz, 95 m² net ve 125 m² brüt alana sahip.\n\nGenç bir binada bulunan 3+1 dairemizde iki banyo günlük yaşama rahatlık katarken, kapalı otopark da park kolaylığı sağlıyor.\n\nDetaylı bilgi almak ve daireyi yerinde görmek için bizimle iletişime geçebilirsiniz.",
     "kapak": "medya/ilanlar/1797085628670_339.jpg",
     "fotograflar": [
       "medya/ilanlar/1797085628670_339.jpg",
@@ -48,7 +48,8 @@
       "medya/ilanlar/1797085628773_584.jpg",
       "medya/ilanlar/1797085628863_112.jpg",
       "medya/ilanlar/1797085628954_496.jpg"
-    ]
+    ],
+    "mutfak": "Kapalı Mutfak"
   },
   {
     "sira": 2,
