@@ -60,7 +60,12 @@
       "medya/ilanlar/1797082560617_485.jpg",
       "medya/ilanlar/1797082560712_888.jpg",
       "medya/ilanlar/1797082560807_491.jpg"
-    ]
+    ],
+    "adres": "Fener Kalamış Caddesi No:67/1B, Fenerbahçe",
+    "konum": {
+      "lat": 40.976926,
+      "lng": 29.04223
+    }
   },
   {
     "sira": 2,
