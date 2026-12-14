@@ -14,10 +14,10 @@
     "oda": "2+1",
     "netM2": 185,
     "brutM2": 230,
-    "banyo": 2,
-    "bulunduguKat": "",
-    "katSayisi": "",
-    "binaYasi": "",
+    "banyo": 3,
+    "bulunduguKat": "4",
+    "katSayisi": "5",
+    "binaYasi": "5",
     "isitma": "Doğalgaz Kombi",
     "otopark": "Açık & Kapalı Otopark",
     "balkon": true,
@@ -30,7 +30,7 @@
     "tarih": "2026-12-14",
     "danisman": "Serdar Yaşar Şapoğlu",
     "danismanTel": "+905335673720",
-    "aciklama": "",
+    "aciklama": "Caddebostan’da yalı parselinde, denize ikinci binada 185 m² daire\n\nCaddebostan sahilinde, butik bir binada yer alan 185 m²’lik bu daire, denize yakınlığı ve keyifli manzarasıyla öne çıkıyor.\n\n2+1 olarak yeniden düzenlenen daire, geniş yaşam alanlarıyla ferah bir kullanım sunuyor. Sahile birkaç adım mesafedeki konumu, Caddebostan’da denizle iç içe bir yaşam arayanlar için güzel bir seçenek.\n\nDetaylı bilgi ve daireyi görmek üzere randevu almak için bizimle iletişime geçebilirsiniz.",
     "kapak": "medya/ilanlar/1797251877750_302.jpg",
     "fotograflar": [
       "medya/ilanlar/1797251877750_302.jpg",
@@ -47,7 +47,8 @@
       "medya/ilanlar/1797251878731_753.jpg",
       "medya/ilanlar/1797251878815_777.jpg",
       "medya/ilanlar/1797251878914_386.jpg"
-    ]
+    ],
+    "kullanimDurumu": "Kiracılı"
   },
   {
     "sira": 2,
