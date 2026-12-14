@@ -31,8 +31,9 @@
     "danisman": "Serdar Yaşar Şapoğlu",
     "danismanTel": "+905335673720",
     "aciklama": "Caddebostan’da yalı parselinde, denize ikinci binada 185 m² daire\n\nCaddebostan sahilinde, butik bir binada yer alan 185 m²’lik bu daire, denize yakınlığı ve keyifli manzarasıyla öne çıkıyor.\n\n2+1 olarak yeniden düzenlenen daire, geniş yaşam alanlarıyla ferah bir kullanım sunuyor. Sahile birkaç adım mesafedeki konumu, Caddebostan’da denizle iç içe bir yaşam arayanlar için güzel bir seçenek.\n\nDetaylı bilgi ve daireyi görmek üzere randevu almak için bizimle iletişime geçebilirsiniz.",
-    "kapak": "medya/ilanlar/1797251877750_302.jpg",
+    "kapak": "medya/ilanlar/1797251878815_777.jpg",
     "fotograflar": [
+      "medya/ilanlar/1797251878815_777.jpg",
       "medya/ilanlar/1797251877750_302.jpg",
       "medya/ilanlar/1797251877840_941.jpg",
       "medya/ilanlar/1797251877945_760.jpg",
@@ -45,9 +46,13 @@
       "medya/ilanlar/1797251878541_124.jpg",
       "medya/ilanlar/1797251878637_846.jpg",
       "medya/ilanlar/1797251878731_753.jpg",
-      "medya/ilanlar/1797251878815_777.jpg",
       "medya/ilanlar/1797251878914_386.jpg"
     ],
+    "adres": "Baycan Çıkmazı Sokağı, Çiftehavuzlar",
+    "konum": {
+      "lat": 40.966891,
+      "lng": 29.055662
+    },
     "kullanimDurumu": "Kiracılı"
   },
   {
