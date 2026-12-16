@@ -20,9 +20,9 @@
     "netM2": 150,
     "brutM2": 182,
     "banyo": 2,
-    "bulunduguKat": "",
-    "katSayisi": "",
-    "binaYasi": "",
+    "bulunduguKat": "9",
+    "katSayisi": "10",
+    "binaYasi": "1",
     "isitma": "Doğalgaz Kombi",
     "otopark": "Açık & Kapalı Otopark",
     "balkon": true,
@@ -63,7 +63,9 @@
       "medya/ilanlar/1797413072893_337.jpg",
       "medya/ilanlar/1797413072983_963.jpg",
       "medya/ilanlar/1797413073076_493.jpg"
-    ]
+    ],
+    "kullanimDurumu": "Boş",
+    "mutfak": "Kapalı Mutfak"
   },
   {
     "sira": 2,
