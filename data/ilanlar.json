@@ -19,10 +19,10 @@
     "oda": "5+2",
     "netM2": 320,
     "brutM2": 380,
-    "banyo": 2,
-    "bulunduguKat": "",
-    "katSayisi": "",
-    "binaYasi": "",
+    "banyo": 3,
+    "bulunduguKat": "12",
+    "katSayisi": "12",
+    "binaYasi": "6-10",
     "isitma": "Doğalgaz Kombi",
     "otopark": "Açık & Kapalı Otopark",
     "balkon": true,
@@ -31,7 +31,7 @@
     "krediyeUygun": true,
     "tapuDurumu": "Kat Mülkiyetli",
     "aidat": null,
-    "denizManzarasi": false,
+    "denizManzarasi": true,
     "tarih": "2026-12-16",
     "danisman": "Serdar Yaşar Şapoğlu",
     "danismanTel": "+905335673720",
@@ -63,7 +63,9 @@
       "medya/ilanlar/1797417003559_170.jpg",
       "medya/ilanlar/1797417003618_121.jpg",
       "medya/ilanlar/1797417003674_823.jpg"
-    ]
+    ],
+    "kullanimDurumu": "Mülk Sahibi",
+    "mutfak": "Kapalı Mutfak"
   },
   {
     "sira": 2,
