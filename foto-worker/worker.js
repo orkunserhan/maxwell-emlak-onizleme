@@ -5,6 +5,9 @@
  *  PUT      /medya/ilanlar/<dosya>   → yönetim panelinden fotoğraf yükler
  *  DELETE   /medya/ilanlar/<dosya>   → yönetim panelinden fotoğraf siler
  *
+ *  POST     /sayac/<ilan>/<tür>      → sitedeki ilan sayacı (görüntülenme, whatsapp, telefon, eposta, paylasim, video)
+ *  GET      /sayac                   → panel için tüm sayaçlar (GitHub anahtarı ister)
+ *
  * Yükleme/silme yetkisi: panelin zaten kullandığı GitHub anahtarı. Worker bu anahtarla
  * GitHub'a sorar; anahtarın depoya yazma izni varsa işlem yapılır. Ayrı bir şifre yok.
  */
@@ -23,7 +26,7 @@ function cors(req, env) {
   return ok
     ? {
         'Access-Control-Allow-Origin': origin,
-        'Access-Control-Allow-Methods': 'GET, HEAD, PUT, DELETE, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, HEAD, PUT, POST, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': 'Authorization, Content-Type',
         'Access-Control-Max-Age': '86400',
         Vary: 'Origin'
@@ -52,6 +55,58 @@ async function yetkiliMi(req, env) {
   return ok;
 }
 
+/* ==================== İlan sayacı ====================
+ * Kişisel veri tutulmaz: yalnızca ilan + tür + gün bazında toplam sayılar. Tek bir Durable Object
+ * (SQLite) içinde artırılır; aynı anda gelen istekler sırayla işlendiği için sayılar kaybolmaz. */
+const SAYAC_TURLER = new Set(['goruntulenme', 'whatsapp', 'telefon', 'eposta', 'paylasim', 'video']);
+const SLUG_RE = /^[a-z0-9-]{3,160}$/;
+const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|pagespeed/i;
+const gunOf = (d = new Date()) => new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 10); // Türkiye günü
+
+export class Sayac {
+  constructor(state) { this.s = state.storage; }
+  async fetch(req) {
+    if (req.method === 'POST') {
+      const { slug, tur } = await req.json();
+      const k1 = `t|${slug}|${tur}`, k2 = `g|${gunOf()}|${slug}|${tur}`;
+      const [a, b] = await Promise.all([this.s.get(k1), this.s.get(k2)]);
+      await this.s.put({ [k1]: (a || 0) + 1, [k2]: (b || 0) + 1 });
+      return new Response('ok');
+    }
+    const out = {};
+    const yaz = (slug, tur, alan, v) => { ((out[slug] ??= {})[tur] ??= { toplam: 0, son7: 0, son30: 0 })[alan] += v; };
+    for (const [k, v] of await this.s.list({ prefix: 't|' })) { const [, slug, tur] = k.split('|'); yaz(slug, tur, 'toplam', v); }
+    const s30 = gunOf(new Date(Date.now() - 29 * 864e5)), s7 = gunOf(new Date(Date.now() - 6 * 864e5)), eski = [];
+    for (const [k, v] of await this.s.list({ prefix: 'g|' })) {
+      const [, gun, slug, tur] = k.split('|');
+      if (gun < s30) { if (gun < gunOf(new Date(Date.now() - 120 * 864e5))) eski.push(k); continue; }
+      yaz(slug, tur, 'son30', v);
+      if (gun >= s7) yaz(slug, tur, 'son7', v);
+    }
+    if (eski.length) await this.s.delete(eski.slice(0, 128));
+    return Response.json({ guncel: new Date().toISOString(), ilanlar: out });
+  }
+}
+
+async function sayacIstegi(req, env, url, ch) {
+  const stub = env.SAYAC.get(env.SAYAC.idFromName('maxwell'));
+  if (req.method === 'GET' && url.pathname === '/sayac') {
+    if (!(await yetkiliMi(req, env))) return new Response('Yetkisiz', { status: 401, headers: ch });
+    const r = await stub.fetch('https://sayac/');
+    return new Response(r.body, { headers: { ...ch, 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  }
+  const m = url.pathname.match(/^\/sayac\/([^/]+)\/([^/]+)$/);
+  if (req.method !== 'POST' || !m) return new Response('Bulunamadı', { status: 404, headers: ch });
+  const slug = decodeURIComponent(m[1]), tur = m[2];
+  const origin = req.headers.get('Origin') || '';
+  const izinli = String(env.IZINLI_KAYNAKLAR || '').split(',').map(s => s.trim());
+  if (!SLUG_RE.test(slug) || !SAYAC_TURLER.has(tur) || !izinli.includes(origin) || BOT_RE.test(req.headers.get('User-Agent') || '')) {
+    return new Response(null, { status: 204, headers: ch });
+  }
+  await stub.fetch('https://sayac/', { method: 'POST', body: JSON.stringify({ slug, tur }) });
+  return new Response(null, { status: 204, headers: ch });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -59,6 +114,7 @@ export default {
     const ch = cors(req, env);
 
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: ch });
+    if (url.pathname === '/sayac' || url.pathname.startsWith('/sayac/')) return sayacIstegi(req, env, url, ch);
     if (url.pathname === '/' ) return new Response('Maxwell Emlak fotoğraf sunucusu', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     if (!KEY_RE.test(key)) return new Response('Bulunamadı', { status: 404, headers: ch });
 

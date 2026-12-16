@@ -10,3 +10,12 @@ bucket_name = "maxwell-foto"
 [vars]
 REPO = "orkunserhan/maxwell-emlak-onizleme"
 IZINLI_KAYNAKLAR = "https://orkunserhan.github.io,https://maxwellemlak.com,https://www.maxwellemlak.com"
+
+# İlan sayacı (görüntülenme / iletişim tıklamaları) — Durable Object (SQLite, ücretsiz katman)
+[[durable_objects.bindings]]
+name = "SAYAC"
+class_name = "Sayac"
+
+[[migrations]]
+tag = "v1-sayac"
+new_sqlite_classes = ["Sayac"]
