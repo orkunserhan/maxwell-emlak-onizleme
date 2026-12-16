@@ -334,6 +334,7 @@
       if (!appInitialized) {
         appInitialized = true;
         await init();
+        await ckGeriYukle();
       }
       return true;
     } catch {
@@ -519,6 +520,7 @@
     $('#dirtyTxt').textContent = `${summary}. "Yayına Al" ile canlı siteyi güncelleyin.`;
     $('#mobDirtyTxt').textContent = summary;
     updateStorageStats();
+    if (!ckGeriYukleniyor) ckPlanla();
   }
 
   function resetDraftChanges() {
@@ -533,6 +535,7 @@
     renderFilterTabs();
     renderList();
     updateStorageStats();
+    ckHemen();
     showToast('Kaydedilmemiş değişiklikler geri alındı.');
   }
   $('#btnResetDraft').addEventListener('click', resetDraftChanges);
@@ -549,6 +552,108 @@
 
   // Her ilana, panelin açıldığı andaki adresi (slug) gizli anahtar olarak eklenir (__k, dosyaya yazılmaz).
   // Yayında bu anahtarla "bu panelde ne değişti" bulunur ve yalnızca o değişiklikler depodaki en güncel listeye işlenir.
+  /* ==================== ÇALIŞMA KOPYASI: yayınlanmamış işler kaybolmasın ====================
+     Safari ve diğer tarayıcılar arka plandaki sekmeyi bellekten atıp yeniden yükleyebilir; başka sekmeye geçip
+     dönünce panel baştan açılır. Bu yüzden yayınlanmamış her değişiklik (ilanlar, yeni fotoğraflar, açık düzenleme
+     formu) bu cihazın tarayıcısında saklanır; panel yeniden açılınca kaldığı yerden otomatik geri yüklenir.
+     Yayına alınınca veya "Geri Al" denince silinir. */
+  const CK_SURE = 7 * 864e5;
+  let ckDb = null;
+  function ckAc() {
+    if (ckDb) return ckDb;
+    ckDb = new Promise((ok, hata) => {
+      const r = indexedDB.open('mx-panel', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => hata(r.error);
+    });
+    ckDb.catch(() => { ckDb = null; });
+    return ckDb;
+  }
+  async function ckIslem(mod, fn) {
+    const db = await ckAc();
+    return new Promise((ok, hata) => {
+      const tx = db.transaction('kv', mod), st = tx.objectStore('kv');
+      const r = fn(st);
+      tx.oncomplete = () => ok(r && r.result);
+      tx.onerror = tx.onabort = () => hata(tx.error);
+    });
+  }
+  const ckAnahtar = () => currentUser ? 'calisma-' + currentUser.uname : '';
+  let ckGeriYukleniyor = false;
+  let ckHazir = false; // geri yükleme bitmeden kayıt yapılmaz (yoksa saklı kopya boş durumla silinirdi)
+  function ckEditorDurumu() {
+    if (!$('#edModal')?.classList.contains('open')) return null;
+    const alanlar = {};
+    $$('#edModal input[id], #edModal select[id], #edModal textarea[id]').forEach(el => {
+      if (el.type === 'file') return;
+      alanlar[el.id] = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value;
+    });
+    return { idx: editingIdx, alanlar, fotolar: [...draftPhotos], durum: draftDurum, slugElle: slugManuallyEdited };
+  }
+  async function ckKaydet() {
+    const k = ckAnahtar(); if (!k || !ckHazir || ckGeriYukleniyor || !INITIAL_SNAPSHOT) return;
+    const editor = ckEditorDurumu();
+    try {
+      if (changeCount === 0 && !editor) { await ckIslem('readwrite', st => st.delete(k)); return; }
+      await ckIslem('readwrite', st => st.put({
+        t: Date.now(), changeCount, editor,
+        listings: temizJSON(LISTINGS), meta: JSON.stringify(MEDIA_META), snap: INITIAL_SNAPSHOT,
+        repo: [...initialRepoMediaFiles],
+        blobs: [...pendingBlobs].map(([rel, b]) => [rel, b.base64, b.bytes])
+      }, k));
+    } catch { /* depolama kapalıysa panel eskisi gibi çalışır */ }
+  }
+  let ckZaman = 0;
+  const ckPlanla = () => { clearTimeout(ckZaman); ckZaman = setTimeout(ckKaydet, 600); };
+  const ckHemen = () => { clearTimeout(ckZaman); ckKaydet(); };
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ckHemen(); });
+  addEventListener('pagehide', ckHemen);
+  ['input', 'change'].forEach(t => document.addEventListener(t, e => { if (e.target.closest?.('#edModal')) ckPlanla(); }, true));
+
+  async function ckGeriYukle() {
+    const k = ckAnahtar(); if (!k) { ckHazir = true; return; }
+    let v;
+    try { v = await ckIslem('readonly', st => st.get(k)); } catch { ckHazir = true; return; }
+    ckHazir = true;
+    if (!v) return;
+    if (Date.now() - v.t > CK_SURE || (!v.changeCount && !v.editor)) { ckKaydet(); return; }
+    ckGeriYukleniyor = true;
+    try {
+      LISTINGS = anahtarla(JSON.parse(v.listings));
+      MEDIA_META = JSON.parse(v.meta);
+      INITIAL_SNAPSHOT = v.snap;
+      initialRepoMediaFiles = new Set(v.repo || []);
+      pendingBlobs.clear();
+      (v.blobs || []).forEach(([rel, base64, bytes]) => pendingBlobs.set(rel, { base64, bytes, dataUrl: `data:${mimeOf(rel)};base64,${base64}` }));
+      changeCount = Math.max(0, (v.changeCount || 0) - 1);
+      if (v.changeCount) markDirty();
+      renderFilterTabs();
+      renderList();
+      updateStorageStats();
+      const e = v.editor;
+      if (e) {
+        const idx = e.idx >= 0 && e.idx < LISTINGS.length ? e.idx : -1;
+        openEditor(idx);
+        for (const [id, val] of Object.entries(e.alanlar || {})) {
+          const el = document.getElementById(id); if (!el) continue;
+          if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!val; else el.value = val;
+        }
+        draftPhotos = [...(e.fotolar || [])];
+        draftDurum = e.durum || draftDurum;
+        slugManuallyEdited = !!e.slugElle;
+        formatPriceHelper(); renderDurumPills(); renderDraftPhotos(); updateSeoPreview();
+        if (typeof konumYardim === 'function') konumYardim();
+        switchEditorTab('basic');
+      }
+      showToast(e ? '✓ Yarım kalan ilan formunuz geri yüklendi; kaldığınız yerden devam edebilirsiniz.' : '✓ Yayına alınmamış değişiklikleriniz geri yüklendi.');
+    } catch {
+      /* bozuk kopya: yok say */
+    } finally {
+      ckGeriYukleniyor = false;
+    }
+  }
+
   const temizJSON = v => JSON.stringify(v, (k, x) => (k === '__k' ? undefined : x));
   const anahtarla = list => { (list || []).forEach(o => { if (o && o.slug) o.__k = o.slug; }); return list; };
 
@@ -610,7 +715,32 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) surumKontrol(); });
   setInterval(() => { if (!document.hidden) surumKontrol(); }, 15 * 60 * 1000);
 
+  /* ==================== İLAN SAYACI (görüntülenme ve iletişim tıklamaları) ==================== */
+  let SAYAC = null;
+  const SAYAC_ETIKET = [['goruntulenme', '👁', 'görüntülenme'], ['whatsapp', '💬', 'WhatsApp'], ['telefon', '📞', 'telefon'], ['eposta', '✉', 'e-posta'], ['paylasim', '↗', 'paylaşım']];
+  function sayacSatiri(o) {
+    if (!SAYAC || !o.slug || o.durum === 'Taslak') return '';
+    const v = SAYAC[o.slug] || {};
+    const parca = SAYAC_ETIKET.filter(([k], i) => i < 2 || v[k]?.toplam).map(([k, ic, ad]) => {
+      const x = v[k] || { toplam: 0, son30: 0 };
+      return `<span title="${ad}: toplam ${x.toplam.toLocaleString('tr-TR')}, son 30 gün ${x.son30.toLocaleString('tr-TR')}">${ic} ${x.toplam.toLocaleString('tr-TR')}</span>`;
+    });
+    return `<p class="item-sayac" title="Sayım ${SAYAC_BASLANGIC} tarihinde başladı">${parca.join('')}</p>`;
+  }
+  const SAYAC_BASLANGIC = '16 Aralık 2026';
+  async function sayacYukle() {
+    const cfg = loadGH();
+    if (!MEDYA_BASE || !cfg.token) return;
+    try {
+      const r = await fetch(`${MEDYA_BASE}sayac`, { headers: { Authorization: `Bearer ${cfg.token}` }, cache: 'no-store' });
+      if (!r.ok) return;
+      SAYAC = (await r.json()).ilanlar || {};
+      renderList();
+    } catch { /* sayaç yoksa panel normal çalışır */ }
+  }
+
   async function init() {
+    sayacYukle();
     // 1. Instant 0ms render from build-time embedded data
     if (SEED && Array.isArray(SEED.listings) && SEED.listings.length) {
       syncBaselineFromState(JSON.parse(JSON.stringify(SEED.listings)), JSON.parse(JSON.stringify(SEED.meta || {})));
@@ -798,6 +928,7 @@
     if (activeSort === 'priceDesc') filtered.sort((a, b) => (b.o.fiyat || 0) - (a.o.fiyat || 0));
     else if (activeSort === 'priceAsc') filtered.sort((a, b) => (a.o.fiyat || 0) - (b.o.fiyat || 0));
     else if (activeSort === 'newest') filtered.sort((a, b) => String(b.o.tarih || '').localeCompare(String(a.o.tarih || '')));
+    else if (activeSort === 'oldest') filtered.sort((a, b) => String(a.o.tarih || '9999').localeCompare(String(b.o.tarih || '9999')));
 
     const cntEl = $('#admCount');
     if (cntEl) cntEl.textContent = `${filtered.length} ilan gösteriliyor`;
@@ -833,6 +964,8 @@
             </div>
             <h3 class="item-t">${esc(o.baslik)}</h3>
             <p class="item-m">${esc(o.semt)}${o.oda ? ' · ' + esc(o.oda) : ''}${o.netM2 ? ' · ' + o.netM2 + ' m²' : ''} · ${esc(o.danisman)}</p>
+            ${o.tarih ? `<p class="item-tarih">İlan tarihi: ${tarihTR(o.tarih, 0)}</p>` : ''}
+            ${sayacSatiri(o)}
             ${omurNotu}
           </div>
         </div>
@@ -1317,6 +1450,7 @@
   }
 
   function renderDraftPhotos() {
+    if (!ckGeriYukleniyor) ckPlanla();
     const box = $('#edPhotos');
     if (!draftPhotos.length) {
       box.innerHTML = '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--grey);font-size:13px">Henüz fotoğraf yok. Yukarıdaki alana sürükleyerek veya dokunarak telefon/bilgisayardan fotoğraf ekleyebilirsiniz.</div>';
@@ -1679,9 +1813,10 @@
     const ac = q('.dsec-aciklama .desc'); if (ac) ac.textContent = o.aciklama || 'Detaylı bilgi ve yer gösterimi için danışmanımızla iletişime geçebilirsiniz.';
     const ozellik = [o.denizManzarasi && 'Deniz manzarası', o.balkon && 'Balkon', o.teras && 'Teras', o.asansor && 'Asansör', o.otopark && o.otopark !== 'Yok' && o.otopark, o.isitma, o.krediyeUygun && 'Krediye uygun'].filter(Boolean);
     const ft = q('.feat'); if (ft) ft.innerHTML = ozellik.map(f => `<div><svg class="i"><use href="#i-check"/></svg><span>${e(f)}</span></div>`).join('');
+    const dtt = q('.dt-tarih time'); if (dtt) dtt.textContent = o.tarih ? tarihTR(o.tarih, 0) : '';
     const tech = q('.tech');
     if (tech) tech.innerHTML = [
-      ['İlan Durumu', o.durum], ['Gayrimenkul Tipi', o.tip], ['İlçe / Semt', `${o.ilce} / ${o.semt}`], ['Oda Planı', o.oda],
+      ['İlan Tarihi', o.tarih ? tarihTR(o.tarih, 0) : ''], ['İlan Durumu', o.durum], ['Gayrimenkul Tipi', o.tip], ['İlçe / Semt', `${o.ilce} / ${o.semt}`], ['Oda Planı', o.oda],
       ['Net Kullanım Alanı', o.netM2 ? `${o.netM2} m²` : ''], ['Brüt Alan', o.brutM2 ? `${o.brutM2} m²` : ''], ['Bulunduğu Kat', o.bulunduguKat], ['Kat Sayısı', o.katSayisi],
       ['Bina Yaşı', o.binaYasi === '0' ? 'Sıfır Bina' : o.binaYasi], ['Banyo Sayısı', o.banyo ? String(o.banyo) : ''], ['Isıtma Sistemi', o.isitma], ['Otopark', o.otopark],
       ['Tapu Durumu', o.tapuDurumu], ['Kullanım Durumu', o.kullanimDurumu], ['Mutfak', o.mutfak], ['Krediye Uygunluk', o.krediyeUygun ? 'Evet' : ''], ['Aidat', o.aidat ? `${Number(o.aidat).toLocaleString('tr-TR')} ₺` : '']
@@ -1813,6 +1948,7 @@
   function closeEditor() {
     $('#edModal').classList.remove('open');
     syncBodyLock();
+    ckPlanla();
   }
   $('#edClose').addEventListener('click', closeEditor);
   $('#edCancel').addEventListener('click', closeEditor);
@@ -2377,6 +2513,7 @@
       pendingBlobs.clear();
       changeCount = 0;
       syncBaselineFromState(LISTINGS, MEDIA_META);
+      ckHemen();
 
       setProgressUI(false, 100, '');
       setPubBusy(false);
@@ -2436,6 +2573,7 @@
       if (!appInitialized) {
         appInitialized = true;
         await init();
+        await ckGeriYukle();
       } else {
         renderFilterTabs();
         renderList();

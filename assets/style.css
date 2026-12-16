@@ -1729,3 +1729,8 @@ em.tag.firsat { font-style: normal; display: inline-flex; vertical-align: middle
 .vid-chip-m.her-ekran svg { width: 18px; height: 18px; fill: currentColor; }
 .vid-chip-m.her-ekran small { margin-left: auto; font-size: 13px; opacity: .7; }
 @media (prefers-reduced-motion: reduce) { .gal-reel img, .reel-play { transition: none; } }
+
+/* İlan tarihi (detay sayfası, başlığın altında) */
+.dt-tarih { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13.5px; color: var(--grey); }
+.dt-tarih .i { width: 15px; height: 15px; }
+.dt-tarih time { color: var(--ink-2); font-weight: 500; }

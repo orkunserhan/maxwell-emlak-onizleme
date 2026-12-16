@@ -48,14 +48,31 @@
     location.reload();
   });
 
+  /* İlan sayacı: kişisel veri tutmadan, ilan başına görüntülenme ve iletişim tıklaması sayılır (panelde görünür) */
+  const ilanSlug = (location.pathname.match(/\/ilan\/([^/]+)/) || [])[1] || '';
+  const sayac = (tur, slug = ilanSlug) => {
+    if (!slug || !window.MEDYA_BASE || /[?&]onizleme=/.test(location.search) || window.self !== window.top) return;
+    try { navigator.sendBeacon(`${window.MEDYA_BASE}sayac/${encodeURIComponent(decodeURIComponent(slug))}/${tur}`); } catch { /* sayaç isteğe bağlı */ }
+  };
+  window.mxSayac = sayac;
+  if (ilanSlug && document.querySelector('.dt-h')) {
+    try {
+      const k = 'mx-gor-' + ilanSlug;
+      if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); sayac('goruntulenme'); }
+    } catch { sayac('goruntulenme'); }
+  }
+
   /* Google Tag Manager olayları: WhatsApp, telefon ve e-posta tıklamaları (GTM'de dönüşüm olarak kullanılabilir) */
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href]'); if (!a || !window.dataLayer) return;
+    const a = e.target.closest('a[href]'); if (!a) return;
     const h = a.getAttribute('href') || '';
-    const tur = /wa\.me|whatsapp/i.test(h) ? 'whatsapp_tiklama' : /^tel:/i.test(h) ? 'telefon_tiklama' : /^mailto:/i.test(h) ? 'eposta_tiklama' : '';
+    // wa.me/?text=… ilanı paylaşmaktır (müşteri iletişimi değil); ayrı sayılır
+    const paylasim = /wa\.me\/\?text=|whatsapp:\/\/send\?text=/i.test(h);
+    const tur = paylasim ? 'paylasim_tiklama' : /wa\.me|whatsapp/i.test(h) ? 'whatsapp_tiklama' : /^tel:/i.test(h) ? 'telefon_tiklama' : /^mailto:/i.test(h) ? 'eposta_tiklama' : '';
     if (!tur) return;
-    const m = location.pathname.match(/\/ilan\/([^/]+)/);
-    window.dataLayer.push({ event: tur, ilan_slug: m ? decodeURIComponent(m[1]) : '', sayfa_yolu: location.pathname });
+    if (ilanSlug) sayac(tur.replace('_tiklama', ''));
+    if (!window.dataLayer) return;
+    window.dataLayer.push({ event: tur, ilan_slug: ilanSlug ? decodeURIComponent(ilanSlug) : '', sayfa_yolu: location.pathname });
   }, true);
 
   /* Haftanın Fırsatı bildirim baloncuğu (ana sayfa ve ilan listesi) */
@@ -301,6 +318,7 @@
     copyBtn.addEventListener('click', async () => {
       const url = copyBtn.dataset.url || location.href;
       const note = $('#copyNote');
+      window.mxSayac?.('paylasim');
       try {
         await navigator.clipboard.writeText(url);
         if (note) note.textContent = 'İlan bağlantısı kopyalandı.';
@@ -441,6 +459,7 @@
         if (F.s === 'm2') return (b.netM2 || b.brutM2 || 0) - (a.netM2 || a.brutM2 || 0);
         // Önerilen: paneldeki sıralama (sürükle-bırak / Öne Çıkar). En yeni: ilan tarihi
         if (F.s === 'tarih') return (b.tarih || '').localeCompare(a.tarih || '') || a.sira - b.sira;
+        if (F.s === 'eski') return (a.tarih || '9999').localeCompare(b.tarih || '9999') || a.sira - b.sira;
         return a.sira - b.sira;
       });
       return r;
@@ -710,4 +729,5 @@
 document.addEventListener('click', e => {
   if (!e.target.closest('[data-reel]')) return;
   try { window.dataLayer && window.dataLayer.push({ event: 'video_tiklama', sayfa_yolu: location.pathname }); } catch {}
+  window.mxSayac?.('video');
 });
