@@ -386,7 +386,13 @@
     }
   });
 
+  // Panel açıkken sayfadan yanlışlıkla çıkılmasın (Mac touchpad'de "geri" kaydırması, logoya tıklama, sürüklenen fotoğrafın
+  // tarayıcıda açılması gibi). Oturum açıkken her ayrılışta tarayıcı onay sorar; sürüm yenilemesi bu sorudan muaftır.
+  let bilerekCikis = false;
+  // Fotoğraf alanların dışına bırakılırsa tarayıcı resmi açıp paneli kapatmasın (alanların kendi işleyicileri önce çalışır)
+  ['dragover', 'drop'].forEach(t => addEventListener(t, e => e.preventDefault()));
   addEventListener('beforeunload', e => {
+    if (currentUser && !bilerekCikis) { e.preventDefault(); e.returnValue = ''; return; }
     if (changeCount > 0) {
       e.preventDefault();
       e.returnValue = '';
@@ -594,6 +600,7 @@
       const yeni = ((await r.text()).match(/yonetim\.js\?v=(\w+)/) || [])[1];
       if (simdiki && yeni && yeni !== simdiki && !changeCount && !sessionStorage.getItem('mx-surum-' + yeni)) {
         sessionStorage.setItem('mx-surum-' + yeni, '1');
+        bilerekCikis = true;
         location.replace(`${location.pathname}?v=${yeni}${location.hash}`);
       }
     } catch { /* çevrimdışı: mevcut sürümle devam */ }
