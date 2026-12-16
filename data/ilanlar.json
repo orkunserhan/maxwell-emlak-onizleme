@@ -20,11 +20,11 @@
     "netM2": 72,
     "brutM2": 90,
     "banyo": 2,
-    "bulunduguKat": "",
-    "katSayisi": "",
-    "binaYasi": "",
+    "bulunduguKat": "9",
+    "katSayisi": "10",
+    "binaYasi": "0",
     "isitma": "Doğalgaz Kombi",
-    "otopark": "Açık & Kapalı Otopark",
+    "otopark": "Kapalı Otopark",
     "balkon": true,
     "teras": false,
     "asansor": true,
@@ -35,7 +35,7 @@
     "tarih": "2026-12-16",
     "danisman": "Serdar Yaşar Şapoğlu",
     "danismanTel": "+905335673720",
-    "aciklama": "",
+    "aciklama": "Erenköy Abdülhalik Renda Sokak’ta sıfır 2+1 daireler\n\nErenköy’de, Abdülhalik Renda Sokak’ta yer alan sıfır binada 9. ve 10. katlarda 2+1 daire seçenekleri bulunuyor.\n\nNet 72 m² kullanım alanına sahip dairelerde kapalı mutfak, balkon ve ebeveyn banyosu var. Güney cephe, yaşam alanlarına gün ışığı ve ferahlık katıyor.\n\nDetaylı bilgi ve yerinde görmek için bizimle iletişime geçebilirsiniz.",
     "kapak": "medya/ilanlar/1797420770754_364.jpg",
     "fotograflar": [
       "medya/ilanlar/1797420770754_364.jpg",
@@ -48,7 +48,9 @@
       "medya/ilanlar/1797420770566_333.jpg",
       "medya/ilanlar/1797420770622_736.jpg",
       "medya/ilanlar/1797420770684_571.jpg"
-    ]
+    ],
+    "kullanimDurumu": "Boş",
+    "mutfak": "Kapalı Mutfak"
   },
   {
     "sira": 2,
