@@ -509,6 +509,8 @@ body:not([data-role="admin"]) .admin-only { display: none !important; }
   .top-r .btn { padding: 0 10px; font-size: 12px; }
   .item-acts button { font-size: 11px; padding: 0 7px; }
 }
+/* Mac touchpad'de yana kaydırma tarayıcıda "geri" sayılıp paneli kapatmasın */
+html, body { overscroll-behavior-x: none; }
 </style>
 </head>
 <body>
@@ -543,7 +545,7 @@ body:not([data-role="admin"]) .admin-only { display: none !important; }
 <div id="appShell">
 <header class="top">
   <div class="top-l">
-    <a href="${BASE}" aria-label="Siteye Dön"><img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak"></a>
+    <a href="${BASE}" target="_blank" rel="noopener" aria-label="Siteyi yeni sekmede aç"><img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak"></a>
     <span class="badge-adm">Portföy Yönetimi</span>
     <span class="build-badge" id="buildBadge"></span>
   </div>
