@@ -15,7 +15,7 @@ const OUT_DIR = outIdx !== -1 && args[outIdx + 1] ? path.resolve(ROOT, args[outI
 const ORIGIN = isProd ? 'https://maxwellemlak.com' : 'https://orkunserhan.github.io';
 const BASE = isProd ? '/' : '/maxwell-emlak-onizleme/';
 const ROBOTS_DEFAULT = isProd ? 'index, follow' : 'noindex, nofollow';
-const ASSET_VER = '20261216a';
+const ASSET_VER = '20261216b';
 
 const ilanlar = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ilanlar.json'), 'utf8'));
 // İlan videoları (Reels): slug → { dosya, kapak, sure (sn), instagram }
@@ -277,6 +277,13 @@ const SVG_SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hid
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c.1.3.6 1 1.3 1.6.9.8 1.6 1 1.9 1.2.2.1.4.1.5-.1l.7-.9c.2-.2.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></symbol>
 </svg>`;
+
+// İlan tarihi (YYYY-AA-GG) → "16 Aralık 2026"
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+function trTarih(t) {
+  const m = String(t || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${+m[3]} ${AYLAR[+m[2] - 1]} ${m[1]}` : '';
+}
 
 function renderCardStatic(o) {
   const th = getThumb(o.kapak);
@@ -859,7 +866,8 @@ function writeOut(relPath, html) {
     <div class="tb-r">
       <select id="sort" aria-label="Sıralama">
         <option value="oner">Önerilen</option>
-        <option value="tarih">En yeni</option>
+        <option value="tarih">En yeni ilanlar</option>
+        <option value="eski">En eski ilanlar</option>
         <option value="asc">Fiyat: düşükten yükseğe</option>
         <option value="desc">Fiyat: yüksekten düşüğe</option>
         <option value="m2">Metrekare: en geniş</option>
@@ -970,6 +978,7 @@ for (const o of ilanlar) {
 
   // Clean technical specs (never show 0 TL aidat or empty fields)
   const techRows = [
+    ['İlan Tarihi', trTarih(o.tarih)],
     ['İlan Durumu', o.durum],
     ['Gayrimenkul Tipi', o.tip],
     ['İlçe / Semt', `${o.ilce} / ${o.semt}`],
@@ -1047,6 +1056,7 @@ for (const o of ilanlar) {
     <div>
       <a class="dt-loc" href="#konum"><svg class="i" style="width:16px;height:16px;color:var(--red)"><use href="#i-pin"/></svg>${esc(K.baslik)}<span class="dt-loc-go">Haritada gör</span></a>
       <h1 class="dt-t${o.baslik.length > 70 ? ' uzun' : ''}">${esc(o.baslik)}</h1>
+      ${o.tarih ? `<p class="dt-tarih"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg>İlan tarihi: <time datetime="${esc(o.tarih)}">${trTarih(o.tarih)}</time></p>` : ''}
     </div>
     <button class="fav" type="button" style="position:static;box-shadow:inset 0 0 0 1px var(--line)" data-s="${esc(o.slug)}" aria-pressed="false" aria-label="Favorilere ekle">
       <svg class="i"><use href="#i-heart"/></svg>
