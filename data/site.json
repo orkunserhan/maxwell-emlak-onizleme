@@ -283,5 +283,6 @@
   ],
   "googleProfil": { "puan": 4.7, "yorumSayisi": 13, "url": "https://maps.google.com/?cid=758191701243499944" },
   "googleTagManager": "GTM-TGQZGSFB",
-  "googleSiteVerification": ""
+  "googleSiteVerification": "",
+  "kurlar": { "USD": 51.2805, "EUR": 54.9839 }
 }
