@@ -319,6 +319,7 @@
     if (chip) {
       chip.textContent = userObj.role === 'admin' ? `🛡️ ${userObj.displayName}` : `👤 ${userObj.displayName}`;
     }
+    ensurePanelHistoryGuard();
   }
 
   async function restoreStoredSession() {
@@ -367,6 +368,18 @@
     document.body.classList.toggle('lock', anyOpen);
   }
 
+  function ensurePanelHistoryGuard() {
+    try {
+      if (!currentUser) return;
+      if (!history.state || (!history.state.mxPanel && !history.state.mxModal)) {
+        history.replaceState({ mxPanel: 'base' }, '');
+        history.pushState({ mxPanel: 'guard' }, '');
+      } else if (history.state.mxPanel === 'base') {
+        history.pushState({ mxPanel: 'guard' }, '');
+      }
+    } catch {}
+  }
+
   function pushModalHistory(name) {
     try {
       if (!history.state || history.state.mxModal !== name) {
@@ -384,7 +397,24 @@
     if ($('#ghModal')?.classList.contains('open')) {
       $('#ghModal').classList.remove('open');
       syncBodyLock();
+      return;
     }
+    if (currentUser) {
+      try { history.pushState({ mxPanel: 'guard' }, ''); } catch {}
+      showToast('Panelden çıkmak için sağ üstteki Çıkış butonunu kullanın.');
+    }
+  });
+
+  addEventListener('pageshow', e => {
+    if (e.persisted && currentUser) {
+      ensurePanelHistoryGuard();
+      surumKontrol();
+    }
+  });
+
+  $('#brandTopLink')?.addEventListener('click', e => {
+    e.preventDefault();
+    scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   // Panel açıkken sayfadan yanlışlıkla çıkılmasın (Mac touchpad'de "geri" kaydırması, logoya tıklama, sürüklenen fotoğrafın
@@ -700,6 +730,7 @@
   // yeni sürüm varsa (kaydedilmemiş değişiklik yokken) sayfa kendini yeni sürümle açar.
   async function surumKontrol() {
     try {
+      if (!/\/yonetim\/?$/.test(location.pathname)) return;
       const simdiki = (document.querySelector('script[src*="yonetim.js"]')?.src.match(/[?&]v=(\w+)/) || [])[1];
       const r = await fetch(`${location.pathname}?surum=${Date.now()}`, { cache: 'no-store' });
       const yeni = ((await r.text()).match(/yonetim\.js\?v=(\w+)/) || [])[1];

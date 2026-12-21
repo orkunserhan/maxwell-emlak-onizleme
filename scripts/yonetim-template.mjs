@@ -521,7 +521,7 @@ html, body { overscroll-behavior-x: none; }
 <div class="login-gate" id="loginGate">
   <form class="login-card" id="mxLoginForm" autocomplete="off">
     <div class="login-brand">
-      <a href="${BASE}" aria-label="Maxwell Emlak Ana Sayfa"><img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak Ofisi"></a>
+      <span class="login-logo" aria-label="Maxwell Emlak Ofisi"><img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak Ofisi"></span>
       <span>Portföy Yönetim Paneli</span>
       <p>Devam etmek için yetkili kullanıcı bilgilerinizi girin.</p>
     </div>
@@ -547,7 +547,7 @@ html, body { overscroll-behavior-x: none; }
 <div id="appShell">
 <header class="top">
   <div class="top-l">
-    <a href="${BASE}" target="_blank" rel="noopener" aria-label="Siteyi yeni sekmede aç"><img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak"></a>
+    <a href="#top" id="brandTopLink" aria-label="Portföy Yönetimi başa dön"><img src="${BASE}maxwell-logo.svg" alt="Maxwell Emlak"></a>
     <span class="badge-adm">Portföy Yönetimi</span>
     <span class="build-badge" id="buildBadge"></span>
   </div>
