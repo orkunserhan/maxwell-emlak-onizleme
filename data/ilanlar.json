@@ -51,7 +51,12 @@
       "medya/ilanlar/1797950137927_896.jpg",
       "medya/ilanlar/1797950137993_731.jpg",
       "medya/ilanlar/1797950138067_649.jpg"
-    ]
+    ],
+    "adres": "Bahariyeli Sokağı, Çiftehavuzlar, Kadıköy",
+    "konum": {
+      "lat": 40.973422,
+      "lng": 29.06858
+    }
   },
   {
     "sira": 2,
