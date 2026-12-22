@@ -304,6 +304,7 @@ select {
 .adr-list li b { font-size: 14px; font-weight: 600; color: var(--ink); }
 .adr-list li small { font-size: 12.5px; color: var(--grey); }
 .adr-list li[aria-selected="true"], .adr-list li:hover { background: #f3f4f5; }
+.oneri { position: relative; }
 .adr-list .adr-bos { cursor: default; color: var(--grey); font-size: 13px; }
 .konum-secici { margin: 4px 0 8px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #eef0f2; }
 /* Broşür paylaşma */
@@ -518,6 +519,9 @@ html, body { overscroll-behavior-x: none; }
 .devir { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px; background: rgba(255,255,255,.97); text-align: center; }
 .devir h2 { font-size: 22px; }
 .devir p { margin: 8px 0 20px; color: var(--grey); }
+/* Seçilebilen alanlar düz yazı kutusundan ayırt edilsin: ok işareti */
+.fg.oneri input[data-oneri], .fg select { -webkit-appearance: none; appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23666' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; }
+.konum-secici { position: relative; z-index: 0; }
 </style>
 </head>
 <body>
@@ -698,10 +702,10 @@ html, body { overscroll-behavior-x: none; }
               <label for="edTip">Gayrimenkul Tipi</label>
               <select id="edTip"><option>Daire</option><option>Dubleks</option><option>İşyeri</option><option>Bina</option></select>
             </div>
-            <div class="fg"><label for="edOda">Oda Sayısı / Oda Planı (örn. 3+1)</label><input type="text" id="edOda" placeholder="3+1"></div>
+            <div class="fg"><label for="edOda">Oda Sayısı / Oda Planı (örn. 3+1)</label><input type="text" id="edOda" autocomplete="off" data-oneri="1+0|1+1|2+1|3+1|3+2|4+1|4+2|5+1|5+2|6+1|6+2|7+1|7+2" placeholder="3+1"></div>
             <div class="fg"><label for="edNet">Net m²</label><input type="number" id="edNet" inputmode="numeric"></div>
             <div class="fg"><label for="edBrut">Brüt m²</label><input type="number" id="edBrut" inputmode="numeric"></div>
-            <div class="fg"><label for="edSemt">Semt / Mahalle</label><input type="text" id="edSemt" list="semtDatalist"></div>
+            <div class="fg"><label for="edSemt">Semt / Mahalle</label><input type="text" id="edSemt" autocomplete="off" data-oneri="${esc(site.semtler.map(s => s.ad).join('|'))}"></div>
             <div class="fg"><label for="edIlce">İlçe</label><input type="text" id="edIlce" value="Kadıköy"></div>
             <div class="fg span3 adr-wrap"><label for="edAdres">Açık adres <span style="font-weight:400;color:var(--grey)">(yazmaya başlayın, öneriden seçin; sitede gösterilir, boş bırakılırsa yalnızca semt görünür)</span></label>
               <input type="text" id="edAdres" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="adrList" aria-autocomplete="list" placeholder="Örn: Bağdat Caddesi 350  veya  Fırın Sokak Erenköy">
@@ -737,9 +741,9 @@ html, body { overscroll-behavior-x: none; }
           <div class="fgrid">
             <div class="fg"><label for="edKat">Bulunduğu Kat</label><input type="text" id="edKat" placeholder="Örn: 4"></div>
             <div class="fg"><label for="edKatSayisi">Toplam Kat Sayısı</label><input type="text" id="edKatSayisi" placeholder="Örn: 10"></div>
-            <div class="fg"><label for="edYas">Bina Yaşı</label><input type="text" id="edYas" placeholder="0, 1-5, 6-10..."></div>
+            <div class="fg"><label for="edYas">Bina Yaşı</label><input type="text" id="edYas" autocomplete="off" data-oneri="0|1-5|6-10|11-15|16-20|21-25|26-30|31 ve üstü" placeholder="Seçin veya yazın"></div>
             <div class="fg"><label for="edBanyo">Banyo Sayısı</label><input type="number" id="edBanyo" inputmode="numeric"></div>
-            <div class="fg"><label for="edIsitma">Isıtma Sistemi</label><input type="text" id="edIsitma" placeholder="Doğalgaz Kombi, Yerden Isıtma..."></div>
+            <div class="fg"><label for="edIsitma">Isıtma Sistemi</label><select id="edIsitma"><option value="">Belirtilmemiş</option><option>Doğalgaz Kombi</option><option>Merkezi Sistem</option><option>Merkezi Pay Ölçer</option><option>Yerden Isıtma</option><option>Doğalgaz Sobası</option><option>Kat Kaloriferi</option><option>Klima</option><option>VRV</option><option>Fancoil</option><option>Isı Pompası</option><option>Elektrikli Radyatör</option><option>Soba</option><option>Yok</option></select></div>
             <div class="fg"><label for="edOtopark">Otopark</label><select id="edOtopark"><option value="">Belirtilmemiş</option><option>Açık Otopark</option><option>Kapalı Otopark</option><option>Açık &amp; Kapalı Otopark</option><option>Yok</option></select></div>
             <div class="fg"><label for="edAidat">Aidat (₺, boş bırakılabilir)</label><input type="text" id="edAidat" inputmode="numeric" autocomplete="off" placeholder="3.500"></div>
             <div class="fg"><label for="edTapu">Tapu Durumu</label><select id="edTapu"><option value="">Belirtilmemiş</option><option>Kat Mülkiyetli</option><option>Kat İrtifaklı</option><option>Hisseli Tapu</option><option>Müstakil Tapulu</option><option>Arsa Tapulu</option><option>Kooperatif Hisseli Tapu</option><option>İntifa Hakkı Tesisli</option><option>Yurt Dışı Tapulu</option><option>Tapu Kaydı Yok</option></select></div>
@@ -924,9 +928,6 @@ html, body { overscroll-behavior-x: none; }
   <div class="zoom-body" id="zoomBody"><img id="zoomImg" src="" alt=""></div>
 </div>
 
-<datalist id="semtDatalist">
-  ${site.semtler.map(s => `<option value="${esc(s.ad)}"></option>`).join('')}
-</datalist>
 </div><!-- /#appShell -->
 
 <div class="toast" id="toast"></div>
