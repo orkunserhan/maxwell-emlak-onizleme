@@ -47,14 +47,57 @@
   ['#edFiyat', '#edAidat'].forEach(sel => $(sel)?.addEventListener('input', e => rakamBicimle(e.target)));
 
   // Seçmeli alanlar: eski kayıtlardaki farklı yazımları listedeki seçeneğe eşler; listede olmayan değer kaybolmasın diye eklenir
-  const SECIM_ESLE = { 'açık ve kapalı otopark': 'Açık & Kapalı Otopark', 'açık ve kapalı': 'Açık & Kapalı Otopark', 'otopark yok': 'Yok' };
+  const SECIM_ESLE = { 'açık ve kapalı otopark': 'Açık & Kapalı Otopark', 'açık ve kapalı': 'Açık & Kapalı Otopark', 'otopark yok': 'Yok',
+    'merkezi sistem': 'Merkezi Sistem', 'merkezi': 'Merkezi Sistem', 'merkezi (pay ölçer)': 'Merkezi Pay Ölçer', 'kombi': 'Doğalgaz Kombi', 'doğalgaz (kombi)': 'Doğalgaz Kombi' };
   function secimAyarla(sel, deger) {
     const el = $(sel); if (!el) return;
     let v = String(deger ?? '').trim();
     v = SECIM_ESLE[v.toLocaleLowerCase('tr')] || v;
+    if (el.tagName !== 'SELECT') { el.value = v; return; }
     if (v && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
     el.value = v;
   }
+
+  // Hem seçilebilen hem yazılabilen alanlar (Semt, Oda, Bina Yaşı): tıklayınca tüm seçenekler açılır, yazdıkça süzülür.
+  // Tarayıcının <datalist>'i kullanılmaz: dolu alanda yalnızca eşleşeni gösterdiği için seçenekler görünmüyordu.
+  $$('input[data-oneri]').forEach(inp => {
+    const hepsi = inp.dataset.oneri.split('|'), kutu = inp.parentElement, ul = document.createElement('ul');
+    let sec = -1;
+    kutu.classList.add('oneri');
+    ul.className = 'adr-list'; ul.id = inp.id + 'Liste'; ul.hidden = true;
+    ul.setAttribute('role', 'listbox');
+    kutu.append(ul);
+    inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-controls', ul.id); inp.setAttribute('aria-expanded', 'false');
+    const kapat = () => { ul.hidden = true; sec = -1; inp.setAttribute('aria-expanded', 'false'); };
+    const ciz = suz => {
+      const k = suz ? inp.value.trim().toLocaleLowerCase('tr') : '';
+      const l = hepsi.filter(x => x.toLocaleLowerCase('tr').includes(k));
+      if (!l.length) return kapat();
+      ul.innerHTML = l.map(x => `<li role="option" aria-selected="${!suz && x === inp.value.trim()}"><b>${esc(x)}</b></li>`).join('');
+      ul.hidden = false; sec = -1; inp.setAttribute('aria-expanded', 'true');
+      if (!suz) ul.scrollIntoView({ block: 'nearest' }); // liste pencerenin altında kesilmesin
+    };
+    const uygula = li => {
+      inp.value = li.textContent; kapat();
+      ['input', 'change'].forEach(t => inp.dispatchEvent(new Event(t, { bubbles: true })));
+      kapat();
+    };
+    inp.addEventListener('click', () => { if (ul.hidden) ciz(false); else kapat(); });
+    inp.addEventListener('input', e => { if (e.isTrusted) ciz(true); });
+    inp.addEventListener('blur', kapat);
+    ul.addEventListener('mousedown', e => e.preventDefault()); // seçim tamamlanmadan alan odağını kaybetmesin
+    ul.addEventListener('click', e => { const li = e.target.closest('li'); if (li) uygula(li); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !ul.hidden) { e.preventDefault(); e.stopPropagation(); return kapat(); }
+      if (e.key === 'Enter' && sec >= 0) { e.preventDefault(); return uygula(ul.children[sec]); }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      if (ul.hidden) ciz(false);
+      sec = (sec + (e.key === 'ArrowDown' ? 1 : -1) + ul.children.length) % ul.children.length;
+      [...ul.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === sec)));
+      ul.children[sec].scrollIntoView({ block: 'nearest' });
+    });
+  });
 
   // Harita konumu: Google Haritalar bağlantısından veya "enlem, boylam" yazısından koordinat çıkarır
   function parseKonum(v) {
@@ -734,7 +777,7 @@
         openEditor(idx);
         for (const [id, val] of Object.entries(e.alanlar || {})) {
           const el = document.getElementById(id); if (!el) continue;
-          if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!val; else el.value = val;
+          if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!val; else if (el.tagName === 'SELECT') secimAyarla('#' + id, val); else el.value = val;
         }
         draftPhotos = [...(e.fotolar || [])];
         draftDurum = e.durum || draftDurum;
@@ -2010,7 +2053,7 @@
     $('#edIlce').value = o.ilce || 'Kadıköy';
     if ($('#edAdres')) $('#edAdres').value = o.adres || '';
     if ($('#edKonum')) { $('#edKonum').value = o.konum ? `${o.konum.lat}, ${o.konum.lng}` : ''; konumYardim(); }
-    $('#edTip').value = o.tip || 'Daire';
+    secimAyarla('#edTip', o.tip || 'Daire');
     $('#edOda').value = o.oda || '';
     $('#edNet').value = o.netM2 ?? '';
     $('#edBrut').value = o.brutM2 ?? '';
@@ -2018,11 +2061,11 @@
     $('#edKatSayisi').value = o.katSayisi || '';
     $('#edYas').value = o.binaYasi ?? '';
     $('#edBanyo').value = o.banyo ?? '';
-    $('#edIsitma').value = o.isitma || '';
+    secimAyarla('#edIsitma', o.isitma);
     secimAyarla('#edOtopark', o.otopark);
     secimAyarla('#edKullanim', o.kullanimDurumu);
     secimAyarla('#edMutfak', o.mutfak);
-    $('#edDanisman').value = o.danisman || 'Serdar Yaşar Şapoğlu';
+    secimAyarla('#edDanisman', o.danisman || 'Serdar Yaşar Şapoğlu');
     $('#edAidat').value = rakamYaz(o.aidat);
     secimAyarla('#edTapu', o.tapuDurumu);
     $('#edDeniz').checked = !!o.denizManzarasi;
