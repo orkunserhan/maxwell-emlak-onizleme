@@ -11,6 +11,11 @@
     "paraBirimi": "TRY",
     "ilce": "Kadıköy",
     "semt": "Caddebostan",
+    "adres": "Alageyik Sokağı, Selamiçeşme, Kadıköy",
+    "konum": {
+      "lat": 40.975668,
+      "lng": 29.048735
+    },
     "oda": "3+1",
     "netM2": 135,
     "brutM2": 100,
