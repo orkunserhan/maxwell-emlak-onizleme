@@ -320,7 +320,8 @@
       chip.textContent = userObj.role === 'admin' ? `🛡️ ${userObj.displayName}` : `👤 ${userObj.displayName}`;
     }
     ensurePanelHistoryGuard();
-    panelAcikIsareti(true);
+    panelGoruldu();
+    izYaz('açıldı');
   }
 
   async function restoreStoredSession() {
@@ -333,10 +334,10 @@
       const privKey = await crypto.subtle.importKey('pkcs8', b64ToBytes(parsed.privB64), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
       applyAuthenticatedUI({ uname: parsed.uname, role: u.role, displayName: u.displayName, privKey });
       await tryUnlockCloudVault();
+      await panelKilidiAl();
       if (!appInitialized) {
         appInitialized = true;
         await init();
-        await ckGeriYukle();
       }
       return true;
     } catch {
@@ -427,29 +428,66 @@
   // Panel açıkken sayfadan yanlışlıkla çıkılmasın (Mac touchpad'de "geri" kaydırması, logoya tıklama, sürüklenen fotoğrafın
   // tarayıcıda açılması gibi). Oturum açıkken her ayrılışta tarayıcı onay sorar; sürüm yenilemesi bu sorudan muaftır.
   let bilerekCikis = false;
-  // Panel bu tarayıcıda açıkken site sekmeleri "panel şu sekmede" notu gösterir (assets/app.js). Safari'de sabitlenen
-  // sekmede başlık yazmaz; kullanıcı panel yerine "Maxwell Emlak" yazan site sekmesine dönüp panelden atıldığını sanıyordu.
-  function panelAcikIsareti(acik) {
+  /* ==================== PANEL SEKMESİ ====================
+     Safari paneli gösteren sekmeyi kullanıcı istemeden sitenin ana sayfasına döndürebiliyor (sabitlenmiş sekme hep
+     sabitlendiği adresi açar, "geri" kaydırması, sekmenin yeniden yüklenmesi). Panel açık olduğunu 'mx-panel' kilidiyle
+     belli eder; site sayfası (assets/app.js) kilit yoksa paneli geri açar, varsa "Panele dön" düğmesi gösterir.
+     Panel ikinci bir sekmede açılırsa eski sekme işini kaydedip bırakır, yeni sekme kaldığı yerden sürdürür. */
+  const panelKanali = 'BroadcastChannel' in window ? new BroadcastChannel('mx-panel') : null;
+  let kilitBirak = null, devredildi = false, yayinda = false;
+  function izYaz(olay) {
     try {
-      if (acik && currentUser) localStorage.setItem('mx-panel-acik', String(Date.now()));
-      else localStorage.removeItem('mx-panel-acik');
+      const l = JSON.parse(localStorage.getItem('mx-iz') || '[]');
+      l.push([new Date().toISOString().slice(0, 19), 'panel', olay, performance.getEntriesByType('navigation')[0]?.type || '', document.visibilityState, history.length].join(' | '));
+      localStorage.setItem('mx-iz', JSON.stringify(l.slice(-60)));
     } catch { /* depolama kapalı */ }
   }
-  let sayfaKapaniyor = false; // kapanışta visibilitychange, pagehide'dan sonra da gelir
-  document.addEventListener('visibilitychange', () => { if (!sayfaKapaniyor && currentUser) panelAcikIsareti(true); });
-  addEventListener('pageshow', () => { sayfaKapaniyor = false; if (currentUser) panelAcikIsareti(true); });
-  addEventListener('pagehide', () => {
-    sayfaKapaniyor = true;
-    if (!currentUser) return;
-    panelAcikIsareti(false);
-    // "Geri" hareketi bu sekmeyi siteye düşürürse site sayfası paneli geri açar (assets/app.js); açık form da geri yüklenir
-    try { sessionStorage.setItem('mx-panelden', String(Date.now())); } catch { /* depolama kapalı */ }
+  function panelGoruldu() {
+    if (!currentUser || devredildi) return;
+    try { localStorage.setItem('mx-panel-son', String(Date.now())); sessionStorage.setItem('mx-panelden', '1'); } catch { /* depolama kapalı */ }
+  }
+  function panelBirakildi() {
+    kilitBirak?.(); kilitBirak = null;
+    try { localStorage.removeItem('mx-panel-son'); sessionStorage.removeItem('mx-panelden'); } catch { /* depolama kapalı */ }
+  }
+  async function panelKilidiAl() {
+    if (!navigator.locks || kilitBirak) return;
+    await new Promise(ok => {
+      let t = setTimeout(ok, 2500);
+      const mesgul = e => { if (e.data === 'mesgul') { clearTimeout(t); t = setTimeout(ok, 90000); showToast('Diğer sekmedeki yayının bitmesi bekleniyor...'); } };
+      panelKanali?.addEventListener('message', mesgul);
+      navigator.locks.request('mx-panel', () => {
+        clearTimeout(t); panelKanali?.removeEventListener('message', mesgul); ok();
+        return new Promise(r => { kilitBirak = r; });
+      }).catch(ok);
+      panelKanali?.postMessage('devral');
+    });
+  }
+  panelKanali?.addEventListener('message', async e => {
+    if (e.data !== 'devral' || !kilitBirak || devredildi) return;
+    if (yayinda) panelKanali.postMessage('mesgul');
+    while (yayinda) await new Promise(r => setTimeout(r, 300));
+    if (!kilitBirak || devredildi) return;
+    clearTimeout(ckZaman);
+    await ckKaydet();
+    devredildi = true; ckHazir = false; bilerekCikis = true;
+    izYaz('devredildi');
+    const d = document.createElement('div');
+    d.className = 'devir';
+    d.innerHTML = '<div><h2>Panel başka bir sekmede açıldı</h2><p>Yaptığınız işler o sekmeye taşındı.</p><button type="button" class="btn btn-red">Burada devam et</button></div>';
+    d.querySelector('button').addEventListener('click', () => location.reload());
+    document.body.append(d);
+    kilitBirak(); kilitBirak = null;
   });
+  document.addEventListener('visibilitychange', panelGoruldu);
+  setInterval(panelGoruldu, 60000);
+  addEventListener('pagehide', () => { panelGoruldu(); if (currentUser) izYaz('sekme ayrıldı'); });
+  addEventListener('pageshow', e => { if (e.persisted && currentUser) { bilerekCikis = true; location.reload(); } });
   // Fotoğraf alanların dışına bırakılırsa tarayıcı resmi açıp paneli kapatmasın (alanların kendi işleyicileri önce çalışır)
   ['dragover', 'drop'].forEach(t => addEventListener(t, e => e.preventDefault()));
   addEventListener('beforeunload', e => {
     if (currentUser && !bilerekCikis) { e.preventDefault(); e.returnValue = ''; return; }
-    if (changeCount > 0) {
+    if (changeCount > 0 && !bilerekCikis) {
       e.preventDefault();
       e.returnValue = '';
     }
@@ -647,6 +685,7 @@
     return { idx: editingIdx, alanlar, fotolar: [...draftPhotos], durum: draftDurum, slugElle: slugManuallyEdited };
   }
   async function ckKaydet() {
+    if (ckKapali) return;
     const k = ckAnahtar(); if (!k || !ckHazir || ckGeriYukleniyor || !INITIAL_SNAPSHOT) return;
     const editor = ckEditorDurumu();
     try {
@@ -660,10 +699,13 @@
     } catch { /* depolama kapalıysa panel eskisi gibi çalışır */ }
   }
   let ckZaman = 0;
-  const ckPlanla = () => { clearTimeout(ckZaman); ckZaman = setTimeout(ckKaydet, 600); };
+  const ckPlanla = () => { clearTimeout(ckZaman); ckZaman = setTimeout(ckKaydet, 250); };
   const ckHemen = () => { clearTimeout(ckZaman); ckKaydet(); };
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ckHemen(); });
-  addEventListener('pagehide', ckHemen);
+  // Sayfa kapanırken yazma başlatılmaz: WebKit'te yarım kalan işlem depoyu kilitliyor ve yeniden açılan panel formu
+  // geri yükleyemiyordu. Kayıt zaten her değişiklikten hemen sonra yapılır; burada yalnızca bağlantı kapatılır.
+  let ckKapali = false;
+  addEventListener('pagehide', () => { ckKapali = true; clearTimeout(ckZaman); ckDb?.then(d => d.close()).catch(() => {}); });
   ['input', 'change'].forEach(t => document.addEventListener(t, e => { if (e.target.closest?.('#edModal')) ckPlanla(); }, true));
 
   async function ckGeriYukle() {
@@ -671,7 +713,7 @@
     let v;
     try { v = await ckIslem('readonly', st => st.get(k)); } catch { ckHazir = true; return; }
     ckHazir = true;
-    if (!v) return;
+    if (!v || changeCount || $('#edModal')?.classList.contains('open')) return; // geç geldiyse kullanıcının yeni işini ezme
     if (Date.now() - v.t > CK_SURE || (!v.changeCount && !v.editor)) { ckKaydet(); return; }
     ckGeriYukleniyor = true;
     try {
@@ -702,6 +744,7 @@
         switchEditorTab('basic');
       }
       showToast(e ? '✓ Yarım kalan ilan formunuz geri yüklendi; kaldığınız yerden devam edebilirsiniz.' : '✓ Yayına alınmamış değişiklikleriniz geri yüklendi.');
+      return true;
     } catch {
       /* bozuk kopya: yok say */
     } finally {
@@ -754,6 +797,7 @@
   // Panel sayfası tarayıcı önbelleğinde eski sürümle kalmasın: açılışta sunucudaki sürüme bakılır,
   // yeni sürüm varsa (kaydedilmemiş değişiklik yokken) sayfa kendini yeni sürümle açar.
   async function surumKontrol() {
+    if (devredildi || yayinda) return;
     try {
       if (!/\/yonetim\/?$/.test(location.pathname)) return;
       const simdiki = (document.querySelector('script[src*="yonetim.js"]')?.src.match(/[?&]v=(\w+)/) || [])[1];
@@ -801,6 +845,8 @@
     if (SEED && Array.isArray(SEED.listings) && SEED.listings.length) {
       syncBaselineFromState(JSON.parse(JSON.stringify(SEED.listings)), JSON.parse(JSON.stringify(SEED.meta || {})));
     }
+    // Saklı çalışma kopyası varsa ağ beklenmeden hemen geri yüklenir (yayında depodaki güncel veriyle birleştirilir)
+    if (await Promise.race([ckGeriYukle(), new Promise(r => setTimeout(r, 4000))])) return;
     // 2. Background refresh (reads direct from GitHub API if token configured so CDN lag never shows stale data)
     try {
       const cfg = loadGH();
@@ -2225,6 +2271,11 @@
   });
   $('#btnExportTop').addEventListener('click', exportJSON);
   $('#btnExportModal').addEventListener('click', exportJSON);
+  $('#btnIz')?.addEventListener('click', async () => {
+    const metin = [navigator.userAgent, ...JSON.parse(localStorage.getItem('mx-iz') || '[]')].join('\n');
+    try { await navigator.clipboard.writeText(metin); showToast('✓ Sorun kaydı kopyalandı; WhatsApp mesajına yapıştırabilirsiniz.'); }
+    catch { prompt('Kaydı kopyalayın:', metin); }
+  });
 
   function updateVaultStatusUI() {
     const el = $('#vaultStatus');
@@ -2395,6 +2446,11 @@
   }
 
   async function publishToGitHub() {
+    if (yayinda || devredildi) return;
+    yayinda = true;
+    try { return await yayinaGonder(); } finally { yayinda = false; }
+  }
+  async function yayinaGonder() {
     if (!currentUser) return;
     let cfg = loadGH();
     if (!cfg.token) {
@@ -2626,10 +2682,10 @@
       $('#mxPin').value = '';
       applyAuthenticatedUI({ uname, role: unlocked.role, displayName: unlocked.displayName, privKey: unlocked.privKey });
       await tryUnlockCloudVault();
+      await panelKilidiAl();
       if (!appInitialized) {
         appInitialized = true;
         await init();
-        await ckGeriYukle();
       } else {
         renderFilterTabs();
         renderList();
@@ -2655,7 +2711,7 @@
     sessionStorage.removeItem(AUTH_STORAGE_KEY);
     localStorage.removeItem(AUTH_STORAGE_KEY);
     currentUser = null;
-    panelAcikIsareti(false);
+    panelBirakildi();
     unlockedVaultCfg = null;
     document.body.classList.remove('authed', 'lock');
     delete document.body.dataset.role;

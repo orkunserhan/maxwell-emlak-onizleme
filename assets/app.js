@@ -48,41 +48,57 @@
     location.reload();
   });
 
-  /* Panel kullanıcısı "geri" hareketiyle (Mac'te iki parmak kaydırma) panelden bu sayfaya düştüyse paneli geri aç.
-     Yalnızca panelden hemen sonraki geri/ileri geçişinde çalışır; bağlantı veya adres yazarak gelişte çalışmaz. */
-  addEventListener('pageshow', e => {
-    try {
-      const t = Number(sessionStorage.getItem('mx-panelden') || 0);
-      if (!t) return;
-      sessionStorage.removeItem('mx-panelden');
-      const geri = e.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-      if (geri && Date.now() - t < 15000) location.href = `${window.SITE_BASE || '/'}yonetim/`;
-    } catch { /* depolama kapalı */ }
-  });
-
-  /* Yönetim paneli bu tarayıcıda açıksa hangi sekmede olduğunu hatırlatır; ziyaretçiler görmez (işareti panel yazar) */
-  let panelNotu = null;
-  const panelNotuGuncelle = () => {
-    let goster = false;
-    try {
-      goster = Date.now() - Number(localStorage.getItem('mx-panel-acik') || 0) < 12 * 36e5
-        && !sessionStorage.getItem('mx-panel-notu-kapali') && window.self === window.top;
-    } catch { /* depolama kapalı */ }
-    if (!goster) { panelNotu?.remove(); panelNotu = null; return; }
-    if (panelNotu) return;
-    panelNotu = document.createElement('div');
-    panelNotu.className = 'panel-notu';
-    panelNotu.setAttribute('role', 'status');
-    panelNotu.innerHTML = '<b aria-hidden="true">P</b><p><strong>Burası web sitesi. Yönetim paneliniz hâlâ açık.</strong> Dönmek için kırmızı P simgeli sekmeye tıklayın; Safari\'de sabitlenmişse en soldadır.</p><button type="button" aria-label="Bu notu kapat">×</button>';
-    panelNotu.querySelector('button').addEventListener('click', () => {
-      try { sessionStorage.setItem('mx-panel-notu-kapali', '1'); } catch { /* depolama kapalı */ }
-      panelNotuGuncelle();
+  /* Yönetim paneli kullanıcısının sekmesi istemeden siteye düşerse paneli geri açar; panel başka sekmedeyse "Panele dön"
+     düğmesi gösterir. İşareti yalnızca panele giriş yapılmış tarayıcı taşır; ziyaretçide hiçbir şey çalışmaz. */
+  const panelSon = () => { try { return Number(localStorage.getItem('mx-panel-son') || 0); } catch { return 0; } };
+  if (window.self === window.top) {
+    const kok = window.SITE_BASE || '/';
+    const panelAcik = async () => {
+      try { return (await navigator.locks.query()).held.some(l => l.name === 'mx-panel'); } catch { return false; }
+    };
+    const iz = olay => {
+      try {
+        const l = JSON.parse(localStorage.getItem('mx-iz') || '[]');
+        l.push([new Date().toISOString().slice(0, 19), 'site ' + location.pathname, olay, tur(), document.referrer ? 'yönlendiren var' : 'yönlendiren yok', history.length].join(' | '));
+        localStorage.setItem('mx-iz', JSON.stringify(l.slice(-60)));
+      } catch { /* depolama kapalı */ }
+    };
+    const tur = () => performance.getEntriesByType('navigation')[0]?.type || '';
+    let not = null, kapatildi = false;
+    const notGoster = async () => {
+      const yas = Date.now() - panelSon();
+      const goster = !kapatildi && panelSon() && (yas < 30 * 6e4 || (yas < 12 * 36e5 && await panelAcik()));
+      if (!goster) { not?.remove(); not = null; return; }
+      if (not) return;
+      not = document.createElement('div');
+      not.className = 'panel-notu';
+      not.setAttribute('role', 'status');
+      not.innerHTML = `<p><strong>Burası web sitesi.</strong> Yaptığınız işler panelde duruyor.</p><a href="${kok}yonetim/">Panele dön</a><button type="button" aria-label="Bu notu kapat">×</button>`;
+      not.querySelector('button').addEventListener('click', () => { kapatildi = true; notGoster(); });
+      document.body.append(not);
+    };
+    const gelis = async persisted => {
+      if (!panelSon()) return;
+      const geri = persisted || tur() !== 'navigate';
+      let ayniSekme = false;
+      try { ayniSekme = !!sessionStorage.getItem('mx-panelden'); } catch { /* depolama kapalı */ }
+      const baglanti = !geri && document.referrer.startsWith(location.origin);
+      if (baglanti) { try { sessionStorage.removeItem('mx-panelden'); } catch { /* depolama kapalı */ } iz('bağlantıyla geldi'); return notGoster(); }
+      const ana = location.pathname === kok;
+      const dondur = (ana && (ayniSekme || Date.now() - panelSon() < 30 * 6e4)) || (ayniSekme && geri);
+      if (dondur && await panelAcik()) await new Promise(r => setTimeout(r, 500)); // eski sayfa henüz kapanıyor olabilir
+      if (dondur && !(await panelAcik())) { iz('panele geri döndürüldü'); location.replace(`${kok}yonetim/`); return; }
+      try { sessionStorage.removeItem('mx-panelden'); } catch { /* depolama kapalı */ }
+      iz('sitede kaldı');
+      notGoster();
+    };
+    // Arka planda yüklenen sekme, kullanıcı ona geçene kadar bekler
+    addEventListener('pageshow', e => {
+      if (document.visibilityState === 'visible') return gelis(e.persisted);
+      document.addEventListener('visibilitychange', () => gelis(e.persisted), { once: true });
     });
-    document.body.append(panelNotu);
-  };
-  panelNotuGuncelle();
-  addEventListener('storage', e => { if (e.key === 'mx-panel-acik') panelNotuGuncelle(); });
-  document.addEventListener('visibilitychange', panelNotuGuncelle);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') notGoster(); });
+  }
 
   /* İlan sayacı: kişisel veri tutmadan, ilan başına görüntülenme ve iletişim tıklaması sayılır (panelde görünür) */
   const ilanSlug = (location.pathname.match(/\/ilan\/([^/]+)/) || [])[1] || '';
