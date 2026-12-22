@@ -515,6 +515,9 @@ body:not([data-role="admin"]) .admin-only { display: none !important; }
 }
 /* Mac touchpad'de yana kaydırma tarayıcıda "geri" sayılıp paneli kapatmasın */
 html, body { overscroll-behavior-x: none; }
+.devir { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px; background: rgba(255,255,255,.97); text-align: center; }
+.devir h2 { font-size: 22px; }
+.devir p { margin: 8px 0 20px; color: var(--grey); }
 </style>
 </head>
 <body>
@@ -847,6 +850,7 @@ html, body { overscroll-behavior-x: none; }
         <p class="hint">Yedek dosyası tüm ilanları, sıralamayı ve fotoğraf bilgilerini içerir. Düzenli yedek alıp bilgisayarınızda saklayın. Geri yüklediğinizde liste yedekteki hâline döner; "Yayına Al"a basana kadar sitede hiçbir şey değişmez.</p>
         <div class="maint-acts">
           <button type="button" class="btn btn-line" id="btnExportModal">⬇ Portföy Yedeği İndir</button>
+          <button type="button" class="btn btn-line" id="btnIz">Sorun kaydını kopyala</button>
           <button type="button" class="btn btn-line" id="btnImportBackup">⬆ Yedekten Geri Yükle</button>
           <input type="file" id="importBackupInput" accept=".json,application/json" hidden>
         </div>
