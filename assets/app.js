@@ -48,6 +48,42 @@
     location.reload();
   });
 
+  /* Panel kullanıcısı "geri" hareketiyle (Mac'te iki parmak kaydırma) panelden bu sayfaya düştüyse paneli geri aç.
+     Yalnızca panelden hemen sonraki geri/ileri geçişinde çalışır; bağlantı veya adres yazarak gelişte çalışmaz. */
+  addEventListener('pageshow', e => {
+    try {
+      const t = Number(sessionStorage.getItem('mx-panelden') || 0);
+      if (!t) return;
+      sessionStorage.removeItem('mx-panelden');
+      const geri = e.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+      if (geri && Date.now() - t < 15000) location.href = `${window.SITE_BASE || '/'}yonetim/`;
+    } catch { /* depolama kapalı */ }
+  });
+
+  /* Yönetim paneli bu tarayıcıda açıksa hangi sekmede olduğunu hatırlatır; ziyaretçiler görmez (işareti panel yazar) */
+  let panelNotu = null;
+  const panelNotuGuncelle = () => {
+    let goster = false;
+    try {
+      goster = Date.now() - Number(localStorage.getItem('mx-panel-acik') || 0) < 12 * 36e5
+        && !sessionStorage.getItem('mx-panel-notu-kapali') && window.self === window.top;
+    } catch { /* depolama kapalı */ }
+    if (!goster) { panelNotu?.remove(); panelNotu = null; return; }
+    if (panelNotu) return;
+    panelNotu = document.createElement('div');
+    panelNotu.className = 'panel-notu';
+    panelNotu.setAttribute('role', 'status');
+    panelNotu.innerHTML = '<b aria-hidden="true">P</b><p><strong>Burası web sitesi. Yönetim paneliniz hâlâ açık.</strong> Dönmek için kırmızı P simgeli sekmeye tıklayın; Safari\'de sabitlenmişse en soldadır.</p><button type="button" aria-label="Bu notu kapat">×</button>';
+    panelNotu.querySelector('button').addEventListener('click', () => {
+      try { sessionStorage.setItem('mx-panel-notu-kapali', '1'); } catch { /* depolama kapalı */ }
+      panelNotuGuncelle();
+    });
+    document.body.append(panelNotu);
+  };
+  panelNotuGuncelle();
+  addEventListener('storage', e => { if (e.key === 'mx-panel-acik') panelNotuGuncelle(); });
+  document.addEventListener('visibilitychange', panelNotuGuncelle);
+
   /* İlan sayacı: kişisel veri tutmadan, ilan başına görüntülenme ve iletişim tıklaması sayılır (panelde görünür) */
   const ilanSlug = (location.pathname.match(/\/ilan\/([^/]+)/) || [])[1] || '';
   const sayac = (tur, slug = ilanSlug) => {

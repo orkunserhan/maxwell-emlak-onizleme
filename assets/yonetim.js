@@ -320,6 +320,7 @@
       chip.textContent = userObj.role === 'admin' ? `🛡️ ${userObj.displayName}` : `👤 ${userObj.displayName}`;
     }
     ensurePanelHistoryGuard();
+    panelAcikIsareti(true);
   }
 
   async function restoreStoredSession() {
@@ -393,7 +394,13 @@
     if ($('#paylasModal')?.classList.contains('open')) return paylasKapat();
     if ($('#zoomModal')?.classList.contains('open')) return closeZoom(true);
     if ($('#confirmModal')?.classList.contains('open')) return closeConfirm(true);
-    if ($('#edModal')?.classList.contains('open')) return closeEditor(true);
+    if ($('#edModal')?.classList.contains('open')) {
+      // "Geri" hareketi yazılanları silmesin: form açık kalır, yalnızca kendi düğmeleriyle kapanır
+      ckHemen();
+      try { history.pushState({ mxModal: 'editor' }, ''); } catch {}
+      showToast('Form açık kaldı. Kapatmak için "Vazgeç" düğmesini kullanın.');
+      return;
+    }
     if ($('#ghModal')?.classList.contains('open')) {
       $('#ghModal').classList.remove('open');
       syncBodyLock();
@@ -420,6 +427,24 @@
   // Panel açıkken sayfadan yanlışlıkla çıkılmasın (Mac touchpad'de "geri" kaydırması, logoya tıklama, sürüklenen fotoğrafın
   // tarayıcıda açılması gibi). Oturum açıkken her ayrılışta tarayıcı onay sorar; sürüm yenilemesi bu sorudan muaftır.
   let bilerekCikis = false;
+  // Panel bu tarayıcıda açıkken site sekmeleri "panel şu sekmede" notu gösterir (assets/app.js). Safari'de sabitlenen
+  // sekmede başlık yazmaz; kullanıcı panel yerine "Maxwell Emlak" yazan site sekmesine dönüp panelden atıldığını sanıyordu.
+  function panelAcikIsareti(acik) {
+    try {
+      if (acik && currentUser) localStorage.setItem('mx-panel-acik', String(Date.now()));
+      else localStorage.removeItem('mx-panel-acik');
+    } catch { /* depolama kapalı */ }
+  }
+  let sayfaKapaniyor = false; // kapanışta visibilitychange, pagehide'dan sonra da gelir
+  document.addEventListener('visibilitychange', () => { if (!sayfaKapaniyor && currentUser) panelAcikIsareti(true); });
+  addEventListener('pageshow', () => { sayfaKapaniyor = false; if (currentUser) panelAcikIsareti(true); });
+  addEventListener('pagehide', () => {
+    sayfaKapaniyor = true;
+    if (!currentUser) return;
+    panelAcikIsareti(false);
+    // "Geri" hareketi bu sekmeyi siteye düşürürse site sayfası paneli geri açar (assets/app.js); açık form da geri yüklenir
+    try { sessionStorage.setItem('mx-panelden', String(Date.now())); } catch { /* depolama kapalı */ }
+  });
   // Fotoğraf alanların dışına bırakılırsa tarayıcı resmi açıp paneli kapatmasın (alanların kendi işleyicileri önce çalışır)
   ['dragover', 'drop'].forEach(t => addEventListener(t, e => e.preventDefault()));
   addEventListener('beforeunload', e => {
@@ -2630,6 +2655,7 @@
     sessionStorage.removeItem(AUTH_STORAGE_KEY);
     localStorage.removeItem(AUTH_STORAGE_KEY);
     currentUser = null;
+    panelAcikIsareti(false);
     unlockedVaultCfg = null;
     document.body.classList.remove('authed', 'lock');
     delete document.body.dataset.role;
