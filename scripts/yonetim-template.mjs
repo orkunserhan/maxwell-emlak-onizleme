@@ -18,9 +18,11 @@ export function buildYonetimHtml({ BASE, ORIGIN, ASSET_VER, site, ilanlar, media
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Portföy Yönetimi | ${esc(site.marka)}</title>
+<title>PANEL · ${esc(site.marka)}</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" type="image/svg+xml" href="${BASE}medya/favicon.svg">
+<link rel="icon" type="image/png" sizes="180x180" href="${BASE}medya/panel-ikon.png?v=1">
+<link rel="icon" type="image/svg+xml" href="${BASE}medya/panel-ikon.svg?v=1">
+<link rel="apple-touch-icon" href="${BASE}medya/panel-ikon.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
