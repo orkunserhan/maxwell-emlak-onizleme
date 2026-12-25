@@ -1329,7 +1329,7 @@
     "oneCikan": false,
     "baslik": "Çiftehavuzlar Sahilde 210 m² Kapanmaz Deniz Manzaralı 4+2 Dubleks",
     "orijinalBaslik": "ÇİFTEHAVUZLAR SAHİL'DE 210 M2 KAPANMAZ DENİZ MANZARALI SATILIK DUBLEKS",
-    "fiyat": 75000000,
+    "fiyat": 70000000,
     "paraBirimi": "TRY",
     "ilce": "Kadıköy",
     "semt": "Çiftehavuzlar",
@@ -1383,7 +1383,12 @@
     ],
     "eskiSluglar": [
       "ciftehavuzlar-sahilde-210-m2-kapanmaz-deniz-manzarali-satilik-dubleks"
-    ]
+    ],
+    "adres": "Hasan Ali Yücel Sokağı, Çiftehavuzlar",
+    "konum": {
+      "lat": 40.970874,
+      "lng": 29.053266
+    }
   },
   {
     "durum": "Satılık",
