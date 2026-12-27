@@ -55,6 +55,7 @@ select {
   cursor: pointer;
 }
 select::-ms-expand { display: none; }
+select::picker-icon { display: none; }
 
 /* Buttons */
 .btn {

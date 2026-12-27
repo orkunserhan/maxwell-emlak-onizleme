@@ -133,7 +133,21 @@
     let kapali = false;
     try { kapali = sessionStorage.getItem('firsatPopKapali') === '1'; } catch { /* depolama kapalı */ }
     const zatenFirsatta = new URLSearchParams(location.search).get('d') === 'Firsat';
-    const goster = () => setTimeout(() => { fPop.hidden = false; requestAnimationFrame(() => fPop.classList.add('on')); }, 2200);
+    const gosterSimdi = () => { fPop.hidden = false; requestAnimationFrame(() => fPop.classList.add('on')); };
+    const goster = () => {
+      if (document.querySelector('.sbar')) {
+        const kontrol = () => {
+          if (window.scrollY > 260) {
+            removeEventListener('scroll', kontrol);
+            gosterSimdi();
+          }
+        };
+        if (window.scrollY > 260) gosterSimdi();
+        else addEventListener('scroll', kontrol, { passive: true });
+      } else {
+        setTimeout(gosterSimdi, 2200);
+      }
+    };
     // Çerez seçimi bekleniyorsa baloncuk onunla üst üste binmesin: seçimden sonra gösterilir
     if (!kapali && !zatenFirsatta) {
       const cb = document.getElementById('cerezBar');
